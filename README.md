@@ -1,2 +1,2 @@
-# food-waste-app
+# CashCrumb
 KV6014 Food Waste App
