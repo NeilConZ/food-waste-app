@@ -1,3 +1,4 @@
+//this page will show the household section
 function Household(){
     return (
         <div>

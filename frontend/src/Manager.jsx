@@ -1,3 +1,4 @@
+// manager page will show waste records and costs
 function Manager() {
     return (
 

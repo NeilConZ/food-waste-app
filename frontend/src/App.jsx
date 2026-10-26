@@ -1,9 +1,11 @@
 import { Routes, Route, Link } from "react-router-dom";
+// different page features are imported here
 import Household from "./Household";
 import Restaurant from "./Restaurant";
 import Manager from "./Manager";
 import Staff from "./Staff";
 
+// main page which is what the user first sees.
 function HomeScreen() {
     return (
         <div>
@@ -16,7 +18,7 @@ function HomeScreen() {
 }
 
 
-
+// this feature enables the correct page to show depending on the URL address from the link clicked.
 function App() {
     return (
         <Routes>

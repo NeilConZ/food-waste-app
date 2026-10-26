@@ -1,3 +1,4 @@
+//allows links to work
 import { Link } from "react-router-dom";
 
 function Restaurant (){
