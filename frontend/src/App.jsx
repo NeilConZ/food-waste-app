@@ -1,6 +1,8 @@
 import { Routes, Route, Link } from "react-router-dom";
 import Household from "./Household";
 import Restaurant from "./Restaurant";
+import Manager from "./Manager";
+import Staff from "./Staff";
 
 function HomeScreen() {
     return (
@@ -21,6 +23,8 @@ function App() {
             <Route path="/" element={<HomeScreen />} />
             <Route path="/household" element={<Household />} />
             <Route path="/restaurant" element={<Restaurant /> } />
+            <Route path="/restaurant/manager" element={<Manager /> } />
+            <Route path="/restaurant/staff" element={<Staff /> } />
         </Routes>
     );
 }
