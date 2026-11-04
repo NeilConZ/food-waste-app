@@ -9,12 +9,42 @@ function Staff() {
     const [foodUnit, setFoodUnit] = useState('kg');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
-    
+    const [response, setResponse] = useState("");
+    function Submit(event) {
+
+        event.preventDefault();
+
+        if (foodItem === "") {
+            setResponse('please enter a food item.');
+            return;
+        }
+
+        if (foodQuantity === "" || foodQuantity <=0) {
+            setResponse("please enter a quantity above 0.");
+            return;
+        }
+
+        if (wasteReason === ""){
+            setResponse("please enter a reason");
+            return;
+        }
+
+        setResponse(`Waste Logged: ${foodQuantity} ${foodUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+
+
+        setFoodItem("");
+        setFoodQuantity("");
+        setWasteReason("");
+
+    }
+
 
     return (
         <div>
             <h1>Staff</h1>
             <h2>Log Food Waste</h2>
+
+            <form onSubmit={Submit}>
 
             <label>Item </label>
             {/*box will show "item", event is used to update what is set as item */}
@@ -44,8 +74,9 @@ function Staff() {
 
             <label>Date</label>
             <input type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
-
-            <p>{wasteDate}: {foodQuantity} {foodUnit} of {foodItem} ({wasteReason}) </p>
+            <button type="submit">Submit</button>
+            </form>
+            <p>{response}</p>
 
         </div>
 
