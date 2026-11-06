@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function Purchases() {
     const [foodItem, setFoodItem] = useState('');
@@ -43,10 +43,23 @@ function Purchases() {
         }
 
         setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
+        const [purchases, setPurchases] = useState([]);
+
+        function loadPurchases() {
+            fetch("http://localhost:3001/api/purchases")
+            .then((result) => result.json())
+            .then((data) => setPurchases(data));
+        }
+
+
+        useEffect(() => {
+            loadPurchases();
+        }, []); 
 
         setFoodItem("");
         setFoodQuantity("");
         setTotalPrice("");
+        loadPurchases();
 
     }
 
@@ -81,6 +94,33 @@ function Purchases() {
             <button type="submit">Submit</button>
             </form>
             <p>{response}</p>
+
+            <h2>Purchase History</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Total Price</th>
+                        <th>Price per Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {purchases.map((Purchase) => {
+                        <tr key={purchaseDate.id}>
+                           <td>{Purchase.purchaseDate}</td>
+                           <td>{Purchase.foodItem}</td>
+                           <td>{Purchase.foodQuantity}</td>
+                           <td>{Purchase.foodUnit}</td>
+                           <td>{Purchase.totalPrice.toFixed(2)}</td>
+                           <td>£{(Purchase.totalPrice / Purchase.foodQuantity).toFixed(2)}</td>
+                        </tr>  
+                    })}
+                </tbody>
+            </table>
 
         </div>
     );
