@@ -10,6 +10,18 @@ function Purchases() {
     const [purchases, setPurchases] = useState([]);
 
 
+     function loadPurchases() {
+            fetch("http://localhost:3001/api/purchases")
+            .then((result) => result.json())
+            .then((data) => setPurchases(data));
+        }
+
+
+        useEffect(() => {
+            loadPurchases();
+        }, []); 
+
+
     async function Submit(event) {
         event.preventDefault();
 
@@ -46,16 +58,7 @@ function Purchases() {
         setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
 
 
-        function loadPurchases() {
-            fetch("http://localhost:3001/api/purchases")
-            .then((result) => result.json())
-            .then((data) => setPurchases(data));
-        }
-
-
-        useEffect(() => {
-            loadPurchases();
-        }, []); 
+       
 
         setFoodItem("");
         setFoodQuantity("");
@@ -105,21 +108,23 @@ function Purchases() {
                         <th>Item</th>
                         <th>Quantity</th>
                         <th>Unit</th>
-                        <th>Total Price</th>
                         <th>Price per Unit</th>
+                        <th>Total Price</th>
+                        
                     </tr>
                 </thead>
                 <tbody>
-                    {purchases.map((Purchase) => {
-                        <tr key={purchaseDate.id}>
-                           <td>{Purchase.purchaseDate}</td>
-                           <td>{Purchase.foodItem}</td>
-                           <td>{Purchase.foodQuantity}</td>
-                           <td>{Purchase.foodUnit}</td>
-                           <td>{Purchase.totalPrice.toFixed(2)}</td>
-                           <td>£{(Purchase.totalPrice / Purchase.foodQuantity).toFixed(2)}</td>
+                    {purchases.map((purchase) => (
+                        <tr key={purchase.id}>
+                           <td>{purchase.purchaseDate}</td>
+                           <td>{purchase.foodItem}</td>
+                           <td>{purchase.foodQuantity}</td>
+                           <td>{purchase.foodUnit}</td>
+                           <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
+                           <td>£{purchase.totalPrice.toFixed(2)}</td>
+                           
                         </tr>  
-                    })}
+                    ))}
                 </tbody>
             </table>
 
