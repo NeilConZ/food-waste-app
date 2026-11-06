@@ -9,6 +9,7 @@ function Staff() {
     const [foodUnit, setFoodUnit] = useState('kg');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [foodPrice, setFoodPrice] = useState("");
     const [response, setResponse] = useState("");
     
     async function Submit(event) {
@@ -33,18 +34,19 @@ function Staff() {
         const result = await fetch ('http://localhost:3001/api/waste', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ foodItem, foodQuantity, foodUnit, wasteReason, wasteDate}),
+            body: JSON.stringify({ foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, foodPrice}),
         
 
         });
 
         if (!result.ok) {
-            setResponse('Could not save due to error, please check form.');
+            const errorReason = await result.json();
+            setResponse(errorReason.error);
             return;
         }
 
 
-        setResponse(`Waste Logged: ${foodQuantity} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+        setResponse(`Waste Logged: ${foodQuantity} ${foodUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
 
         setFoodItem("");
         setFoodQuantity("");
@@ -88,6 +90,9 @@ function Staff() {
 
             <label>Date</label>
             <input type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+
+            <label>Price per Unit</label>
+            
             <button type="submit">Submit</button>
             </form>
             <p>{response}</p>
