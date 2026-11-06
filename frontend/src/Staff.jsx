@@ -13,11 +13,15 @@ function Staff() {
 
     const [foodItems, setFoodItems] = useState([]);
 
-    useEffect(() => {
+    function loadFoodItems() {
         fetch('http://localhost:3001/api/items')
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
-    },[]);
+    }
+
+    useEffect(() => {
+        loadFoodItems();
+    }, []);
 
     const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
     
@@ -60,6 +64,7 @@ function Staff() {
         setFoodItem("");
         setFoodQuantity("");
         setWasteReason("");
+        loadFoodItems();
 
     }
 
@@ -81,9 +86,14 @@ function Staff() {
             </select>
             
             <label>Quantity </label>
-            <input type="number" step={0.01} value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
-
-            <span> {selectedItem ? selectedItem.foodUnit : ""} </span>
+            <input
+                type="number"
+                step={0.01}
+                max={selectedItem ? selectedItem.remainingStock: undefined}
+                value={foodQuantity}
+                onChange={(event) => setFoodQuantity(event.target.value)}
+            /> 
+            <span> {selectedItem ? `${selectedItem.foodUnit} (${selectedItem.remainingStock} available)` : ""}</span>
 
             <label>Reason</label>
             <select value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
