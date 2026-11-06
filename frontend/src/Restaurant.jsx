@@ -13,4 +13,4 @@ function Restaurant (){
 }
 
 
-export default Restaurant
+export default Restaurant;

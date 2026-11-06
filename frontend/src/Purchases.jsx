@@ -1,0 +1,89 @@
+import { useState } from "react";
+
+function Purchases() {
+    const [foodItem, setFoodItem] = useState('');
+    const [foodQuantity, setFoodQuantity] = useState('');
+    const [foodUnit, setFoodUnit] = useState('kg');
+    const [totalPrice, setTotalPrice] = useState('');
+    const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
+    const [response, setResponse] = useState('');
+
+
+    async function Submit(event) {
+        event.preventDefault();
+
+        if (foodItem.trim() === "") {
+            setResponse('please enter a food item.');
+            return;
+        }
+
+        if (foodQuantity === "" || foodQuantity <=0) {
+            setResponse("please enter a quantity above 0.");
+            return;
+        }
+
+        if (totalPrice === "" || totalPrice <=0) {
+            setResponse("please enter a price above 0.");
+            return;
+        }
+
+
+        const result = await fetch("http://localhost:3001/api/purchases", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate }),
+
+        });
+
+
+        if (!result.ok) {
+            const errorReason = await result.json();
+            setResponse(errorReason.error);
+            return;
+        }
+
+        setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
+
+        setFoodItem("");
+        setFoodQuantity("");
+        setTotalPrice("");
+
+    }
+
+    return (
+        <div>
+            <h1>Purchases</h1>
+            <h2>Record a Purchase</h2>
+
+            <form onSubmit={Submit}>
+
+            <label>Item</label>
+            <input value={foodItem} onChange={(event) => setFoodItem(event.target.value)} />
+            
+            <label>Quantity Purchased </label>
+            <input type="number" step={0.01} value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
+
+            <label>unit</label>
+            <select value={foodUnit} onChange={(event) => setFoodUnit(event.target.value)}>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="servings">servings</option>
+                <option value="items">items</option>
+            </select>
+
+            <label>Total Price Paid (£)</label>
+            <input type="number" step= {0.01} value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
+
+            <label>Date Purchased</label>
+            <input type="date" value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)}/>
+
+            
+            <button type="submit">Submit</button>
+            </form>
+            <p>{response}</p>
+
+        </div>
+    );
+}
+
+export default Purchases;

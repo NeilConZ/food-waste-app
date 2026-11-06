@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 function Manager() {
 
@@ -13,12 +14,13 @@ function Manager() {
     }, []);
 
     const shownRecord = records.filter(
-        (record) => recordFilter === "" || record.reason === recordFilter);
+        (record) => recordFilter === "" || record.wasteReason === recordFilter);
 
 
     return (
         <div>
             <h1>Manager</h1>
+            <Link to = "/restaurant/manager/purchases">Record a Purchase</Link>
             <h2>Waste Record</h2>
 
             <label>Filter by reason</label>
@@ -27,7 +29,7 @@ function Manager() {
                 <option value="Moldy">Moldy</option>
                 <option value="Expired">Expired</option>
                 <option value="Burnt">Burnt</option>
-                <option value="Undercooked">UnderCooked</option>
+                <option value="Undercooked">Undercooked</option>
                 <option value="Returned by customer">Returned by customer</option>
                 <option value="Damaged">Damaged</option>
             </select>
@@ -49,11 +51,11 @@ function Manager() {
                     {/* shows records row by row */}
                     {shownRecord.map((record) => (
                         <tr key={record.id}>
-                            <td>{record.waste_date}</td>
-                            <td>{record.food_item}</td>
-                            <td>{record.quantity}</td>
-                            <td>{record.unit}</td>
-                            <td>{record.reason}</td>
+                            <td>{record.wasteDate}</td>
+                            <td>{record.foodItem}</td>
+                            <td>{record.foodQuantity}</td>
+                            <td>{record.foodUnit}</td>
+                            <td>{record.wasteReason}</td>
                         </tr>
                     ))}
                 </tbody>

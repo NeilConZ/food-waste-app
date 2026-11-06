@@ -48,9 +48,9 @@ app.get('/api/waste', (req, res) => {
 
 
 app.post('/api/purchases', (req, res) => {
-    const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body
+    const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
 
-    if (!foodItem || !foodQuantity || foodQuantity <=0 || !foodUnit || totalPrice <=0 || !purchaseDate) {
+    if (!foodItem || !foodQuantity || foodQuantity <=0 || !foodUnit || !totalPrice || totalPrice <=0 || !purchaseDate) {
         return res.status(400).json({ error: 'Missing fields' });
 
     }
@@ -75,7 +75,7 @@ app.get('/api/purchases', (req, res) => {
 });
 
 app.get('/api/items', (req, res) => {
-    const items = dataBase.prepare('SELECT * FROM foodItems ORDER BY FoodItem').all();
+    const items = dataBase.prepare('SELECT * FROM foodItems ORDER BY foodItem').all();
     res.json(items);
 });
 
