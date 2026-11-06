@@ -60,7 +60,7 @@ function Purchases() {
             <label>Item</label>
             <input value={foodItem} onChange={(event) => setFoodItem(event.target.value)} />
             
-            <label>Quantity Purchased </label>
+            <label>Quantity</label>
             <input type="number" step={0.01} value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
 
             <label>unit</label>

@@ -24,15 +24,30 @@ app.post('/api/waste', (req, res) => {
         return res.status(400).json({ error: 'Missing fields' });
     }
 
-    const savedFoodItem = dataBase.prepare('SELECT foodUnit, foodPrice FROM foodItems WHERE foodItem = ?').get(foodItem);
+      
+   
+    const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM foodItems WHERE foodItem = ?').get(foodItem);
 
     if (!savedFoodItem) {
         return res.status(400).json({ error: 'this item has no recorded purchase'});
     }
 
+    const stock = dataBase.prepare(`
+        SELECT
+
+            (SELECT IFNULL(SUM(foodQuantity), 0) FROM foodPurchases WHERE foodItem = ? COLLATE NOCASE)
+          - (SELECT IFNULL(SUM(foodQuantity), 0) FROM wasteRecords WHERE foodItem = ? COLLATE NOCASE)
+            AS remainingStock
+    `).get(foodItem, foodItem); 
+
+     if (foodQuantity > stock.remainingStock) {
+        return res.status(400).json({error: `Only ${stock.remainingStock} ${savedFoodItem.foodUnit} remaining in stock. `});
+    }
+
+
     dataBase.prepare(
-        'INSERT INTO wasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, foodPrice) VALUES (?,?,?,?,?,?)'
-    ).run(foodItem, foodQuantity, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.foodPrice);
+        'INSERT INTO wasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice) VALUES (?,?,?,?,?,?)'
+    ).run(foodItem, foodQuantity, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice);
 
     res.json({message: 'waste saved.'});
 });
@@ -55,16 +70,17 @@ app.post('/api/purchases', (req, res) => {
 
     }
 
+    
     dataBase.prepare(
         'INSERT INTO foodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate) VALUES (?,?,?,?,?)'
     ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate);
 
 
-    const foodPrice = totalPrice / foodQuantity;
+    const unitPrice = totalPrice / foodQuantity;
 
     dataBase.prepare(
-        'INSERT INTO foodItems (foodItem, foodUnit, foodPrice) VALUES (?,?,?) ON CONFLICT(foodItem) DO UPDATE SET foodUnit = excluded.foodUnit, foodPrice = excluded.foodPrice'
-    ).run(foodItem, foodUnit, foodPrice);
+        'INSERT INTO foodItems (foodItem, foodUnit, unitPrice) VALUES (?,?,?) ON CONFLICT(foodItem) DO UPDATE SET foodUnit = excluded.foodUnit, unitPrice = excluded.unitPrice'
+    ).run(foodItem, foodUnit, unitPrice);
 
     res.json({ message: 'Purchase saved.'});
 });
@@ -75,7 +91,14 @@ app.get('/api/purchases', (req, res) => {
 });
 
 app.get('/api/items', (req, res) => {
-    const items = dataBase.prepare('SELECT * FROM foodItems ORDER BY foodItem').all();
+    const items = dataBase.prepare(`
+        SELECT foodItems.*,
+            (SELECT IFNULL(SUM(foodQuantity), 0) FROM foodPurchases WHERE foodItem = foodItems.foodItem COLLATE NOCASE)
+        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM wasteRecords WHERE foodItem = foodItems.foodItem COLLATE NOCASE)
+            AS remainingStock
+        FROM foodItems
+        ORDER BY foodItem
+    `).all();
     res.json(items);
 });
 

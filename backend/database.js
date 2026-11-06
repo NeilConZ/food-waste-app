@@ -10,7 +10,7 @@ dataBase.exec(`
         foodUnit TEXT NOT NULL,
         wasteReason TEXT NOT NULL,
         wasteDate TEXT NOT NULL,
-        foodPrice REAL NOT NULL
+        unitPrice REAL NOT NULL
     )
 `);
 
@@ -20,7 +20,7 @@ dataBase.exec(`
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         foodItem TEXT NOT NULL UNIQUE COLLATE NOCASE,
         foodUnit TEXT NOT NULL,
-        foodPrice REAL NOT NULL
+        unitPrice REAL NOT NULL
     )
 `);
 
