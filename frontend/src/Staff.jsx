@@ -1,4 +1,4 @@
-//useState allows react to remeber changes to the state of "item" which is inputted below
+//useState allows react to remember changes to the state of "item" which is inputted below
 import { useState } from "react";
 
 //staff page which allows users to input food waste through form   
@@ -10,7 +10,8 @@ function Staff() {
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
     const [response, setResponse] = useState("");
-    function Submit(event) {
+    
+    async function Submit(event) {
 
         event.preventDefault();
 
@@ -29,8 +30,21 @@ function Staff() {
             return;
         }
 
-        setResponse(`Waste Logged: ${foodQuantity} ${foodUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+        const result = await fetch ('http://localhost:3001/api/waste', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ foodItem, foodQuantity, foodUnit, wasteReason, wasteDate}),
+        
 
+        });
+
+        if (!result.ok) {
+            setResponse('Could not save due to error, please check form.');
+            return;
+        }
+
+
+        setResponse(`Waste Logged: ${foodQuantity} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
 
         setFoodItem("");
         setFoodQuantity("");
