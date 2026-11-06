@@ -7,6 +7,7 @@ function Purchases() {
     const [totalPrice, setTotalPrice] = useState('');
     const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
     const [response, setResponse] = useState('');
+    const [purchases, setPurchases] = useState([]);
 
 
     async function Submit(event) {
@@ -43,7 +44,7 @@ function Purchases() {
         }
 
         setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
-        const [purchases, setPurchases] = useState([]);
+
 
         function loadPurchases() {
             fetch("http://localhost:3001/api/purchases")
