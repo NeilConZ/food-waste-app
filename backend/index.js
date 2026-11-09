@@ -4,6 +4,8 @@ import cors from "cors";
 
 import dataBase from "./database.js";
 
+import bcrypt from "bcryptjs";
+
 const app = express();
 
 app.use(cors());
@@ -102,7 +104,39 @@ app.get('/api/items', (req, res) => {
     res.json(items);
 });
 
+app.post('/api/signup', (req,res) =>{
+    const {userName, userEmail, userPassword, userRole} = req.body;
 
+    if (!userName || !userEmail || !userPassword || !userRole) {
+        return res.status(400).json({ error: 'Please fill in all fields.'});
+
+    }
+
+    if (userRole !== 'manager' && userRole !== 'staff') {
+        return res.status(400).json({ error: 'Role must be manager or staff.'});
+    }
+
+        if (userPassword.length <8){
+        return res.status(400).json({ error: 'Password must be atleast 8 characters.'});
+    }
+
+    const userExists = dataBase.prepare('SELECT id FROM users WHERE userEmail = ?').get(userEmail);
+
+    if (userExists){
+        return res.status(400).json({ error: 'An account with this email already exists.'});
+    }
+
+
+    const hashPassword = bcrypt.hashSync(userPassword,  10);
+
+
+    dataBase.prepare(
+        'INSERT INTO users (userName, userEmail, hashPassword, userRole) VALUES (?,?,?,?)'
+    
+    ).run(userName,userEmail,hashPassword,userRole);
+
+    res.json({message: 'Account successfully created.'})
+})
 app.listen(3001, () => {
     console.log("Server running on http://localhost:3001");
 });

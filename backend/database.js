@@ -35,4 +35,14 @@ dataBase.exec(`
     )
 `);
 
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userName TEXT NOT NULL,
+        userEmail TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        hashPassword TEXT NOT NULL,
+        userRole TEXT NOT NULL CHECK (userRole IN ('manager', 'staff'))
+        )
+`);
+
 export default dataBase;
