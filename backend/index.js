@@ -6,6 +6,10 @@ import dataBase from "./database.js";
 
 import bcrypt from "bcryptjs";
 
+import jwt from "jsonwebtoken";
+
+const secretToken = "this-is-a-test"
+
 const app = express();
 
 app.use(cors());
@@ -137,6 +141,14 @@ app.post('/api/signup', (req,res) =>{
 
     res.json({message: 'Account successfully created.'})
 })
+
+app.post('/api/signup', (req,res) =>{
+    const {userEmail, userPassword} = req.body;
+
+    if ()
+
+});
+
 app.listen(3001, () => {
     console.log("Server running on http://localhost:3001");
 });
