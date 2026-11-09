@@ -8,7 +8,8 @@ import bcrypt from "bcryptjs";
 
 import jwt from "jsonwebtoken";
 
-const secretToken = "this-is-a-test"
+
+const secretToken = "this-is-a-test";
 
 const app = express();
 
@@ -139,13 +140,29 @@ app.post('/api/signup', (req,res) =>{
     
     ).run(userName,userEmail,hashPassword,userRole);
 
-    res.json({message: 'Account successfully created.'})
-})
+    res.json({message: 'Account successfully created.'});
+});
 
-app.post('/api/signup', (req,res) =>{
+app.post('/api/login', (req,res) =>{
     const {userEmail, userPassword} = req.body;
 
-    if ()
+    if (!userEmail || !userPassword) {
+        return res.status(400).json({ error: 'Please enter your email and password'});
+    }
+
+    const user = dataBase.prepare('SELECT * FROM users WHERE userEmail = ?').get(userEmail)
+
+    if (!user || !bcrypt.compareSync(userPassword, user.hashPassword)){
+        return res.status(401).json({error: "email or password is incorrect"});
+    }
+
+    const token = jwt.sign(
+        { id :user.id, userName: user.userName, userRole: user.userRole},
+        secretToken,
+        { expiresIn: '8h'}
+    );
+
+    res.json({ token, userName: user.userName, userRole: user.userRole});
 
 });
 
