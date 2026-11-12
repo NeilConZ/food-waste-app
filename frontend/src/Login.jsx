@@ -27,8 +27,7 @@ function Login() {
         const data = await result.json();
 
         if (!result.ok) {
-            const errorReason = await result.json();
-            setResponse(errorReason.error);
+            setResponse(data.error);
             return;
         }
 
@@ -37,10 +36,10 @@ function Login() {
         localStorage.setItem("userRole", data.userRole);
 
         if (data.userRole === "manager") {
-            navigate("/restaurant/manger");
+            navigate("/restaurant/manager");
         
         } else {
-            navigate("restaurant/staff")
+            navigate("/restaurant/staff")
         }
     }
 
@@ -56,7 +55,7 @@ function Login() {
                 <label>Password</label>
                 <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
 
-                <button type="submit">Sign up</button>
+                <button type="submit">Log in</button>
             </form>
 
             <p>{response}</p>
@@ -66,3 +65,5 @@ function Login() {
         </div>
     );
 }
+
+export default Login;

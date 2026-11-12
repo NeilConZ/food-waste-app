@@ -6,8 +6,8 @@ function Restaurant (){
         <div>
             <h1>Restaurant</h1>
             <p>Choose Manager or Staff Role</p>
-            <Link to ="/restaurant/manager">Manager</Link>
-            <Link to ="/restaurant/staff">Staff</Link>
+            <Link to ="/login">Log in</Link>
+            <Link to ="/signup">Sign up</Link>
         </div>
     );
 }

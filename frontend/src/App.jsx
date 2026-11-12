@@ -32,6 +32,7 @@ function App() {
             <Route path="/restaurant/manager" element={<Manager /> } />
             <Route path="/restaurant/manager/purchases" element={<Purchases /> } />
             <Route path="/signup" element={<SignUp /> } />
+            <Route path="/login" element={< Login/>} />
         </Routes>
     );
 }
