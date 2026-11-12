@@ -6,6 +6,7 @@ import Manager from "./Manager";
 import Staff from "./Staff";
 import Purchases from "./Purchases";
 import SignUp from "./SignUp";
+import Login from "./Login";
 
 // main page which is what the user first sees.
 function HomeScreen() {

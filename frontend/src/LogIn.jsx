@@ -1,7 +1,7 @@
 import { useState } from "react";;
 import { useNavigate, Link} from "react-router-dom";
 
-function LogIn() {
+function Login() {
     const [userEmail, setUserEmail] = useState("");
     const [userPassword, setUserPassword] = useState("");
     const [response, setResponse] = useState("");
@@ -17,7 +17,7 @@ function LogIn() {
             return;
         }
 
-         const result = await fetch("http://localhost:3001/api/login", {
+         const result = await fetch("http://localhost:3001/api/Login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({userEmail: userEmail.trim(), userPassword}),
@@ -39,9 +39,30 @@ function LogIn() {
         if (data.userRole === "manager") {
             navigate("/restaurant/manger");
         
+        } else {
+            navigate("restaurant/staff")
         }
-
-
-        
     }
+
+
+    return(
+        <div>
+            <h1>Log in</h1>
+            
+            <form onSubmit={Submit}>
+                <label>Email</label>
+                <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+
+                <label>Password</label>
+                <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+
+                <button type="submit">Sign up</button>
+            </form>
+
+            <p>{response}</p>
+
+
+            <Link to ="/signup">Dont have an account? Sign up here</Link>
+        </div>
+    );
 }

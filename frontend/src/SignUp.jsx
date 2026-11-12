@@ -35,7 +35,7 @@ function SignUp() {
             return;
         }
 
-        setResponse("Account Created, Please login");
+        setResponse("Account Created, Please Login");
 
         setUserName("");
         setUserEmail("");
@@ -71,7 +71,7 @@ function SignUp() {
             <p>{response}</p>
 
 
-            <Link to ="/login">Already have an account? Log in here</Link>
+            <Link to ="/Login">Already have an account? Log in here</Link>
         </div>
     );
 }
