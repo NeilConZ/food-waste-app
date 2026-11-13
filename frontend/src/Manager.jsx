@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
 
 function Manager() {
 
@@ -97,8 +97,11 @@ function Manager() {
                         <BarChart data={trends} margin={{ top: 10, right: 20, bottom: 25, left: 20 }}>
                             <CartesianGrid strokeDasharray="3, 3" />
                             <XAxis dataKey="weekStart" label ={{ value: "Week Starting", position: "insideBottom", offset: -15 }} />
+                            <YAxis label={{ value: "Cost (£)", angle: -90, position :"insideLeft"}} />
                             <Tooltip formatter={(value) => `£${value.toFixed(2)}`} />
-                            <Bar dataKey="totalCost" name="Estimated cost" fill="green" />
+                            <Bar dataKey="totalCost" name="Estimated cost" fill="green">
+                            <LabelList dataKey="totalCost" position="top" formatter={(value) => `£${value.toFixed(2)}`}/>
+                            </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

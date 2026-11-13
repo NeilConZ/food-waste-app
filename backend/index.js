@@ -74,7 +74,7 @@ app.get('/api/waste/trends', (req, res) => {
     const trends = dataBase.prepare(`
         SELECT
             date(wasteDate, '-6 days', 'weekday 1') AS weekStart,
-            ROUND(SUM(food(foodQuantity * unitPrice), 2) AS totalCost,
+            ROUND(SUM(foodQuantity * unitPrice), 2) AS totalCost,
             COUNT(*) AS totalRecords
         FROM wasteRecords
         WHERE (? = '' OR wasteReason = ?)
