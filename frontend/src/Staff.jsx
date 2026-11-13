@@ -1,5 +1,6 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 
 //staff page which allows users to input food waste through form   
@@ -10,8 +11,17 @@ function Staff() {
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
     const [response, setResponse] = useState("");
-
     const [foodItems, setFoodItems] = useState([]);
+
+    const navigate = useNavigate();
+
+    function logOut() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userRole");
+        navigate("/login");
+    }
+
 
     function loadFoodItems() {
         fetch('http://localhost:3001/api/items')
@@ -72,6 +82,7 @@ function Staff() {
     return (
         <div>
             <h1>Staff</h1>
+            <button onClick={logOut}>Log out</button>
             <h2>Log Food Waste</h2>
 
             <form onSubmit={Submit}>

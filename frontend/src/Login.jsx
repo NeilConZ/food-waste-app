@@ -1,4 +1,4 @@
-import { useState } from "react";;
+import { useState } from "react";
 import { useNavigate, Link} from "react-router-dom";
 
 function Login() {
@@ -17,7 +17,7 @@ function Login() {
             return;
         }
 
-         const result = await fetch("http://localhost:3001/api/Login", {
+         const result = await fetch("http://localhost:3001/api/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({userEmail: userEmail.trim(), userPassword}),

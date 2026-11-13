@@ -31,6 +31,9 @@ app.post('/api/waste', (req, res) => {
         return res.status(400).json({ error: 'Missing fields' });
     }
 
+    if (!Number.isFinite(Number(foodQuantity))) {
+        return res.status(400).json({ error: 'Quantity entered must be a number'})
+    }
       
    
     const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM foodItems WHERE foodItem = ?').get(foodItem);
@@ -77,10 +80,23 @@ app.post('/api/purchases', (req, res) => {
 
     }
 
-    
+    if (!Number.isFinite(Number(foodQuantity)) || !Number.isFinite(Number(totalPrice))) {
+        return res.status(400).json({error: 'Quantity and price must be numbers and not text'});
+    }
+
+
+
+    const existingItem = dataBase.prepare('SELECT foodUnit FROM foodItems WHERE foodItem = ?').get(foodItem);
+
+    if (existingItem && existingItem.foodUnit !== foodUnit) {
+        return res.status(400).json({error : `${foodItem} is already recorded in ${existingItem.foodUnit}. please use ${existingItem.foodUnit}.`});
+    }
+
     dataBase.prepare(
         'INSERT INTO foodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate) VALUES (?,?,?,?,?)'
     ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate);
+
+
 
 
     const unitPrice = totalPrice / foodQuantity;

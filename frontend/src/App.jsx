@@ -20,7 +20,6 @@ function HomeScreen() {
     );
 }
 
-
 // this feature enables the correct page to show depending on the URL address from the link clicked.
 function App() {
     return (

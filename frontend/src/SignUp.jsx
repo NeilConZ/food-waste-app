@@ -71,7 +71,7 @@ function SignUp() {
             <p>{response}</p>
 
 
-            <Link to ="/Login">Already have an account? Log in here</Link>
+            <Link to ="/login">Already have an account? Log in here</Link>
         </div>
     );
 }

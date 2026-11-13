@@ -1,10 +1,20 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Manager() {
 
     const [records, setRecords] = useState([]);
     const [recordFilter, setRecordFilter] = useState('');
+
+    const navigate = useNavigate();
+
+    function logOut() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userRole");
+        navigate("/login");
+    }
+
 
 
     useEffect(() =>  {
@@ -37,6 +47,7 @@ function Manager() {
     return (
         <div>
             <h1>Manager</h1>
+            <button onClick={logOut}>Log out</button>
             <Link to = "/restaurant/manager/purchases">Record a Purchase</Link>
             <h2>Waste Record</h2>
 

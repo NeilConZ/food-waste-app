@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 function Purchases() {
     const [foodItem, setFoodItem] = useState('');
@@ -70,6 +71,7 @@ function Purchases() {
     return (
         <div>
             <h1>Purchases</h1>
+            <Link to="/restaurant/manager">Back to dashboard</Link>
             <h2>Record a Purchase</h2>
 
             <form onSubmit={Submit}>
