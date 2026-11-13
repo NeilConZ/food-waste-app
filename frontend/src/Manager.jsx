@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 
 function Manager() {
 
     const [records, setRecords] = useState([]);
     const [recordFilter, setRecordFilter] = useState('');
+    const [trends, setTrends] = useState([]);
 
     const navigate = useNavigate();
 
@@ -22,6 +24,13 @@ function Manager() {
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }, []);
+
+    useEffect(() =>  {
+        fetch('http://localhost:3001/api/waste/trends?wasteReason=' + encodeURIComponent(recordFilter))
+        .then((result) => result.json())
+        .then((data) => setTrends(data));
+    }, [recordFilter]);
+
 
     const shownRecord = records.filter(
         (record) => recordFilter === "" || record.wasteReason === recordFilter);
@@ -41,6 +50,23 @@ function Manager() {
         totalCostPerItem[record.foodItem].foodCost += record.foodQuantity * record.unitPrice;
 
     });
+
+    let trendMessage = "";
+
+    if(trends.length >= 2) {
+        const latest = trends[trends.length - 1];
+        const previous = trends[trends.length - 2];
+        const change = latest.totalCost - previous.totalCost;
+
+        if (change > 0) {
+            trendMessage = `Waste cost has went up by £${change.toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;    
+        } else if (change < 0) {
+            trendMessage = `Waste cost has went down by £${Math.abs(change).toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;
+        } else {
+            trendMessage = `Waste cost has stayedthe same in the week of ${latest.weekStart}.`;
+        }
+
+    }
     
 
 
@@ -62,7 +88,23 @@ function Manager() {
                 <option value="Damaged">Damaged</option>
             </select>
 
-        
+            <h2>Waste Cost per week</h2>
+            {trends.length === 0 ? (
+                <p>No waste recorded yet.</p>
+            ) : (
+                <div style={{ width : "100%", height: 300 }}>
+                    <ResponsiveContainer>
+                        <BarChart data={trends} margin={{ top: 10, right: 20, bottom: 25, left: 20 }}>
+                            <CartesianGrid strokeDasharray="3, 3" />
+                            <XAxis dataKey="weekStart" label ={{ value: "Week Starting", position: "insideBottom", offset: -15 }} />
+                            <Tooltip formatter={(value) => `£${value.toFixed(2)}`} />
+                            <Bar dataKey="totalCost" name="Estimated cost" fill="green" />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            )}
+
+            <p>{trendMessage}</p>
             
 
             {/*table of waste record */}
