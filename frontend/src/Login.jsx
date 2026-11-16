@@ -48,6 +48,7 @@ function Login() {
     return(
         <div className="login">
             <div className="login-panel">
+                
                 <div className="logo"><Logo light /></div>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
@@ -55,6 +56,7 @@ function Login() {
 
             <div className="login-main">
                 <form className="login-form" onSubmit={Submit}>
+                    <Link to="/restaurant" className="back-link">← Back</Link>
                     <div className="logo"><Logo /></div>
                     <h1>Log in</h1>
                     <p className="subtext">Welcome back.</p>
