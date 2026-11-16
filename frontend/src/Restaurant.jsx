@@ -1,6 +1,7 @@
 //allows links to work
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
+import LogoIcon from "./logo-icon.png";
 
 function Restaurant (){
     return(
@@ -16,6 +17,7 @@ function Restaurant (){
                 </div>
     
             </div>
+            <div className="home-logo"><img src={LogoIcon} width="260" alt = "" /></div>
         </div>
     );
 }

@@ -43,6 +43,7 @@ function SignUp() {
     return(
         <div className="login">
             <div className="login-panel">
+               
                 <div className="logo"><Logo light /></div>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
@@ -50,6 +51,7 @@ function SignUp() {
 
             <div className="login-main">
                 <form className="login-form" onSubmit={Submit}>
+                    <Link to="/restaurant" className="back-link">← Back</Link>
                     <div className="logo"><Logo /></div>
                     <h1>Create your account</h1>
                     <p className="subtext">It wont take long.</p>

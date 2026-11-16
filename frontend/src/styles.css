@@ -134,20 +134,22 @@ a {
 
 .login-panel {
   width: 38%;
+  max-width: 560px;
   background: var(--green);
   color: var(--white);
-  padding: 48px;
+  padding: 56px 64px;
   display: flex;
   flex-direction: column;
 }
 
 .login-panel h1 {
-  font-size: 44px;
+  font-size: 56px;
   line-height: 1.05;
   margin-top: auto;
 }
 .login-panel p {
   color: var(--pale-green);
+  font-size: 18px;
   margin-bottom: auto;
 }
 .login-main {
@@ -175,6 +177,13 @@ a {
 .back {
   color: var(--pale-green);
   margin-bottom: 24px;
+  display: inline-block;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--green);
 }
 
 /* for phones */
