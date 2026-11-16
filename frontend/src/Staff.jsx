@@ -1,6 +1,6 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 
 //staff page which allows users to input food waste through form   
@@ -8,6 +8,7 @@ function Staff() {
     // will remember and update what is typed in the food item input box
     const [foodItem, setFoodItem] = useState('');
     const [foodQuantity, setFoodQuantity] = useState('');
+    const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
     const [response, setResponse] = useState("");
@@ -34,6 +35,15 @@ function Staff() {
     }, []);
 
     const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
+
+    let unitOptions = [];
+    if (selectedItem) {
+        if (selectedItem.foodUnit === 'kg' || selectedItem.foodUnit === 'g') {
+            unitOptions = ['kg', 'g'];
+        } else {
+            unitOptions = [selectedItem.foodUnit];
+        }
+    }
     
     async function Submit(event) {
 
@@ -57,7 +67,7 @@ function Staff() {
         const result = await fetch ('http://localhost:3001/api/waste', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ foodItem, foodQuantity, wasteReason, wasteDate}),
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
         
 
         });
@@ -69,12 +79,13 @@ function Staff() {
         }
 
 
-        setResponse(`Waste Logged: ${foodQuantity} ${selectedItem.foodUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+        setResponse(`Waste Logged: ${foodQuantity} ${wasteUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
 
         setFoodItem("");
         setFoodQuantity("");
         setWasteReason("");
         loadFoodItems();
+        setWasteUnit("");
 
     }
 
@@ -84,12 +95,18 @@ function Staff() {
             <h1>Staff</h1>
             <button onClick={logOut}>Log out</button>
             <h2>Log Food Waste</h2>
+            <Link to="/restaurant/help">How to record waste correctly</Link>
 
             <form onSubmit={Submit}>
 
             <label>Item </label>
 
-            <select value={foodItem} onChange={(event) => setFoodItem(event.target.value)}>
+            <select value={foodItem} onChange={(event) => {
+                setFoodItem(event.target.value);
+                const item = foodItems.find((i) => i.foodItem === event.target.value);
+                setWasteUnit(item ? item.foodUnit : '');
+            }}>
+            
                 <option value="">choose a Food item</option>
                 {foodItems.map((item) => (
                     <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
@@ -100,11 +117,19 @@ function Staff() {
             <input
                 type="number"
                 step={0.01}
-                max={selectedItem ? selectedItem.remainingStock: undefined}
                 value={foodQuantity}
                 onChange={(event) => setFoodQuantity(event.target.value)}
             /> 
-            <span> {selectedItem ? `${selectedItem.foodUnit} (${selectedItem.remainingStock} available)` : ""}</span>
+            <select value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
+                {unitOptions.map((unit) => (
+                    <option key={unit} value={unit}>{unit}</option>
+                ))}
+            </select>
+            
+            <span> {selectedItem ? `(${selectedItem.remainingStock} ${selectedItem.foodUnit} available)` : ""}</span>
+
+
+                
 
             <label>Reason</label>
             <select value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>

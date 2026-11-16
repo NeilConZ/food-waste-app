@@ -25,7 +25,7 @@ app.get('/api/health', (req, res) => {
 // WASTE
 
 app.post('/api/waste', (req, res) => {
-    const { foodItem, foodQuantity,  wasteReason, wasteDate,} = req.body;
+    const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !wasteReason || !wasteDate) {
         return res.status(400).json({ error: 'Missing fields' });
@@ -42,6 +42,18 @@ app.post('/api/waste', (req, res) => {
         return res.status(400).json({ error: 'this item has no recorded purchase'});
     }
 
+    let quantityConverted = Number(foodQuantity);
+
+    if (wasteUnit && wasteUnit !==savedFoodItem.foodUnit) {
+        if(wasteUnit === 'g' && savedFoodItem.foodUnit === 'kg') {
+            quantityConverted = quantityConverted / 1000;
+        }   else if (wasteUnit === 'kg' && savedFoodItem.foodUnit === 'g') {
+            quantityConverted = quantityConverted * 1000;
+        } else {
+            return res.status(400).json({error: ` ${foodItem} can only be logged in ${savedFoodItem.foodUnit}. `});
+        }
+    }
+
     const stock = dataBase.prepare(`
         SELECT
 
@@ -50,14 +62,14 @@ app.post('/api/waste', (req, res) => {
             AS remainingStock
     `).get(foodItem, foodItem); 
 
-     if (foodQuantity > stock.remainingStock) {
+     if (quantityConverted > stock.remainingStock) {
         return res.status(400).json({error: `Only ${stock.remainingStock} ${savedFoodItem.foodUnit} remaining in stock. `});
     }
 
 
     dataBase.prepare(
         'INSERT INTO wasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice) VALUES (?,?,?,?,?,?)'
-    ).run(foodItem, foodQuantity, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice);
+    ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice);
 
     res.json({message: 'waste saved.'});
 });

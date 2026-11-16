@@ -7,6 +7,7 @@ import Staff from "./Staff";
 import Purchases from "./Purchases";
 import SignUp from "./SignUp";
 import Login from "./Login";
+import Help from "./Help";
 
 // main page which is what the user first sees.
 function HomeScreen() {
@@ -32,6 +33,7 @@ function App() {
             <Route path="/restaurant/manager/purchases" element={<Purchases /> } />
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />
+            <Route path="/restaurant/help" element={<Help/>} />
         </Routes>
     );
 }
