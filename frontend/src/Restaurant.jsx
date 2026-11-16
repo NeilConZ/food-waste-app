@@ -1,13 +1,21 @@
 //allows links to work
 import { Link } from "react-router-dom";
+import Logo from "./Logo";
 
 function Restaurant (){
     return(
-        <div>
-            <h1>Restaurant</h1>
-            <p>Choose Manager or Staff Role</p>
-            <Link to ="/login">Log in</Link>
-            <Link to ="/signup">Sign up</Link>
+        <div className="home">
+            <div className="home-content">
+                <Link to="/" className="back">← Back</Link>
+                <div className="logo"><Logo light /></div>
+                <h1>Restaurant</h1>
+                <p>Staff record waste. Managers track purchases, costs and trends.</p>
+                <div className="home-buttons">
+                    <Link to="/signup" className="button button-white">Create account</Link>
+                    <Link to="/login" className="button button-text">Log in</Link>
+                </div>
+    
+            </div>
         </div>
     );
 }

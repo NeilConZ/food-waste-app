@@ -1,5 +1,6 @@
 import { useState } from "react";
-import {Link} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
+import Logo from "./Logo";
 
 function SignUp() {
     const [userName, setUserName] = useState("");
@@ -7,6 +8,7 @@ function SignUp() {
     const [userPassword, setUserPassword] = useState("");
     const [userRole, setUserRole] = useState("");
     const [response, setResponse] = useState("");
+    const navigate = useNavigate();
 
 
     async function Submit(event) {
@@ -35,46 +37,59 @@ function SignUp() {
             return;
         }
 
-        setResponse("Account Created, Please Login");
-
-        setUserName("");
-        setUserEmail("");
-        setUserPassword("");
-        setUserRole("");
-
+        navigate("/login");
     }
 
-    return (
-        <div>
-            <h1>Sign Up</h1>
-            
-            <form onSubmit={Submit}>
-                <label>Name</label>
-                <input value={userName} onChange={(event) => setUserName(event.target.value)} />
+    return(
+        <div className="login">
+            <div className="login-panel">
+                <div className="logo"><Logo light /></div>
+                <h1> Make Food<br />Count.</h1>
+                <p>Every ingredient has value.</p>
+            </div>
 
-                <label>Email</label>
-                <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+            <div className="login-main">
+                <form className="login-form" onSubmit={Submit}>
+                    <div className="logo"><Logo /></div>
+                    <h1>Create your account</h1>
+                    <p className="subtext">It wont take long.</p>
+                    
+                    {response && <div className="error-message">{response}</div>}
 
-                <label>Password</label>
-                <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+                    <div className="field">
+                        <label>Full name</label>
+                        <input value={userName} onChange={(event) => setUserName(event.target.value)} />
+                    </div>
 
-                <label>Role</label>
-            <select value={userRole} onChange={(event) => setUserRole(event.target.value)}>
-                <option value="">Choose a role</option>
-                <option value="manager">Manager / Owner</option>
-                <option value="staff">Staff</option>
-            </select>
+                    <div className="field">
+                        <label>Email address</label>
+                        <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+                    </div>
 
-            <button type="submit">Sign up</button>
-            </form>
+                    <div className="field">
+                        <label>Password</label>
+                        <input type="password" value={userEmail} onChange={(event) => setUserPassword(event.target.value)} />
+                    </div>
 
-            <p>{response}</p>
+                    <div className="field">
+                        <label>Role</label>
+                        <select value={userRole} onChange={(event) => setUserRole(event.target.value)}>
+                            <option value="">Choose a role</option>
+                            <option value="manager">Manager / Owner</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
 
 
-            <Link to ="/login">Already have an account? Log in here</Link>
+                    <button type="submit" className="button button-green">Continue</button>
+
+                    <p className="login-footer">Have an account? <Link to="/login">Login</Link></p>
+                </form>
+            </div>
         </div>
     );
 }
+    
 
 
 export default SignUp;

@@ -8,15 +8,23 @@ import Purchases from "./Purchases";
 import SignUp from "./SignUp";
 import Login from "./Login";
 import Help from "./Help";
+import Logo from "./Logo";
+import LogoIcon from "./logo-icon.png";
 
 // main page which is what the user first sees.
 function HomeScreen() {
     return (
-        <div>
-            <h1>CashCrumb</h1>
-            <p>Are you a household or restaurant?</p>
-            <Link to="/household">Household</Link>
-            <Link to="/restaurant">Restaurant</Link>
+        <div className="home">
+            <div className="home-content">
+                <div className="logo"><Logo light height={36} /></div>
+                <h1>Make Food<br />Count.</h1>
+                <p>Track food, record waste and see what it really costs - at home or in your restaurant.</p>
+                <div className="home-buttons">
+                    <Link to="/restaurant" className="button button-white">Restaurant</Link>
+                    <Link to="/household" className="button button-text">Household</Link>
+                </div>
+            </div>
+            <div className="home-logo"><img src={LogoIcon} width="260" alt = "" /></div>
         </div>
     );
 }

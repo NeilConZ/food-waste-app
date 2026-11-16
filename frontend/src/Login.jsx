@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link} from "react-router-dom";
+import Logo from "./Logo";
 
 function Login() {
     const [userEmail, setUserEmail] = useState("");
@@ -45,23 +46,36 @@ function Login() {
 
 
     return(
-        <div>
-            <h1>Log in</h1>
-            
-            <form onSubmit={Submit}>
-                <label>Email</label>
-                <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+        <div className="login">
+            <div className="login-panel">
+                <div className="logo"><Logo light /></div>
+                <h1> Make Food<br />Count.</h1>
+                <p>Every ingredient has value.</p>
+            </div>
 
-                <label>Password</label>
-                <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+            <div className="login-main">
+                <form className="login-form" onSubmit={Submit}>
+                    <div className="logo"><Logo /></div>
+                    <h1>Log in</h1>
+                    <p className="subtext">Welcome back.</p>
+                    
+                    {response && <div className="error-message">{response}</div>}
 
-                <button type="submit">Log in</button>
-            </form>
+                    <div className="field">
+                        <label>Email address</label>
+                        <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+                    </div>
 
-            <p>{response}</p>
+                    <div className="field">
+                        <label>Password</label>
+                        <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+                    </div>
 
+                    <button type="submit" className="button button-green">Log in</button>
 
-            <Link to ="/signup">Dont have an account? Sign up here</Link>
+                    <p className="login-footer">New to CashCrumb? <Link to="/signup">Create an account</Link></p>
+                </form>
+            </div>
         </div>
     );
 }

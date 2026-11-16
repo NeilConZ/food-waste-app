@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 // the main app
 import App from './App.jsx';
+import './styles.css';
 
 //gets the main display box from index.html file and loafds the app file into it
 createRoot(document.getElementById('main-display')).render(
