@@ -70,7 +70,7 @@ function SignUp() {
 
                     <div className="field">
                         <label>Password</label>
-                        <input type="password" value={userEmail} onChange={(event) => setUserPassword(event.target.value)} />
+                        <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
                     </div>
 
                     <div className="field">

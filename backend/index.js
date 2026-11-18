@@ -23,7 +23,6 @@ app.get('/api/health', (req, res) => {
 
 
 // WASTE
-
 app.post('/api/waste', (req, res) => {
     const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
 
@@ -74,7 +73,6 @@ app.post('/api/waste', (req, res) => {
     res.json({message: 'waste saved.'});
 });
 
-
 app.get('/api/waste', (req, res) => {
     const record = dataBase.prepare('SELECT * FROM wasteRecords ORDER BY wasteDate DESC').all();
     res.json(record);
@@ -97,10 +95,123 @@ app.get('/api/waste/trends', (req, res) => {
     res.json(trends);
 });
 
+// HOUSEHOLDWASTE
+app.post('/api/houseWaste', (req, res) => {
+    const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
+
+    if (!foodItem || !foodQuantity || foodQuantity <=0 || !wasteReason || !wasteDate) {
+        return res.status(400).json({ error: 'Missing fields' });
+    }
+
+    if (!Number.isFinite(Number(foodQuantity))) {
+        return res.status(400).json({ error: 'Quantity entered must be a number'})
+    }
+      
+   
+    const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM houseFoodItems WHERE foodItem = ?').get(foodItem);
+
+    if (!savedFoodItem) {
+        return res.status(400).json({ error: 'this item has no recorded purchase'});
+    }
+
+    let quantityConverted = Number(foodQuantity);
+
+    if (wasteUnit && wasteUnit !==savedFoodItem.foodUnit) {
+        if(wasteUnit === 'g' && savedFoodItem.foodUnit === 'kg') {
+            quantityConverted = quantityConverted / 1000;
+        }   else if (wasteUnit === 'kg' && savedFoodItem.foodUnit === 'g') {
+            quantityConverted = quantityConverted * 1000;
+        } else {
+            return res.status(400).json({error: ` ${foodItem} can only be logged in ${savedFoodItem.foodUnit}. `});
+        }
+    }
+
+    const stock = dataBase.prepare(`
+        SELECT
+
+            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE)
+          - (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = ? COLLATE NOCASE)
+            AS remainingStock
+    `).get(foodItem, foodItem); 
+
+     if (quantityConverted > stock.remainingStock) {
+        return res.status(400).json({error: `Only ${stock.remainingStock} ${savedFoodItem.foodUnit} remaining in stock. `});
+    }
+
+
+    dataBase.prepare(
+        'INSERT INTO houseWasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice) VALUES (?,?,?,?,?,?)'
+    ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice);
+
+    res.json({message: 'waste saved.'});
+});
+
+app.get('/api/houseWaste', (req, res) => {
+    const record = dataBase.prepare('SELECT * FROM houseWasteRecords ORDER BY wasteDate DESC').all();
+    res.json(record);
+});
+
+app.get('/api/houseWaste/trends', (req, res) => {
+    const wasteReason = req.query.wasteReason || '';
+
+    const trends = dataBase.prepare(`
+        SELECT
+            date(wasteDate, '-6 days', 'weekday 1') AS weekStart,
+            ROUND(SUM(foodQuantity * unitPrice), 2) AS totalCost,
+            COUNT(*) AS totalRecords
+        FROM houseWasteRecords
+        WHERE (? = '' OR wasteReason = ?)
+        GROUP BY weekStart
+        ORDER BY weekStart
+    `).all(wasteReason, wasteReason);
+
+    res.json(trends);
+});
+
+//HOUSEHLODPURCHASES
+app.post('/api/housePurchases', (req, res) => {
+    const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
+
+    if (!foodItem || !foodQuantity || foodQuantity <=0 || !foodUnit || !totalPrice || totalPrice <=0 || !purchaseDate) {
+        return res.status(400).json({ error: 'Missing fields' });
+
+    }
+
+    if (!Number.isFinite(Number(foodQuantity)) || !Number.isFinite(Number(totalPrice))) {
+        return res.status(400).json({error: 'Quantity and price must be numbers and not text'});
+    }
+
+
+
+    const existingItem = dataBase.prepare('SELECT foodUnit FROM houseFoodItems WHERE foodItem = ?').get(foodItem);
+
+    if (existingItem && existingItem.foodUnit !== foodUnit) {
+        return res.status(400).json({error : `${foodItem} is already recorded in ${existingItem.foodUnit}. please use ${existingItem.foodUnit}.`});
+    }
+
+    dataBase.prepare(
+        'INSERT INTO houseFoodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate) VALUES (?,?,?,?,?)'
+    ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate);
+
+
+
+
+    const unitPrice = totalPrice / foodQuantity;
+
+    dataBase.prepare(
+        'INSERT INTO houseFoodItems (foodItem, foodUnit, unitPrice) VALUES (?,?,?) ON CONFLICT(foodItem) DO UPDATE SET foodUnit = excluded.foodUnit, unitPrice = excluded.unitPrice'
+    ).run(foodItem, foodUnit, unitPrice);
+
+    res.json({ message: 'Purchase saved.'});
+});
+
+app.get('/api/housePurchases', (req, res) => {
+    const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases ORDER BY purchaseDate DESC').all();
+    res.json(purchases);
+});
+
 
 //PURCHASES
-
-
 app.post('/api/purchases', (req, res) => {
     const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
 
@@ -142,6 +253,7 @@ app.get('/api/purchases', (req, res) => {
     res.json(purchases);
 });
 
+//ITEMS
 app.get('/api/items', (req, res) => {
     const items = dataBase.prepare(`
         SELECT foodItems.*,
@@ -154,6 +266,21 @@ app.get('/api/items', (req, res) => {
     res.json(items);
 });
 
+//HOUSEHOLFDITEMS
+app.get('/api/houseItems', (req, res) => {
+    const items = dataBase.prepare(`
+        SELECT houseFoodItems.*,
+            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
+        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM wasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
+            AS remainingStock
+        FROM houseFoodItems
+        ORDER BY foodItem
+    `).all();
+    res.json(items);
+});
+
+
+//SIGNUP
 app.post('/api/signup', (req,res) =>{
     const {userName, userEmail, userPassword, userRole} = req.body;
 
@@ -188,6 +315,8 @@ app.post('/api/signup', (req,res) =>{
     res.json({message: 'Account successfully created.'});
 });
 
+
+//LOGIN
 app.post('/api/login', (req,res) =>{
     const {userEmail, userPassword} = req.body;
 
