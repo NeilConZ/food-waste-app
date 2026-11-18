@@ -271,7 +271,7 @@ app.get('/api/houseItems', (req, res) => {
     const items = dataBase.prepare(`
         SELECT houseFoodItems.*,
             (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
-        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM wasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
+        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
             AS remainingStock
         FROM houseFoodItems
         ORDER BY foodItem
