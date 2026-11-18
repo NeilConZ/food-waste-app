@@ -1,6 +1,9 @@
 import { Routes, Route, Link } from "react-router-dom";
 // different page features are imported here
 import Household from "./Household";
+import HousePurchases from "./HousePurchases";
+import HouseWaste from "./HouseWaste";
+import HouseRecordWaste from "./HouseRecordWaste";
 import Restaurant from "./Restaurant";
 import Manager from "./Manager";
 import Staff from "./Staff";
@@ -35,6 +38,9 @@ function App() {
         <Routes>
             <Route path="/" element={<HomeScreen />} />
             <Route path="/household" element={<Household />} />
+            <Route path="/household/housePurchases" element={<HousePurchases />} />
+            <Route path="/household/houseWaste" element={<HouseWaste />} />
+            <Route path="/household/houseRecordWaste" element={<HouseRecordWaste />} />
             <Route path="/restaurant" element={<Restaurant /> } />
             <Route path="/restaurant/staff" element={<Staff /> } />
             <Route path="/restaurant/manager" element={<Manager /> } />
