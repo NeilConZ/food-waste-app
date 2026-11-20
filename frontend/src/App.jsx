@@ -4,6 +4,7 @@ import Household from "./Household";
 import HousePurchases from "./HousePurchases";
 import HouseWaste from "./HouseWaste";
 import HouseRecordWaste from "./HouseRecordWaste";
+import HouseAnalytics from "./HouseAnalytics";
 import Restaurant from "./Restaurant";
 import Manager from "./Manager";
 import Staff from "./Staff";
@@ -41,6 +42,7 @@ function App() {
             <Route path="/household/housePurchases" element={<HousePurchases />} />
             <Route path="/household/houseWaste" element={<HouseWaste />} />
             <Route path="/household/houseRecordWaste" element={<HouseRecordWaste />} />
+            <Route path="/household/houseAnalytics" element={<HouseAnalytics />} />
             <Route path="/restaurant" element={<Restaurant /> } />
             <Route path="/restaurant/staff" element={<Staff /> } />
             <Route path="/restaurant/manager" element={<Manager /> } />
