@@ -70,7 +70,7 @@ function HouseAnalytics() {
 
     //Stock Levels
     const stockData = foodItems.map((item) => ({
-        name: '${item.foodItem} (${item.foodUnit})',
+        name: `${item.foodItem} (${item.foodUnit})`,
         remainingStock: item.remainingStock, 
     }));
 

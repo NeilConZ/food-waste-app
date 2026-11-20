@@ -32,13 +32,13 @@ function Household(){
                 <p>No Items in stock</p>
             ) : (
                 <table>
-                    <thread>
+                    <thead>
                         <tr>
                             <th>Item</th>
                             <th>Remaining Stock</th>
                             <th>Unit</th>
                         </tr>
-                    </thread>
+                    </thead>
                     <tbody>
                         {foodItems.map((item) => (
                             <tr key={item.id}>
