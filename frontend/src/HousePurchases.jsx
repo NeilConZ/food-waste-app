@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { authorizationHeaders } from "./api";
 
 function HousePurchases() {
     const [foodItem, setFoodItem] = useState('');
@@ -12,7 +13,7 @@ function HousePurchases() {
 
 
      function loadPurchases() {
-            fetch("http://localhost:3001/api/housePurchases")
+            fetch("http://localhost:3001/api/housePurchases", {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setPurchases(data));
         }
@@ -44,7 +45,7 @@ function HousePurchases() {
 
         const result = await fetch("http://localhost:3001/api/housePurchases", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authorizationHeaders(),
             body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate }),
 
         });

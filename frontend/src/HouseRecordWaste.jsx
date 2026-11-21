@@ -1,6 +1,7 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { authorizationHeaders } from "./api";
 
 
 //staff page which allows users to input food waste through form   
@@ -17,7 +18,7 @@ function HouseRecordWaste() {
     const navigate = useNavigate();
 
     function loadFoodItems() {
-        fetch('http://localhost:3001/api/houseItems')
+        fetch('http://localhost:3001/api/houseItems', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
@@ -58,7 +59,7 @@ function HouseRecordWaste() {
 
         const result = await fetch ('http://localhost:3001/api/houseWaste', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: authorizationHeaders(),
             body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
         
 

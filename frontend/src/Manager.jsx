@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
+import { authorizationHeaders } from "./api";
 
 function Manager() {
 
@@ -20,13 +21,13 @@ function Manager() {
 
 
     useEffect(() =>  {
-        fetch('http://localhost:3001/api/waste')
+        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }, []);
 
     useEffect(() =>  {
-        fetch('http://localhost:3001/api/waste/trends?wasteReason=' + encodeURIComponent(recordFilter))
+                fetch('http://localhost:3001/api/waste/trends?wasteReason=' + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
     }, [recordFilter]);

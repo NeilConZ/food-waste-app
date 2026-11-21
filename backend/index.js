@@ -17,13 +17,54 @@ app.use(cors());
 
 app.use(express.json());
 
+function tokenCheck(req, res, next) {
+    const header = req.headers.authorization;
+
+    if (!header || !header.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Please log in.'});
+    }
+
+    const token = header.split(' ')[1];
+
+    try {
+        req.user = jwt.verify(token, secretToken);
+        next();
+    } catch {
+        return res.status(401).json({ error: 'Your session has expired, please log in again.'});
+    }
+}
+
+
+function onlyManager(req, res, next) {
+    if (req.user.userRole !== 'manager') {
+        return res.status(403).json({ error: 'this feature is only for managers.'});
+    }
+    next();
+}
+
+function onlyHousehold(req, res, next) {
+    if (req.user.userRole !== 'household') {
+         return res.status(403).json({ error: 'this feature is only for household accounts.'});
+
+    }
+    next();
+}
+
+function onlyRestaurant(req,res,next) {
+     if (req.user.userRole !== 'manager' && req.user.userRole !== 'staff' ) {
+         return res.status(403).json({ error: 'this feature is only for restaurant accounts.'});
+
+    }
+    next();
+}
+
 app.get('/api/health', (req, res) => {
     res.json({ ok: true});
 });
 
 
 // WASTE
-app.post('/api/waste', (req, res) => {
+app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
     const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !wasteReason || !wasteDate) {
@@ -73,12 +114,12 @@ app.post('/api/waste', (req, res) => {
     res.json({message: 'waste saved.'});
 });
 
-app.get('/api/waste', (req, res) => {
+app.get('/api/waste', tokenCheck, onlyManager, (req, res) => {
     const record = dataBase.prepare('SELECT * FROM wasteRecords ORDER BY wasteDate DESC').all();
     res.json(record);
 });
 
-app.get('/api/waste/trends', (req, res) => {
+app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
     const wasteReason = req.query.wasteReason || '';
 
     const trends = dataBase.prepare(`
@@ -96,7 +137,7 @@ app.get('/api/waste/trends', (req, res) => {
 });
 
 // HOUSEHOLDWASTE
-app.post('/api/houseWaste', (req, res) => {
+app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !wasteReason || !wasteDate) {
@@ -146,12 +187,12 @@ app.post('/api/houseWaste', (req, res) => {
     res.json({message: 'waste saved.'});
 });
 
-app.get('/api/houseWaste', (req, res) => {
+app.get('/api/houseWaste',tokenCheck, onlyHousehold, (req, res) => {
     const record = dataBase.prepare('SELECT * FROM houseWasteRecords ORDER BY wasteDate DESC').all();
     res.json(record);
 });
 
-app.get('/api/houseWaste/trends', (req, res) => {
+app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
     const wasteReason = req.query.wasteReason || '';
 
     const trends = dataBase.prepare(`
@@ -169,7 +210,7 @@ app.get('/api/houseWaste/trends', (req, res) => {
 });
 
 //HOUSEHLODPURCHASES
-app.post('/api/housePurchases', (req, res) => {
+app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !foodUnit || !totalPrice || totalPrice <=0 || !purchaseDate) {
@@ -205,14 +246,14 @@ app.post('/api/housePurchases', (req, res) => {
     res.json({ message: 'Purchase saved.'});
 });
 
-app.get('/api/housePurchases', (req, res) => {
+app.get('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases ORDER BY purchaseDate DESC').all();
     res.json(purchases);
 });
 
 
 //PURCHASES
-app.post('/api/purchases', (req, res) => {
+app.post('/api/purchases', tokenCheck, onlyManager, (req, res) => {
     const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !foodUnit || !totalPrice || totalPrice <=0 || !purchaseDate) {
@@ -248,13 +289,13 @@ app.post('/api/purchases', (req, res) => {
     res.json({ message: 'Purchase saved.'});
 });
 
-app.get('/api/purchases', (req, res) => {
+app.get('/api/purchases', tokenCheck, onlyManager, (req, res) => {
     const purchases = dataBase.prepare('SELECT * FROM foodPurchases ORDER BY purchaseDate DESC').all();
     res.json(purchases);
 });
 
 //ITEMS
-app.get('/api/items', (req, res) => {
+app.get('/api/items',tokenCheck, onlyRestaurant,(req, res) => {
     const items = dataBase.prepare(`
         SELECT foodItems.*,
             (SELECT IFNULL(SUM(foodQuantity), 0) FROM foodPurchases WHERE foodItem = foodItems.foodItem COLLATE NOCASE)
@@ -267,7 +308,7 @@ app.get('/api/items', (req, res) => {
 });
 
 //HOUSEHOLFDITEMS
-app.get('/api/houseItems', (req, res) => {
+app.get('/api/houseItems',tokenCheck, onlyHousehold, (req, res) => {
     const items = dataBase.prepare(`
         SELECT houseFoodItems.*,
             (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)

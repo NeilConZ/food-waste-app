@@ -1,17 +1,18 @@
 //this page will show the household section
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { authorizationHeaders } from "./api";
 function Household(){
     const [purchases, setPurchases] = useState([]);
     const [foodItems, setFoodItems] = useState([]);
      function loadPurchases() {
-            fetch("http://localhost:3001/api/housePurchases")
+            fetch("http://localhost:3001/api/housePurchases", {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setPurchases(data));
         }
 
     function loadFoodItems(){
-        fetch("http://localhost:3001/api/houseItems")
+        fetch("http://localhost:3001/api/houseItems", {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }

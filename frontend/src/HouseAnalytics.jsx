@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, PieChart, Pie, Cell, Legend } from "recharts";
 
+import { authorizationHeaders } from "./api";
 function HouseAnalytics() {
 
     const [records, setRecords] = useState([]);
@@ -10,25 +11,25 @@ function HouseAnalytics() {
     const [trends, setTrends] = useState([]);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/houseWaste')
+        fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }, []);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/housePurchases')
+        fetch('http://localhost:3001/api/housePurchases', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setPurchases(data));
     }, []);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/houseItems')
+        fetch('http://localhost:3001/api/houseItems', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }, []);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/houseWaste/trends?wasteReason=')
+        fetch('http://localhost:3001/api/houseWaste/trends?wasteReason=', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
     }, []);
