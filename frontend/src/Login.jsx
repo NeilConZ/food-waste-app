@@ -38,9 +38,10 @@ function Login() {
 
         if (data.userRole === "manager") {
             navigate("/restaurant/manager");
-        
-        } else {
+        } else if (data.userRole === "staff") {
             navigate("/restaurant/staff")
+        } else {
+            navigate("/household")
         }
     }
 

@@ -76,8 +76,21 @@ dataBase.exec(`
         userName TEXT NOT NULL,
         userEmail TEXT NOT NULL UNIQUE COLLATE NOCASE,
         hashPassword TEXT NOT NULL,
-        userRole TEXT NOT NULL CHECK (userRole IN ('manager', 'staff'))
+        userRole TEXT NOT NULL CHECK (userRole IN ('household', 'manager', 'staff')),
+        restaurantId INTEGER,
+        workArea TEXT, 
+        FOREIGN KEY (restaurantId) REFERENCES restaurants(id)
         )
+`);
+
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS restaurants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    restaurantName TEXT NOT NULL,
+    restaurantType TEXT NOT NULL,
+    currency TEXT NOT NULL,
+    inviteCode TEXT NOT NULL UNIQUE
+    )
 `);
 
 export default dataBase;

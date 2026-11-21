@@ -186,6 +186,96 @@ a {
   color: var(--green);
 }
 
+/* sign up steps */
+
+.step-label {
+  font-size: 13px;
+  color: var(--subtext);
+  margin-bottom: 8px;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--subtext);
+  margin: 0;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--green);
+}
+
+.choice span {
+  color: var(--subtext);
+  font-size: 14px;
+}
+
+.back-button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.found-message {
+  background: var(--green-light);
+  color: var(--green);
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.invite-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  margin: 20px 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.invite-code {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--green);
+}
+
 /* for phones */
 
 @media (max-width: 768px) {

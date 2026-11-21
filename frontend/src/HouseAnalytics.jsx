@@ -70,9 +70,14 @@ function HouseAnalytics() {
 
     //Stock Levels
     const stockData = foodItems.map((item) => ({
-        name: `${item.foodItem} (${item.foodUnit})`,
-        remainingStock: item.remainingStock, 
+        name: item.foodItem,
+        unit: item.foodUnit,
+        remainingStock: item.remainingStock,
     }));
+
+
+    //list of the differet units
+    const units = [...new Set(stockData.map((item) => item.unit))]
 
 
     //piechart colours need to add more and variety but idk what the design team wants for that gonna ask mouad on monday probably
@@ -87,6 +92,8 @@ function HouseAnalytics() {
 
             <h2>Summary</h2>
             <p>Total spent: £{totalSpent.toFixed(2)}</p>
+            <p>Total wasted: £{totalwasteCost.toFixed(2)}</p>
+            <p>Waste as % of spending: {wastePercentage.toFixed(1)}%</p>
 
 
             <h2>Waste Cost Weekly</h2>
@@ -130,22 +137,27 @@ function HouseAnalytics() {
             {stockData.length === 0 ? (
                 <p>No items in stock yet.</p>
             ) : (
-                <div style={{ width : "100%", height: 300 }}>
-                    <ResponsiveContainer>
-                        <BarChart data={stockData} margin={{ top: 10, right: 20, bottom: 25, left: 20 }}>
-                            <CartesianGrid strokeDasharray="3, 3" />
-                            <XAxis dataKey="name" />
-                            <YAxis label={{ value: "Remaining", angle: -90, position :"insideLeft"}} />
-                            <Tooltip />
-                            <Bar dataKey="remainingStock" name="Remaining stock" fill="green">
-                            <LabelList dataKey="remainingStock" position="top" />
-                            </Bar>
+                units.map((unit) =>(
+                    <div key={unit}>
+                        <h3>Stock in {unit}</h3>
+                        <div style={{ width : "100%", height: 300 }}>
+                        <ResponsiveContainer>
+                            <BarChart data={stockData.filter((item) => item.unit === unit)} margin={{ top: 10, right: 20, bottom: 25, left: 20 }}>
+                                <CartesianGrid strokeDasharray="3, 3" />
+                                <XAxis dataKey="name" />
+                                <YAxis label={{ value: unit, angle: -90, position :"insideLeft"}} />
+                                <Tooltip />
+                                <Bar dataKey="remainingStock" name="Remaining stock" fill="green">
+                                <LabelList dataKey="remainingStock" position="top" />
+                                </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-            )}
+            </div>
+        ))
+    )}
         </div>
     );
-}
+}    
 
 export default HouseAnalytics;

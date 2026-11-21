@@ -279,22 +279,46 @@ app.get('/api/houseItems', (req, res) => {
     res.json(items);
 });
 
+function inviteCodeCreator(restaurantName) {
+    const letters = restaurantName
+    .trim()
+    .split(/\s+/)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+    .slice(0,2);
+
+    let code;
+    do {
+        const numbers = Math.floor(1000 + Math.random() * 9000);
+        code = `${letters}-${numbers}`;
+    } while (dataBase.prepare('SELECT id FROM restaurants WHERE inviteCode = ?').get(code));
+
+    return code;
+
+}
 
 //SIGNUP
 app.post('/api/signup', (req,res) =>{
-    const {userName, userEmail, userPassword, userRole} = req.body;
-
-    if (!userName || !userEmail || !userPassword || !userRole) {
+    const {userName, userEmail, userPassword, accountType, userRole, restaurantName, restaurantType, currency, inviteCode, workArea} = req.body;
+ 
+    if (!userName || !userEmail || !userPassword || !accountType) {
         return res.status(400).json({ error: 'Please fill in all fields.'});
 
     }
 
-    if (userRole !== 'manager' && userRole !== 'staff') {
-        return res.status(400).json({ error: 'Role must be manager or staff.'});
+    if (userPassword.length <8){
+        return res.status(400).json({ error: 'Password must be atleast 8 characters.'});
     }
 
-        if (userPassword.length <8){
-        return res.status(400).json({ error: 'Password must be atleast 8 characters.'});
+    let accountRole;
+    if (accountType === 'household') {
+        accountRole = 'household';
+    } else if (accountType === 'restaurant' && (userRole === 'manager' || userRole === 'staff')) {
+        accountRole = userRole;
+    } else {
+        return res.status(400).json({ error: 'Please choose a valid account type'});
+        
     }
 
     const userExists = dataBase.prepare('SELECT id FROM users WHERE userEmail = ?').get(userEmail);
@@ -303,16 +327,68 @@ app.post('/api/signup', (req,res) =>{
         return res.status(400).json({ error: 'An account with this email already exists.'});
     }
 
+    let restaurantId = null;
+    let newInviteCode = null;
+    let restaurantJoined = null;
+
+    if(accountRole === 'manager') {
+        if (!restaurantName || !restaurantType || !currency) {
+             return res.status(400).json({ error: 'Please fill in all of your restaurant details'});
+        }
+
+        newInviteCode = inviteCodeCreator(restaurantName);
+
+        const newRestaurant = dataBase.prepare('INSERT INTO restaurants (restaurantName, restaurantType, currency, inviteCode) VALUES (?,?,?,?)').run(restaurantName, restaurantType, currency, newInviteCode);
+
+        restaurantId = newRestaurant.lastInsertRowid;
+        restaurantJoined = restaurantName;
+    }
+
+    if(accountRole === 'staff') {
+        if (!inviteCode || !workArea) {
+             return res.status(400).json({ error: 'Please enter your invite code and where you work.'});
+        }
+
+        const restaurant = dataBase.prepare(
+            'SELECT id, restaurantName FROM restaurants WHERE inviteCode = ?'
+        ).get(inviteCode.trim().toUpperCase());
+
+        if(!restaurant) {
+             return res.status(400).json({ error: 'No restaurant found with that invite code'});
+        }
+
+        restaurantId = restaurant.id;
+        restaurantJoined = restaurant.restaurantName;
+    }
 
     const hashPassword = bcrypt.hashSync(userPassword,  10);
 
 
     dataBase.prepare(
-        'INSERT INTO users (userName, userEmail, hashPassword, userRole) VALUES (?,?,?,?)'
+        'INSERT INTO users (userName, userEmail, hashPassword, userRole, restaurantId, workArea) VALUES (?,?,?,?,?,?)'
     
-    ).run(userName,userEmail,hashPassword,userRole);
+    ).run(userName,userEmail,hashPassword, accountRole, restaurantId, accountRole === 'staff' ? workArea : null);
 
-    res.json({message: 'Account successfully created.'});
+    res.json({
+        message: 'Account successfully created.',
+        inviteCode: newInviteCode,
+        restaurantName: restaurantJoined,
+
+    });
+});
+
+//INVITE CODE CHECK
+
+app.get('/api/restaurants/:inviteCode', (req, res) => {
+    const restaurant = dataBase.prepare(
+        'SELECT restaurantName FROM restaurants WHERE inviteCode = ?'
+    ).get(req.params.inviteCode.trim().toUpperCase());
+
+    if (!restaurant) {
+        return res.status(400).json({ error: 'No restaurant found with that invite code'});
+    }
+
+    res.json({ restaurantName: restaurant.restaurantName});
 });
 
 
@@ -331,12 +407,12 @@ app.post('/api/login', (req,res) =>{
     }
 
     const token = jwt.sign(
-        { id :user.id, userName: user.userName, userRole: user.userRole},
+        { id :user.id, userName: user.userName, userRole: user.userRole, restaurantId: user.restaurantId},
         secretToken,
         { expiresIn: '8h'}
     );
 
-    res.json({ token, userName: user.userName, userRole: user.userRole});
+    res.json({ token, userName: user.userName, userRole: user.userRole, restaurantId: user.restaurantId});
 
 });
 
