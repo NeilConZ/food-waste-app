@@ -60,11 +60,11 @@ function Manager() {
         const change = latest.totalCost - previous.totalCost;
 
         if (change > 0) {
-            trendMessage = `Waste cost has went up by £${change.toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;    
+            trendMessage = `Waste cost has gone up by £${change.toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;    
         } else if (change < 0) {
-            trendMessage = `Waste cost has went down by £${Math.abs(change).toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;
+            trendMessage = `Waste cost has gone down by £${Math.abs(change).toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;
         } else {
-            trendMessage = `Waste cost has stayedthe same in the week of ${latest.weekStart}.`;
+            trendMessage = `Waste cost has stayed the same in the week of ${latest.weekStart}.`;
         }
 
     }

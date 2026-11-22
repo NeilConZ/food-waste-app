@@ -214,7 +214,7 @@ function SignUp() {
 
                     <button type="submit" className="button button-green">Continue</button>
 
-                    <p className="login-footer">Have an account? <Link to="/login">Login</Link></p>
+                    <p className="login-footer">Have an account? <Link to="/login">Log in</Link></p>
                 </form>
             )}
 
@@ -243,7 +243,7 @@ function SignUp() {
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
                     <p className="step-label">Step 2 of 3 · Your Role </p>
-                    <h1>Whats your role?</h1>
+                    <h1>What's your role?</h1>
 
                     <button type="button" className="choice" onClick={() => chooseRole("manager")}>
                         <strong>Manager / Owner</strong>

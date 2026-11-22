@@ -8,9 +8,8 @@ import bcrypt from "bcryptjs";
 
 import jwt from "jsonwebtoken";
 
-
-const secretToken = "this-is-a-test";
-
+process.loadEnvFile();
+const secretToken = process.env.JWT_SECRET;
 const app = express();
 
 app.use(cors());
