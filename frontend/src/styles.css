@@ -276,6 +276,11 @@ a {
   color: var(--green);
 }
 
+.restaurant-info {
+  max-width: 420px;
+  margin: 16px 0 24px;
+}
+
 /* for phones */
 
 @media (max-width: 768px) {

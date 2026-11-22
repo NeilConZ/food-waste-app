@@ -1,8 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
 
+// opens the database file, or makes it if it is not there yet
+// CREATE TABLE IF NOT EXISTS will not change a table that is already there
+// so if you change a table below you need to delete CashCrumb.db and restart
 const dataBase = new DatabaseSync('CashCrumb.db');
 
 // business data
+// every bit of food a restaurant throws away
+// the price is copied from the purchase so the cost does not change later
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS wasteRecords (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16,6 +21,8 @@ dataBase.exec(`
     )
 `);
 
+// one row for each item a restaurant has bought, with its unit and newest price
+// two restaurants can both have the same item, but one restaurant can only have it once
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS foodItems (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,6 +34,7 @@ dataBase.exec(`
     )
 `);
 
+// every purchase a restaurant makes, used for the history and for working out stock
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS foodPurchases (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,6 +48,7 @@ dataBase.exec(`
 `);
 
 //home data
+// the same three tables again but for households, linked by user id instead of restaurant
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS houseWasteRecords (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,6 +87,8 @@ dataBase.exec(`
 `);
 
 //users
+// everyone who signs up, passwords are only ever saved scrambled
+// restaurantId is only filled in for managers and staff
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -91,6 +102,7 @@ dataBase.exec(`
         )
 `);
 
+// each restaurant a manager makes, staff type the invite code to join
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS restaurants (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -100,5 +112,18 @@ dataBase.exec(`
     inviteCode TEXT NOT NULL UNIQUE
     )
 `);
+
+// extra details from the household sign up step, one row for each household
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS households (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    householdName TEXT NOT NULL,
+    householdPeople INTEGER NOT NULL,
+    useByReminder INTEGER NOT NULL,
+    userId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (userId) REFERENCES users(id)
+    )
+`);
+
 
 export default dataBase;

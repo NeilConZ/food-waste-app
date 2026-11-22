@@ -3,14 +3,20 @@ import { Link, useNavigate } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
 import { authorizationHeaders } from "./api";
 
+// manager page with the invite code, weekly waste chart, waste history and cost for each item
 function Manager() {
 
+    // records is all waste for this restaurant, trends is the weekly totals for the chart
     const [records, setRecords] = useState([]);
     const [recordFilter, setRecordFilter] = useState('');
     const [trends, setTrends] = useState([]);
+    // the restaurant name and invite code, empty until it loads
+    const [restaurant, setRestaurant] = useState(null);
+    const [copied, setCopied] = useState(false);
 
     const navigate = useNavigate();
 
+    // forget the login and go back to the log in page
     function logOut() {
         localStorage.removeItem("token");
         localStorage.removeItem("userName");
@@ -18,27 +24,47 @@ function Manager() {
         navigate("/login");
     }
 
+    // copy the invite code and change the button to say Copied
+    function copyCode() {
+        navigator.clipboard.writeText(restaurant.inviteCode);
+        setCopied(true);
+    }
 
 
+
+    // load the waste records once when the page opens
     useEffect(() =>  {
         fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }, []);
 
+    // load the chart again whenever the reason filter changes
     useEffect(() =>  {
                 fetch('http://localhost:3001/api/waste/trends?wasteReason=' + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
     }, [recordFilter]);
 
+    // load the restaurant name and invite code
+    useEffect(() =>  {
+                fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        .then((result) => result.json())
+        .then((data) => setRestaurant(data));
+    }, []);
 
+    
+
+
+    // only keep the records that match the chosen reason, or all of them
     const shownRecord = records.filter(
         (record) => recordFilter === "" || record.wasteReason === recordFilter);
 
+    // add up the cost of everything shown
     const totalCost = shownRecord.reduce(
         (total, record) => total + record.foodQuantity * record.unitPrice, 0);
 
+    // group the records by item so we can show a total for each one
     const totalCostPerItem = {};
 
     shownRecord.forEach((record) => {
@@ -52,6 +78,7 @@ function Manager() {
 
     });
 
+    // compare the last two weeks and write a sentence about it
     let trendMessage = "";
 
     if(trends.length >= 2) {
@@ -76,8 +103,22 @@ function Manager() {
             <h1>Manager</h1>
             <button onClick={logOut}>Log out</button>
             <Link to = "/restaurant/manager/purchases">Record a Purchase</Link>
+            {/* only shows once the restaurant details have loaded */}
+            {restaurant && (
+                <div className="restaurant-info">
+                    <h2>{restaurant.restaurantName}</h2>
+                    <p className="hint">Staff invite code: share this with staff members so they can join.</p>
+                    <div className="invite-box">
+                        <span className="invite-code">{restaurant.inviteCode}</span>
+                        <button type="button" className="button button-white" onClick={copyCode}>
+                            {copied ? "Copied" : "Copy"}
+                        </button>
+                    </div>
+                </div>
+            )}
             <h2>Waste Record</h2>
 
+            {/* changing this updates the chart and both tables */}
             <label>Filter by reason</label>
             <select value={recordFilter} onChange={(event) => setRecordFilter(event.target.value)}>
                 <option value="">All Reasons</option>
@@ -90,6 +131,7 @@ function Manager() {
             </select>
 
             <h2>Waste Cost per week</h2>
+            {/* bar chart of waste cost each week, or a message if there is nothing yet */}
             {trends.length === 0 ? (
                 <p>No waste recorded yet.</p>
             ) : (
@@ -142,6 +184,7 @@ function Manager() {
                 </tbody>
             </table>
 
+            {/* the totals for each item */}
             <h2>Estimated Cost per Item</h2>
 
             <p>Total records: {shownRecord.length}</p>

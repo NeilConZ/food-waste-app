@@ -1,3 +1,5 @@
+// express runs the server, cors lets the react app talk to it
+// bcrypt hides passwords and jwt makes the login tokens
 import express from "express";
 
 import cors from "cors";
@@ -8,14 +10,19 @@ import bcrypt from "bcryptjs";
 
 import jwt from "jsonwebtoken";
 
+// gets the secret from the env file so it is not on github
 process.loadEnvFile();
 const secretToken = process.env.JWT_SECRET;
 const app = express();
 
+// lets the frontend use this server even though it runs on a different port
 app.use(cors());
 
+// lets the server read the data the frontend sends
 app.use(express.json());
 
+// this runs before every protected route
+// it checks the login token and saves who the user is in req.user
 function tokenCheck(req, res, next) {
     const header = req.headers.authorization;
 
@@ -25,6 +32,7 @@ function tokenCheck(req, res, next) {
 
     const token = header.split(' ')[1];
 
+    // this fails if the token was changed or is more than 8 hours old
     try {
         req.user = jwt.verify(token, secretToken);
         next();
@@ -34,6 +42,8 @@ function tokenCheck(req, res, next) {
 }
 
 
+// these three run after tokenCheck and decide who is allowed in
+// they block anyone who is logged in but has the wrong type of account
 function onlyManager(req, res, next) {
     if (req.user.userRole !== 'manager') {
         return res.status(403).json({ error: 'this feature is only for managers.'});
@@ -57,15 +67,18 @@ function onlyRestaurant(req,res,next) {
     next();
 }
 
+// a quick check to see if the server is running
 app.get('/api/health', (req, res) => {
     res.json({ ok: true});
 });
 
 
 // WASTE
+// staff or managers log food that was thrown away
 app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
     const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
 
+    // make sure nothing is missing before we use the database
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !wasteReason || !wasteDate) {
         return res.status(400).json({ error: 'Missing fields' });
     }
@@ -75,12 +88,15 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
     }
       
    
+    // the item must have been bought first, that is where the unit and price come from
     const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM foodItems WHERE foodItem = ? AND restaurantId = ?').get(foodItem, req.user.restaurantId);
 
     if (!savedFoodItem) {
         return res.status(400).json({ error: 'this item has no recorded purchase'});
     }
 
+    // if someone logs grams for something bought in kg, or the other way round, change it
+    // so everything is saved in the same unit as the purchase
     let quantityConverted = Number(foodQuantity);
 
     if (wasteUnit && wasteUnit !==savedFoodItem.foodUnit) {
@@ -93,6 +109,8 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
         }
     }
 
+    // stock left is everything bought take away everything already wasted
+    // this only counts this restaurant
     const stock = dataBase.prepare(`
         SELECT
 
@@ -101,11 +119,13 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
             AS remainingStock
     `).get(foodItem, req.user.restaurantId, foodItem,  req.user.restaurantId); 
 
+     // you cannot waste more than you have
      if (quantityConverted > stock.remainingStock) {
         return res.status(400).json({error: `Only ${stock.remainingStock} ${savedFoodItem.foodUnit} remaining in stock. `});
     }
 
 
+    // save the waste with the price it was bought at so we can work out the cost later
     dataBase.prepare(
         'INSERT INTO wasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, restaurantId) VALUES (?,?,?,?,?,?,?)'
     ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.restaurantId);
@@ -113,16 +133,20 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
     res.json({message: 'waste saved.'});
 });
 
+// all waste for the restaurant of this manager, newest first
 app.get('/api/waste', tokenCheck, onlyManager, (req, res) => {
     const record = dataBase.prepare('SELECT * FROM wasteRecords WHERE restaurantId = ? ORDER BY wasteDate DESC').all(req.user.restaurantId);
     res.json(record);
 });
 
+// total waste cost for each week, used for the chart
+// the reason is optional, if it is empty every reason is counted
 app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
     const wasteReason = req.query.wasteReason || '';
 
     const trends = dataBase.prepare(`
         SELECT
+            // finds the monday of the week each record is in so they can be grouped
             date(wasteDate, '-6 days', 'weekday 1') AS weekStart,
             ROUND(SUM(foodQuantity * unitPrice), 2) AS totalCost,
             COUNT(*) AS totalRecords
@@ -136,6 +160,8 @@ app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
 });
 
 // HOUSEHOLDWASTE
+// same as the restaurant waste route but for a household
+// everything is linked to the user id instead of a restaurant
 app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
 
@@ -186,11 +212,13 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     res.json({message: 'waste saved.'});
 });
 
+// the waste of this household, newest first
 app.get('/api/houseWaste',tokenCheck, onlyHousehold, (req, res) => {
     const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE userId = ? ORDER BY wasteDate DESC').all(req.user.id);
     res.json(record);
 });
 
+// weekly waste cost for the household
 app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
     const wasteReason = req.query.wasteReason || '';
 
@@ -209,6 +237,7 @@ app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
 });
 
 //HOUSEHLODPURCHASES
+// a household buys some food
 app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
 
@@ -225,10 +254,12 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
     const existingItem = dataBase.prepare('SELECT foodUnit FROM houseFoodItems WHERE foodItem = ? AND userId = ?').get(foodItem, req.user.id);
 
+    // stops the same item being bought in two different units, like kg and then items
     if (existingItem && existingItem.foodUnit !== foodUnit) {
         return res.status(400).json({error : `${foodItem} is already recorded in ${existingItem.foodUnit}. please use ${existingItem.foodUnit}.`});
     }
 
+    // save the purchase for the history table
     dataBase.prepare(
         'INSERT INTO houseFoodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, userId) VALUES (?,?,?,?,?,?)'
     ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, req.user.id);
@@ -236,8 +267,11 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
 
 
+    // price for one unit, used to work out what waste costs
     const unitPrice = totalPrice / foodQuantity;
 
+    // keeps one row for each item with its newest price
+    // if the item is already there it gets updated instead of added again
     dataBase.prepare(
         'INSERT INTO houseFoodItems (foodItem, foodUnit, unitPrice, userId) VALUES (?,?,?,?) ON CONFLICT(foodItem, userId) DO UPDATE SET foodUnit = excluded.foodUnit, unitPrice = excluded.unitPrice'
     ).run(foodItem, foodUnit, unitPrice, req.user.id);
@@ -245,6 +279,7 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     res.json({ message: 'Purchase saved.'});
 });
 
+// the purchase history of this household, newest first
 app.get('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE userId = ? ORDER BY purchaseDate DESC').all(req.user.id);
     res.json(purchases);
@@ -252,6 +287,8 @@ app.get('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
 
 //PURCHASES
+// the manager records food the restaurant bought
+// works the same as the household one but is linked to the restaurant
 app.post('/api/purchases', tokenCheck, onlyManager, (req, res) => {
     const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
 
@@ -288,12 +325,15 @@ app.post('/api/purchases', tokenCheck, onlyManager, (req, res) => {
     res.json({ message: 'Purchase saved.'});
 });
 
+// purchase history for the restaurant of the manager
 app.get('/api/purchases', tokenCheck, onlyManager, (req, res) => {
     const purchases = dataBase.prepare('SELECT * FROM foodPurchases WHERE restaurantId = ? ORDER BY purchaseDate DESC').all(req.user.restaurantId);
     res.json(purchases);
 });
 
 //ITEMS
+// the items the restaurant has bought and how much of each is left
+// used for the dropdown on the staff page
 app.get('/api/items',tokenCheck, onlyRestaurant,(req, res) => {
     const items = dataBase.prepare(`
         SELECT foodItems.*,
@@ -308,6 +348,7 @@ app.get('/api/items',tokenCheck, onlyRestaurant,(req, res) => {
 });
 
 //HOUSEHOLFDITEMS
+// the same thing for a household
 app.get('/api/houseItems',tokenCheck, onlyHousehold, (req, res) => {
     const items = dataBase.prepare(`
         SELECT houseFoodItems.*,
@@ -321,6 +362,8 @@ app.get('/api/houseItems',tokenCheck, onlyHousehold, (req, res) => {
     res.json(items);
 });
 
+// makes an invite code from the restaurant name, for example GF 4821 for The Green Fork
+// it takes the first letter of the first two words and adds 4 random numbers
 function inviteCodeCreator(restaurantName) {
     const letters = restaurantName
     .trim()
@@ -330,6 +373,7 @@ function inviteCodeCreator(restaurantName) {
     .toUpperCase()
     .slice(0,2);
 
+    // keep making codes until we get one no other restaurant has
     let code;
     do {
         const numbers = Math.floor(1000 + Math.random() * 9000);
@@ -341,8 +385,10 @@ function inviteCodeCreator(restaurantName) {
 }
 
 //SIGNUP
+// makes a new account
+// what gets saved depends on if it is a household, a manager or staff
 app.post('/api/signup', (req,res) =>{
-    const {userName, userEmail, userPassword, accountType, userRole, restaurantName, restaurantType, currency, inviteCode, workArea} = req.body;
+    const {userName, userEmail, userPassword, accountType, userRole, restaurantName, restaurantType, currency, inviteCode, workArea, householdName, householdPeople, useByDateReminder} = req.body;
  
     if (!userName || !userEmail || !userPassword || !accountType) {
         return res.status(400).json({ error: 'Please fill in all fields.'});
@@ -353,6 +399,7 @@ app.post('/api/signup', (req,res) =>{
         return res.status(400).json({ error: 'Password must be atleast 8 characters.'});
     }
 
+    // work out the role, households do not pick one, restaurants pick manager or staff
     let accountRole;
     if (accountType === 'household') {
         accountRole = 'household';
@@ -369,10 +416,12 @@ app.post('/api/signup', (req,res) =>{
         return res.status(400).json({ error: 'An account with this email already exists.'});
     }
 
+    // these get filled in below depending on the type of account
     let restaurantId = null;
     let newInviteCode = null;
     let restaurantJoined = null;
 
+    // a manager makes the restaurant and gets a new invite code for their staff
     if(accountRole === 'manager') {
         if (!restaurantName || !restaurantType || !currency) {
              return res.status(400).json({ error: 'Please fill in all of your restaurant details'});
@@ -382,10 +431,12 @@ app.post('/api/signup', (req,res) =>{
 
         const newRestaurant = dataBase.prepare('INSERT INTO restaurants (restaurantName, restaurantType, currency, inviteCode) VALUES (?,?,?,?)').run(restaurantName, restaurantType, currency, newInviteCode);
 
+        // lastInsertRowid is the id of the restaurant we just made
         restaurantId = newRestaurant.lastInsertRowid;
         restaurantJoined = restaurantName;
     }
 
+    // staff join a restaurant that already exists by typing the code from their manager
     if(accountRole === 'staff') {
         if (!inviteCode || !workArea) {
              return res.status(400).json({ error: 'Please enter your invite code and where you work.'});
@@ -403,14 +454,28 @@ app.post('/api/signup', (req,res) =>{
         restaurantJoined = restaurant.restaurantName;
     }
 
+    if (accountRole === 'household' && !householdName) {
+        return res.status(400).json({ error: 'Please enter the name of your household'});
+    }
+    
+    // never save the real password, only a hashed version of it
     const hashPassword = bcrypt.hashSync(userPassword,  10);
 
 
-    dataBase.prepare(
+    // work area only matters for staff, everyone else gets null
+    const newUser = dataBase.prepare(
         'INSERT INTO users (userName, userEmail, hashPassword, userRole, restaurantId, workArea) VALUES (?,?,?,?,?,?)'
     
     ).run(userName,userEmail,hashPassword, accountRole, restaurantId, accountRole === 'staff' ? workArea : null);
-
+    
+    // households also get a row with their name, number of people and reminder setting
+    // sqlite has no true or false so the reminder is saved as 1 or 0
+    if (accountRole === 'household') {
+        dataBase.prepare(
+            'INSERT INTO households (householdName, householdPeople, useByReminder, userId) VALUES (?,?,?,?)'
+        ).run(householdName, Number(householdPeople), useByDateReminder ? 1 : 0, newUser.lastInsertRowid);
+    }
+    // the invite code is only sent back for managers so the sign up page can show it
     res.json({
         message: 'Account successfully created.',
         inviteCode: newInviteCode,
@@ -421,6 +486,7 @@ app.post('/api/signup', (req,res) =>{
 
 //INVITE CODE CHECK
 
+// used on the sign up page while staff type their code, to show which restaurant it is for
 app.get('/api/restaurants/:inviteCode', (req, res) => {
     const restaurant = dataBase.prepare(
         'SELECT restaurantName FROM restaurants WHERE inviteCode = ?'
@@ -433,8 +499,37 @@ app.get('/api/restaurants/:inviteCode', (req, res) => {
     res.json({ restaurantName: restaurant.restaurantName});
 });
 
+//Makes invite code box stay for future reference
+// uses the restaurant id from the token, so a manager can only ever see their own code
+app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
+    const restaurant = dataBase.prepare(
+        'SELECT restaurantName, restaurantType, currency, inviteCode FROM restaurants WHERE id = ?'
+    ).get(req.user.restaurantId);
+
+    if (!restaurant) {
+        return res.status(400).json({ error: 'No restaurant found'});
+    }
+
+    res.json(restaurant);
+});
+
+// the name of the logged in household, number of people and reminder setting
+app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
+    const household = dataBase.prepare(
+        'SELECT householdName, householdPeople, useByReminder FROM households WHERE userId = ?'
+    ).get(req.user.id);
+
+    if (!household) {
+        return res.status(400).json({ error: 'No household found'});
+    }
+
+    res.json(household);
+});
+
 
 //LOGIN
+// checks the email and password and if they are right, sends back a token
+// the frontend saves it and sends it with every request after this
 app.post('/api/login', (req,res) =>{
     const {userEmail, userPassword} = req.body;
 
@@ -444,10 +539,13 @@ app.post('/api/login', (req,res) =>{
 
     const user = dataBase.prepare('SELECT * FROM users WHERE userEmail = ?').get(userEmail)
 
+    // the same message for a wrong email or a wrong password so people cannot guess which emails exist
     if (!user || !bcrypt.compareSync(userPassword, user.hashPassword)){
         return res.status(401).json({error: "email or password is incorrect"});
     }
 
+    // the token holds who you are and your role, and is signed with our secret
+    // it stops working after 8 hours and then you have to log in again
     const token = jwt.sign(
         { id :user.id, userName: user.userName, userRole: user.userRole, restaurantId: user.restaurantId},
         secretToken,
@@ -458,6 +556,7 @@ app.post('/api/login', (req,res) =>{
 
 });
 
+// start the server on port 3001
 app.listen(3001, () => {
     console.log("Server running on http://localhost:3001");
 });

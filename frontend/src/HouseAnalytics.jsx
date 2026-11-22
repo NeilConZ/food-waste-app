@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, PieChart, Pie, Cell, Legend } from "recharts";
 
 import { authorizationHeaders } from "./api";
+// household analytics with spending and waste, a weekly chart, waste by reason and stock levels
 function HouseAnalytics() {
 
     const [records, setRecords] = useState([]);
@@ -10,6 +11,7 @@ function HouseAnalytics() {
     const [foodItems, setFoodItems] = useState([]);
     const [trends, setTrends] = useState([]);
 
+    // load everything the charts need once when the page opens
     useEffect(() => {
         fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
         .then((result) => result.json())
@@ -29,6 +31,7 @@ function HouseAnalytics() {
     }, []);
 
     useEffect(() => {
+        // an empty reason means every reason is counted
         fetch('http://localhost:3001/api/houseWaste/trends?wasteReason=', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
@@ -70,6 +73,7 @@ function HouseAnalytics() {
 
 
     //Stock Levels
+    // changes the item list into the shape the stock chart needs
     const stockData = foodItems.map((item) => ({
         name: item.foodItem,
         unit: item.foodUnit,
@@ -78,6 +82,7 @@ function HouseAnalytics() {
 
 
     //list of the differet units
+    // one stock chart for each unit, because kg and items cannot share the same scale
     const units = [...new Set(stockData.map((item) => item.unit))]
 
 
@@ -138,6 +143,7 @@ function HouseAnalytics() {
             {stockData.length === 0 ? (
                 <p>No items in stock yet.</p>
             ) : (
+                // draws a separate chart for each unit
                 units.map((unit) =>(
                     <div key={unit}>
                         <h3>Stock in {unit}</h3>

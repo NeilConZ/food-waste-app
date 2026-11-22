@@ -5,6 +5,7 @@ import { authorizationHeaders } from "./api";
 
 
 //staff page which allows users to input food waste through form   
+// the household version of the staff page, it logs food the household has thrown away
 function HouseRecordWaste() {
     // will remember and update what is typed in the food item input box
     const [foodItem, setFoodItem] = useState('');
@@ -17,18 +18,22 @@ function HouseRecordWaste() {
 
     const navigate = useNavigate();
 
+    // gets the items this household has bought and how much is left, for the dropdown
     function loadFoodItems() {
         fetch('http://localhost:3001/api/houseItems', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
 
+    // load the items once when the page opens
     useEffect(() => {
         loadFoodItems();
     }, []);
 
+    // all the details of the item picked in the dropdown
     const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
 
+    // kg and g can be swapped, anything else like items or servings must use its own unit
     let unitOptions = [];
     if (selectedItem) {
         if (selectedItem.foodUnit === 'kg' || selectedItem.foodUnit === 'g') {
@@ -38,10 +43,12 @@ function HouseRecordWaste() {
         }
     }
     
+    // runs when the waste form is sent
     async function Submit(event) {
 
         event.preventDefault();
 
+        // quick checks so we do not send half a form
         if (foodItem === "") {
             setResponse('please enter a food item.');
             return;
@@ -65,6 +72,7 @@ function HouseRecordWaste() {
 
         });
 
+        // the backend says why it did not save, for example not enough stock
         if (!result.ok) {
             const errorReason = await result.json();
             setResponse(errorReason.error);
@@ -72,6 +80,7 @@ function HouseRecordWaste() {
         }
 
 
+        // show what was saved, then clear the form and update the stock
         setResponse(`Waste Logged: ${foodQuantity} ${wasteUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
 
         setFoodItem("");
@@ -94,11 +103,13 @@ function HouseRecordWaste() {
 
             <select value={foodItem} onChange={(event) => {
                 setFoodItem(event.target.value);
+                // when an item is picked, set the unit to the one it was bought in
                 const item = foodItems.find((i) => i.foodItem === event.target.value);
                 setWasteUnit(item ? item.foodUnit : '');
             }}>
             
                 <option value="">choose a Food item</option>
+                {/* one option for every item the household has bought */}
                 {foodItems.map((item) => (
                     <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
                 ))}
@@ -111,6 +122,7 @@ function HouseRecordWaste() {
                 value={foodQuantity}
                 onChange={(event) => setFoodQuantity(event.target.value)}
             /> 
+            {/* only shows kg and g, or the unit the item was bought in */}
             <select value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
                 {unitOptions.map((unit) => (
                     <option key={unit} value={unit}>{unit}</option>
@@ -138,6 +150,7 @@ function HouseRecordWaste() {
 
             <button type="submit">Submit</button>
             </form>
+            {/* the success or error message */}
             <p>{response}</p>
 
         </div>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 
+// help page for staff on how to log waste properly, it is just text
 function Help() {
     return (
         <div>

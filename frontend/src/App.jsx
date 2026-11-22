@@ -15,31 +15,39 @@ import Help from "./Help";
 import Logo from "./Logo";
 import LogoIcon from "./logo-icon.png";
 
+// the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
     if (userRole === "manager") return "/restaurant/manager";
     if (userRole === "staff") return "/restaurant/staff";
     return "/household";
 }
 
+// only shows a page to the right people
+// roles is who is allowed in and children is the page itself
 function PageProtected({ roles, children}) {
     const token = localStorage.getItem("token");
     const userRole = localStorage.getItem("userRole");
 
+    // not logged in at all, so go to the log in page
     if (!token) {
         return <Navigate to="/login" replace />;
     }
 
 
+    // the middle part of the token says when it runs out
+    // if it has run out, clear it and make them log in again
     const tokenData = JSON.parse(atob(token.split(".")[1]));
     if (tokenData.exp * 1000 < Date.now()) {
         localStorage.clear();
         return <Navigate to="/login" replace />;
     }
 
+    // logged in but the wrong type of account, like staff opening the manager page
     if (!roles.includes(userRole)) {
         return <Navigate to={homePage(userRole)} replace />;
     }
 
+    // everything is fine so show the page
     return children;
 }
 
@@ -66,15 +74,18 @@ function App() {
     return (
         <Routes>
             <Route path="/" element={<HomeScreen />} />
+            {/* household pages, only for household accounts */}
             <Route path="/household" element={<PageProtected roles= {["household"]}><Household /></PageProtected>} />
             <Route path="/household/housePurchases" element={<PageProtected roles= {["household"]}><HousePurchases /></PageProtected>} />
             <Route path="/household/houseWaste" element={<PageProtected roles= {["household"]}><HouseWaste /></PageProtected>} />
             <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />
             <Route path="/household/houseAnalytics" element={<PageProtected roles= {["household"]}><HouseAnalytics /></PageProtected>} />
+            {/* the restaurant landing page is open to everyone, the rest need the right role */}
             <Route path="/restaurant" element={<Restaurant /> } />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
             <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
+            {/* sign up and log in are open to everyone */}
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />
             <Route path="/restaurant/help" element={<PageProtected roles= {["staff", "manager"]}><Help /></PageProtected>} />

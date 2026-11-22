@@ -3,14 +3,17 @@ import { Link, useNavigate } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
 import { authorizationHeaders } from "./api";
 
+// household waste records with a reason filter, waste history and cost for each item
 function HouseWaste() {
 
+    // records is all waste for this household, trends is the weekly totals
     const [records, setRecords] = useState([]);
     const [recordFilter, setRecordFilter] = useState('');
     const [trends, setTrends] = useState([]);
 
     const navigate = useNavigate();
 
+    // forget the login and go back to the log in page
     function logOut() {
         localStorage.removeItem("token");
         localStorage.removeItem("userName");
@@ -20,12 +23,14 @@ function HouseWaste() {
 
 
 
+    // load the waste records once when the page opens
     useEffect(() =>  {
         fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }, []);
 
+    // load the weekly totals again whenever the reason filter changes
     useEffect(() =>  {
         fetch('http://localhost:3001/api/houseWaste/trends?wasteReason=' + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
         .then((result) => result.json())
@@ -33,12 +38,15 @@ function HouseWaste() {
     }, [recordFilter]);
 
 
+    // only keep the records that match the chosen reason, or all of them
     const shownRecord = records.filter(
         (record) => recordFilter === "" || record.wasteReason === recordFilter);
 
+    // add up the cost of everything shown
     const totalCost = shownRecord.reduce(
         (total, record) => total + record.foodQuantity * record.unitPrice, 0);
 
+    // group the records by item so we can show a total for each one
     const totalCostPerItem = {};
 
     shownRecord.forEach((record) => {
@@ -52,6 +60,7 @@ function HouseWaste() {
 
     });
 
+    // compare the last two weeks and write a sentence about it
     let trendMessage = "";
 
     if(trends.length >= 2) {
@@ -79,6 +88,7 @@ function HouseWaste() {
             <h2>Waste Record</h2>
 
             <label>Filter by reason</label>
+            {/* changing this updates both tables */}
             <select value={recordFilter} onChange={(event) => setRecordFilter(event.target.value)}>
                 <option value="">All Reasons</option>
                 <option value="Moldy">Moldy</option>
@@ -93,6 +103,7 @@ function HouseWaste() {
             {/*table of waste record */}
 
             <h2>Waste History</h2>
+            {/* every waste record, newest first */}
             <table>
                 <thead>
                     <tr>
@@ -121,6 +132,7 @@ function HouseWaste() {
                 </tbody>
             </table>
 
+            {/* the totals for each item */}
             <h2>Estimated Cost per Item</h2>
 
             <p>Total records: {shownRecord.length}</p>

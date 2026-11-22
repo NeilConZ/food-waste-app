@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Logo from "./Logo";
 import LogoIcon from "./logo-icon.png";
 
+// landing page for restaurants, it just sends people to sign up or log in
 function Restaurant (){
     return(
         <div className="home">

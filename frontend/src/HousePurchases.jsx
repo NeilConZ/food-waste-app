@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { authorizationHeaders } from "./api";
 
+// the household records food they have bought and sees the purchase history
 function HousePurchases() {
+    // what is typed into the form, the date starts as today
     const [foodItem, setFoodItem] = useState('');
     const [foodQuantity, setFoodQuantity] = useState('');
     const [foodUnit, setFoodUnit] = useState('kg');
@@ -12,6 +14,7 @@ function HousePurchases() {
     const [purchases, setPurchases] = useState([]);
 
 
+     // gets the purchases of this household for the history table
      function loadPurchases() {
             fetch("http://localhost:3001/api/housePurchases", {headers: authorizationHeaders()})
             .then((result) => result.json())
@@ -19,14 +22,17 @@ function HousePurchases() {
         }
 
 
+        // load the history once when the page opens
         useEffect(() => {
             loadPurchases();
         }, []); 
 
 
+    // runs when the purchase form is sent
     async function Submit(event) {
         event.preventDefault();
 
+        // quick checks before sending anything
         if (foodItem.trim() === "") {
             setResponse('please enter a food item.');
             return;
@@ -51,12 +57,14 @@ function HousePurchases() {
         });
 
 
+        // for example the item was already bought in a different unit
         if (!result.ok) {
             const errorReason = await result.json();
             setResponse(errorReason.error);
             return;
         }
 
+        // show what was saved, clear the form and update the history
         setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
 
 
@@ -75,6 +83,7 @@ function HousePurchases() {
             <Link to="/household">Back to dashboard</Link>
             <h2>Record a Purchase</h2>
 
+            {/* the purchase form */}
             <form onSubmit={Submit}>
 
             <label>Item</label>
@@ -104,6 +113,7 @@ function HousePurchases() {
 
             <h2>Purchase History</h2>
 
+            {/* purchase history, newest first */}
             <table>
                 <thead>
                     <tr>

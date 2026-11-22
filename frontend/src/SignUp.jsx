@@ -2,8 +2,11 @@ import { useState } from "react";
 import {Link, useNavigate} from "react-router-dom";
 import Logo from "./Logo";
 
+// sign up is split into steps on one page and step decides which screen is showing
+// first the account, then the account type, then the details for that type
 function SignUp() {
 
+    // step 1, the basic account details
     const [step, setStep] = useState("account");
     const [userName, setUserName] = useState("");
     const [userEmail, setUserEmail] = useState("");
@@ -28,6 +31,7 @@ function SignUp() {
     const [foundRestaurant, setFoundRestaurant] = useState("");
     const [workArea, setWorkArea] = useState("Kitchen");
 
+    // the code the backend makes for a new restaurant, shown on the last screen
     const [newInviteCode, setNewInviteCode] = useState("");
 
 
@@ -37,6 +41,7 @@ function SignUp() {
     const navigate = useNavigate();
 
 
+    // checks the account details before moving to step 2
     function afterAccount(event) {
         event.preventDefault();
 
@@ -61,6 +66,7 @@ function SignUp() {
         
     }
 
+    // households go straight to their details, restaurants pick a role first
     function chooseType(type) {
         setAccountType(type);
         if (type === "household") {
@@ -70,6 +76,7 @@ function SignUp() {
         }
     }
 
+    // managers set up a new restaurant, staff join one with a code
     function chooseRole(role) {
         setUserRole(role);
         if (role === "manager") {
@@ -79,6 +86,8 @@ function SignUp() {
         }
     }
 
+    // runs every time staff type in the invite code box
+    // once the code is long enough it asks the backend which restaurant it belongs to
     async function inviteCodeCheck(code) {
         setInviteCode(code);
 
@@ -98,6 +107,7 @@ function SignUp() {
         }
     }
 
+    // the last step for everyone, this makes the account
     async function accountCreation(event) {
         event.preventDefault();
 
@@ -111,6 +121,12 @@ function SignUp() {
             return;
         }
 
+        if (accountType === "household" && householdName.trim() === "") {
+            setResponse("Please enter the name of your household.");
+            return;
+        }
+
+        // send everything, the backend only uses what it needs for this type of account
         const result = await fetch("http://localhost:3001/api/signup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -125,6 +141,9 @@ function SignUp() {
                 currency,
                 inviteCode: inviteCode.trim(),
                 workArea,
+                householdName: householdName.trim(),
+                householdPeople,
+                useByDateReminder,
             }),
         });
 
@@ -137,6 +156,7 @@ function SignUp() {
 
         setResponse("");
 
+        // managers see their invite code next, everyone else goes to log in
         if (userRole === "manager") {
             setNewInviteCode(data.inviteCode);
             setStep("ready");
@@ -146,11 +166,14 @@ function SignUp() {
 
     }
 
+    // copies the invite code so the manager can send it to their staff
     function copyCode() {
         navigator.clipboard.writeText(newInviteCode);
         setResponse("Code copied.")
     }
 
+    // the Go to Overview button logs the new manager in straight away
+    // so they do not have to type their details again
     async function viewOverview() {
         const result = await fetch("http://localhost:3001/api/login", {
             method: "POST",
@@ -181,6 +204,7 @@ function SignUp() {
             </div>
 
             <div className="login-main">
+            {/* step 1, name, email, password and terms */}
             {step === "account" && (
                 <form className="login-form" onSubmit={afterAccount}>
                     <Link to="/" className="back-link">← Back</Link>
@@ -218,6 +242,7 @@ function SignUp() {
                 </form>
             )}
 
+            {/* step 2, household or restaurant */}
             {step === "type" && (
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
@@ -239,6 +264,7 @@ function SignUp() {
 
             )}
 
+            {/* step 2 for restaurants, manager or staff */}
             {step === "role" && (
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
@@ -259,6 +285,7 @@ function SignUp() {
                 </div>
             )}
 
+            {/* step 3 for households, household details */}
             {step === "household" && (
                 <form className="login-form" onSubmit={accountCreation}>
                     <div className="logo"><Logo /></div>
@@ -295,6 +322,7 @@ function SignUp() {
                 </form>
             )}
 
+            {/* step 3 for managers, set up the restaurant */}
             {step === "restaurant" && (
                 <form className="login-form" onSubmit={accountCreation}>
                     <div className="logo"><Logo /></div>
@@ -334,6 +362,7 @@ function SignUp() {
                 </form>
             )}
 
+            {/* step 3 for staff, join with an invite code */}
             {step === "join" && (
                 <form className="login-form" onSubmit={accountCreation}>
                     <div className="logo"><Logo /></div>
@@ -348,6 +377,7 @@ function SignUp() {
                         <input value={inviteCode} placeholder="e.g. GF-5362" onChange={(event) => inviteCodeCheck(event.target.value)} />
                     </div>
 
+                    {/* shows the restaurant name once a real code is typed */}
                     {foundRestaurant && <div className="found-message">✓ {foundRestaurant} </div>}
 
                     <div className="field">
@@ -365,6 +395,7 @@ function SignUp() {
                 </form>
             )}
 
+            {/* the manager is done, show their new invite code */}
             {step === "ready" && (
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
