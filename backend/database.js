@@ -48,7 +48,8 @@ dataBase.exec(`
         foodUnit TEXT NOT NULL,
         wasteReason TEXT NOT NULL,
         wasteDate TEXT NOT NULL,
-        unitPrice REAL NOT NULL
+        unitPrice REAL NOT NULL,
+        userId INTEGER NOT NULL
     )
 `);
 
@@ -56,9 +57,11 @@ dataBase.exec(`
 dataBase.exec(`
     CREATE TABLE IF NOT EXISTS houseFoodItems (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        foodItem TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        foodItem TEXT NOT NULL COLLATE NOCASE,
         foodUnit TEXT NOT NULL,
-        unitPrice REAL NOT NULL
+        unitPrice REAL NOT NULL,
+        userId INTEGER NOT NULL,
+        UNIQUE (foodItem, userId)
     )
 `);
 
@@ -69,7 +72,8 @@ dataBase.exec(`
     foodQuantity REAL NOT NULL,
     foodUnit TEXT NOT NULL,
     totalPrice REAL NOT NULL,
-    purchaseDate TEXT NOT NULL
+    purchaseDate TEXT NOT NULL,
+    userId INTEGER NOT NULL
     )
 `);
 

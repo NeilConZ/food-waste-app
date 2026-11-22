@@ -149,7 +149,7 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     }
       
    
-    const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM houseFoodItems WHERE foodItem = ?').get(foodItem);
+    const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM houseFoodItems WHERE foodItem = ? AND userId = ?').get(foodItem, req.user.id);
 
     if (!savedFoodItem) {
         return res.status(400).json({ error: 'this item has no recorded purchase'});
@@ -170,10 +170,10 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     const stock = dataBase.prepare(`
         SELECT
 
-            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE)
-          - (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = ? COLLATE NOCASE)
+            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ?)
+          - (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = ? COLLATE NOCASE AND userId = ?)
             AS remainingStock
-    `).get(foodItem, foodItem); 
+    `).get(foodItem, req.user.id, foodItem, req.user.id); 
 
      if (quantityConverted > stock.remainingStock) {
         return res.status(400).json({error: `Only ${stock.remainingStock} ${savedFoodItem.foodUnit} remaining in stock. `});
@@ -181,14 +181,14 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
 
 
     dataBase.prepare(
-        'INSERT INTO houseWasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice) VALUES (?,?,?,?,?,?)'
-    ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice);
+        'INSERT INTO houseWasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, userId) VALUES (?,?,?,?,?,?,?)'
+    ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.id);
 
     res.json({message: 'waste saved.'});
 });
 
 app.get('/api/houseWaste',tokenCheck, onlyHousehold, (req, res) => {
-    const record = dataBase.prepare('SELECT * FROM houseWasteRecords ORDER BY wasteDate DESC').all();
+    const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE userId = ? ORDER BY wasteDate DESC').all(req.user.id);
     res.json(record);
 });
 
@@ -201,10 +201,10 @@ app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
             ROUND(SUM(foodQuantity * unitPrice), 2) AS totalCost,
             COUNT(*) AS totalRecords
         FROM houseWasteRecords
-        WHERE (? = '' OR wasteReason = ?)
+        WHERE userId = ? AND (? = '' OR wasteReason = ?)
         GROUP BY weekStart
         ORDER BY weekStart
-    `).all(wasteReason, wasteReason);
+    `).all(req.user.id, wasteReason, wasteReason);
 
     res.json(trends);
 });
@@ -224,15 +224,15 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
 
 
-    const existingItem = dataBase.prepare('SELECT foodUnit FROM houseFoodItems WHERE foodItem = ?').get(foodItem);
+    const existingItem = dataBase.prepare('SELECT foodUnit FROM houseFoodItems WHERE foodItem = ? AND userId = ?').get(foodItem, req.user.id);
 
     if (existingItem && existingItem.foodUnit !== foodUnit) {
         return res.status(400).json({error : `${foodItem} is already recorded in ${existingItem.foodUnit}. please use ${existingItem.foodUnit}.`});
     }
 
     dataBase.prepare(
-        'INSERT INTO houseFoodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate) VALUES (?,?,?,?,?)'
-    ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate);
+        'INSERT INTO houseFoodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, userId) VALUES (?,?,?,?,?,?)'
+    ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, req.user.id);
 
 
 
@@ -240,14 +240,14 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const unitPrice = totalPrice / foodQuantity;
 
     dataBase.prepare(
-        'INSERT INTO houseFoodItems (foodItem, foodUnit, unitPrice) VALUES (?,?,?) ON CONFLICT(foodItem) DO UPDATE SET foodUnit = excluded.foodUnit, unitPrice = excluded.unitPrice'
-    ).run(foodItem, foodUnit, unitPrice);
+        'INSERT INTO houseFoodItems (foodItem, foodUnit, unitPrice, userId) VALUES (?,?,?,?) ON CONFLICT(foodItem, userId) DO UPDATE SET foodUnit = excluded.foodUnit, unitPrice = excluded.unitPrice'
+    ).run(foodItem, foodUnit, unitPrice, req.user.id);
 
     res.json({ message: 'Purchase saved.'});
 });
 
 app.get('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
-    const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases ORDER BY purchaseDate DESC').all();
+    const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE userId = ? ORDER BY purchaseDate DESC').all(req.user.id);
     res.json(purchases);
 });
 
@@ -312,12 +312,13 @@ app.get('/api/items',tokenCheck, onlyRestaurant,(req, res) => {
 app.get('/api/houseItems',tokenCheck, onlyHousehold, (req, res) => {
     const items = dataBase.prepare(`
         SELECT houseFoodItems.*,
-            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
-        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE)
+            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
+        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
             AS remainingStock
         FROM houseFoodItems
+        WHERE userId = ?
         ORDER BY foodItem
-    `).all();
+    `).all(req.user.id);
     res.json(items);
 });
 

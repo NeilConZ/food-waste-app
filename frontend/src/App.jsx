@@ -1,4 +1,4 @@
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, Navigate } from "react-router-dom";
 // different page features are imported here
 import Household from "./Household";
 import HousePurchases from "./HousePurchases";
@@ -14,6 +14,34 @@ import Login from "./Login";
 import Help from "./Help";
 import Logo from "./Logo";
 import LogoIcon from "./logo-icon.png";
+
+function homePage(userRole) {
+    if (userRole === "manager") return "/restaurant/manager";
+    if (userRole === "staff") return "/restaurant/staff";
+    return "/household";
+}
+
+function PageProtected({ roles, children}) {
+    const token = localStorage.getItem("token");
+    const userRole = localStorage.getItem("userRole");
+
+    if (!token) {
+        return <Navigate to="/login" replace />;
+    }
+
+
+    const tokenData = JSON.parse(atob(token.split(".")[1]));
+    if (tokenData.exp * 1000 < Date.now()) {
+        localStorage.clear();
+        return <Navigate to="/login" replace />;
+    }
+
+    if (!roles.includes(userRole)) {
+        return <Navigate to={homePage(userRole)} replace />;
+    }
+
+    return children;
+}
 
 // main page which is what the user first sees.
 function HomeScreen() {
@@ -38,18 +66,18 @@ function App() {
     return (
         <Routes>
             <Route path="/" element={<HomeScreen />} />
-            <Route path="/household" element={<Household />} />
-            <Route path="/household/housePurchases" element={<HousePurchases />} />
-            <Route path="/household/houseWaste" element={<HouseWaste />} />
-            <Route path="/household/houseRecordWaste" element={<HouseRecordWaste />} />
-            <Route path="/household/houseAnalytics" element={<HouseAnalytics />} />
+            <Route path="/household" element={<PageProtected roles= {["household"]}><Household /></PageProtected>} />
+            <Route path="/household/housePurchases" element={<PageProtected roles= {["household"]}><HousePurchases /></PageProtected>} />
+            <Route path="/household/houseWaste" element={<PageProtected roles= {["household"]}><HouseWaste /></PageProtected>} />
+            <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />
+            <Route path="/household/houseAnalytics" element={<PageProtected roles= {["household"]}><HouseAnalytics /></PageProtected>} />
             <Route path="/restaurant" element={<Restaurant /> } />
-            <Route path="/restaurant/staff" element={<Staff /> } />
-            <Route path="/restaurant/manager" element={<Manager /> } />
-            <Route path="/restaurant/manager/purchases" element={<Purchases /> } />
+            <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
+            <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
+            <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />
-            <Route path="/restaurant/help" element={<Help/>} />
+            <Route path="/restaurant/help" element={<PageProtected roles= {["staff", "manager"]}><Help /></PageProtected>} />
         </Routes>
     );
 }
