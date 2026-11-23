@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, } from "recharts";
+import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
+import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat } from "./api";
 
 
@@ -35,10 +35,6 @@ function Manager() {
         setCopied(true);
     }
 
-   
-
-    
-
 
     // load the waste records once when the page opens
     useEffect(() =>  {
@@ -49,7 +45,6 @@ function Manager() {
         fetch('http://localhost:3001/api/waste/trends', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
-    
 
         fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
         .then((result) => result.json())
@@ -61,7 +56,7 @@ function Manager() {
     const fourWeekAgo = new Date();
     fourWeekAgo.setDate(fourWeekAgo.getDate() - 28);
     const eightWeekAgo = new Date();
-    fourWeekAgo.setDate(fourWeekAgo.getDate() - 56);
+    eightWeekAgo.setDate(eightWeekAgo.getDate() - 56);
 
     //gets record from 4 and 8 weeks ago
     const lastFourWeeks = records.filter((record) => new Date(record.wasteDate) >= fourWeekAgo);
@@ -74,171 +69,128 @@ function Manager() {
 
     const previousCost = fourWeekBefore.reduce((total, record) => total + recordCost(record), 0);
 
-    
+
     let textChange = "There is nothing to compare with yet";
     if (previousCost > 0) {
         const percentage = Math.round(((totalCost - previousCost) / previousCost) * 100);
         if (percentage < 0) {
             textChange = `${Math.abs(percentage)}% lower than the last period`;
-        } else if (percent > 0) {
-            textChange = `${Math.abs(percentage)}% higher than the last period`;
-        } else { 
-            textChange = "The same as last period";
-    }
-
-    // only keep the records that match the chosen reason, or all of them
-    const shownRecord = records.filter(
-        (record) => recordFilter === "" || record.wasteReason === recordFilter);
-
-    // add up the cost of everything shown
-    const totalCost = shownRecord.reduce(
-        (total, record) => total + record.foodQuantity * record.unitPrice, 0);
-
-    // group the records by item so we can show a total for each one
-    const totalCostPerItem = {};
-
-    shownRecord.forEach((record) => {
-        if (!totalCostPerItem[record.foodItem]) {
-            totalCostPerItem[record.foodItem] = { foodQuantity: 0, foodUnit: record.foodUnit, foodCost: 0};
-        }
-
-
-        totalCostPerItem[record.foodItem].foodQuantity += record.foodQuantity;
-        totalCostPerItem[record.foodItem].foodCost += record.foodQuantity * record.unitPrice;
-
-    });
-
-    // compare the last two weeks and write a sentence about it
-    let trendMessage = "";
-
-    if(trends.length >= 2) {
-        const latest = trends[trends.length - 1];
-        const previous = trends[trends.length - 2];
-        const change = latest.totalCost - previous.totalCost;
-
-        if (change > 0) {
-            trendMessage = `Waste cost has gone up by £${change.toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;    
-        } else if (change < 0) {
-            trendMessage = `Waste cost has gone down by £${Math.abs(change).toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;
+        } else if (percentage > 0) {
+            textChange = `${percentage}% higher than the last period`;
         } else {
-            trendMessage = `Waste cost has stayed the same in the week of ${latest.weekStart}.`;
+            textChange = "The same as last period";
         }
-
     }
-    
 
+
+    //total weight wasted
+    let kgTotal = 0;
+    for (const record of lastFourWeeks) {
+        if (record.foodUnit === "kg") {
+            kgTotal = kgTotal + record.foodQuantity;
+        } else if (record.foodUnit === "g") {
+            kgTotal = kgTotal + record.foodQuantity / 1000;
+        }
+    }
+
+    //how many different staff logged waste
+    const staffCount = new Set(lastFourWeeks.map((record) => record.userId)).size;
+
+
+    //how many times each waste reason was used, keep top 3
+    const reasoncounts = {};
+    for (const record of lastFourWeeks) {
+        reasoncounts[record.wasteReason] = (reasoncounts[record.wasteReason] || 0) + 1;
+    }
+    const mostReasons = Object.entries(reasoncounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+    //chart shows last 8 weeks
+    const chartData = trends.slice(-8).map((week) => ({
+        ...week,
+        label: new Date(week.weekStart).toLocaleDateString("en-GB", { day: "numeric", month: "short"}),
+    }));
 
     return (
-        <div>
-            <h1>Manager</h1>
-            <button onClick={logOut}>Log out</button>
-            <Link to = "/restaurant/manager/purchases">Record a Purchase</Link>
-            {/* only shows once the restaurant details have loaded */}
-            {restaurant && (
-                <div className="restaurant-info">
-                    <h2>{restaurant.restaurantName}</h2>
-                    <p className="hint">Staff invite code: share this with staff members so they can join.</p>
-                    <div className="invite-box">
-                        <span className="invite-code">{restaurant.inviteCode}</span>
-                        <button type="button" className="button button-white" onClick={copyCode}>
-                            {copied ? "Copied" : "Copy"}
-                        </button>
+        <Layout title="Overview">
+            <h1>Overview</h1>
+            <p className="subtext page-intro">Last 4 weeks</p>
+
+            <div className="stats">
+                <div className="card stat-main">
+                    <div className="stat-label"><Wallet size={16} /> Estimated waste cost</div>
+                    <div className="stat-number stat-red">{moneyFormat(totalCost)}</div>
+                    <div className="subtext">{textChange}</div>
+                </div>
+                <div className="card">
+                    <div className="stat-label"><Scale size={16} /> Total waste</div>
+                    <div className="stat-number">{kgTotal.toFixed(1)} kg</div>
+                    <div className="subtext">By weight</div>
+                </div>
+                <div className="card">
+                    <div className="stat-label"><ClipboardList size={16} /> Records</div>
+                    <div className="stat-number">{lastFourWeeks.length}</div>
+                    <div className="subtext">From {staffCount} {staffCount === 1 ? "person" : "people"}</div>
+                </div>
+            </div>
+
+            <div className="overview-row">
+                {/*line chart of each week*/}
+                <div className="card">
+                    <h3>Cost per week</h3>
+                    {chartData.length === 0 ? (
+                        <p className="subtext">No waste recorded yet.</p>
+                    ) : (
+                        <div style={{width: "100%", height: 220}}>
+                            <ResponsiveContainer>
+                                <LineChart data={chartData} margin={{ top: 10, right: 10, bottom: 0, left: 0}}>
+                                    <CartesianGrid vertical={false} stroke="#e2e0d8" />
+                                    <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
+                                    <YAxis tickFormatter={(value) => moneyFormat(value)} tickLine={false} axisLine={false} fontSize={12} width={70} />
+                                    <Tooltip formatter={(value) => moneyFormat(value)} />
+                                    <Line type="linear" dataKey="totalCost" name="Cost" stroke="#0b3d2e" strokeWidth={2} dot={{ r: 4, fill: "#ffffff", strokeWidth: 2}} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
+                    )}
+                </div>
+                {/* the top reasons box, next to the chart */}
+                <div className="card">
+                    <h3>Top reasons</h3>
+                    {mostReasons.length === 0 && <p className="subtext">No reasons yet.</p>}
+                    {mostReasons.map(([reason, count]) => {
+                        const percent = Math.round((count / lastFourWeeks.length) * 100);
+                        return (
+                            <div key={reason} className="reason-row">
+                                <span>{reason}</span>
+                                <div className="reason-bar"><div style={{width: `${percent}%` }}></div></div>
+                                <strong>{percent}%</strong>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* the recent records box */}
+            <div className="card">
+                <h3>Recent records</h3>
+                {records.length === 0 && <p className="subtext">No waste recorded yet.</p>}
+                {records.slice(0,5).map((record) => (
+                    <div key={record.id} className="list-row">
+                        <div className="row-left">
+                            <span className="avatar avatar-small">{initialsOf(record.userName)}</span>
+                            <div>
+                                <strong>{record.foodItem}, {record.foodQuantity} {record.foodUnit}</strong>
+                                <div className="subtext">{record.userName} · {record.wasteReason}</div>
+                            </div>
+                        </div>
+                        <strong>{moneyFormat(recordCost(record))}</strong>
                     </div>
-                </div>
-            )}
-            <h2>Waste Record</h2>
+                ))}
+            </div>
 
-            {/* changing this updates the chart and both tables */}
-            <label>Filter by reason</label>
-            <select value={recordFilter} onChange={(event) => setRecordFilter(event.target.value)}>
-                <option value="">All Reasons</option>
-                <option value="Preparation waste">Preparation waste</option>
-                <option value="Spoiled">Spoiled</option>
-                <option value="Expired">Expired</option>
-                <option value="Incorrect order">Incorrect order</option>
-                <option value="Overproduction">Overproduction</option>
-                <option value="Customer leftovers">Customer leftovers</option>
-            </select>
-
-            <h2>Waste Cost per week</h2>
-            {/* bar chart of waste cost each week, or a message if there is nothing yet */}
-            {trends.length === 0 ? (
-                <p>No waste recorded yet.</p>
-            ) : (
-                <div style={{ width : "100%", height: 300 }}>
-                    <ResponsiveContainer>
-                        <BarChart data={trends} margin={{ top: 10, right: 20, bottom: 25, left: 20 }}>
-                            <CartesianGrid strokeDasharray="3, 3" />
-                            <XAxis dataKey="weekStart" label ={{ value: "Week Starting", position: "insideBottom", offset: -15 }} />
-                            <YAxis label={{ value: "Cost (£)", angle: -90, position :"insideLeft"}} />
-                            <Tooltip formatter={(value) => `£${value.toFixed(2)}`} />
-                            <Bar dataKey="totalCost" name="Estimated cost" fill="green">
-                            <LabelList dataKey="totalCost" position="top" formatter={(value) => `£${value.toFixed(2)}`}/>
-                            </Bar>
-                        </BarChart>
-                    </ResponsiveContainer>
-                </div>
-            )}
-
-            <p>{trendMessage}</p>
-            
-
-            {/*table of waste record */}
-
-            <h2>Waste History</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Unit</th>
-                        <th>Reason</th>
-                        <th>Unit Price</th>
-                        <th>Estimated Cost</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {/* shows records row by row */}
-                    {shownRecord.map((record) => (
-                        <tr key={record.id}>
-                            <td>{record.wasteDate}</td>
-                            <td>{record.foodItem}</td>
-                            <td>{record.foodQuantity}</td>
-                            <td>{record.foodUnit}</td>
-                            <td>{record.wasteReason}</td>
-                            <td>£{record.unitPrice.toFixed(2)}</td>
-                            <td>£{(record.foodQuantity * record.unitPrice).toFixed(2)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-
-            {/* the totals for each item */}
-            <h2>Estimated Cost per Item</h2>
-
-            <p>Total records: {shownRecord.length}</p>
-            <p>Estimated cost of waste: £{totalCost.toFixed(2)}</p>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>Total Wasted</th>
-                        <th>Estimated Cost</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {Object.entries(totalCostPerItem).map(([foodItem, totals]) => (
-                        <tr key={foodItem}>
-                            <td>{foodItem}</td>
-                            <td>{totals.foodQuantity} {totals.foodUnit}</td>
-                            <td>£{totals.foodCost.toFixed(2)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+            {/* the invite code box goes here */}
+                
+        </Layout>
     );
 }
 
