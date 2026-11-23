@@ -122,12 +122,12 @@ function Manager() {
             <label>Filter by reason</label>
             <select value={recordFilter} onChange={(event) => setRecordFilter(event.target.value)}>
                 <option value="">All Reasons</option>
-                <option value="Moldy">Moldy</option>
+                <option value="Preparation waste">Preparation waste</option>
+                <option value="Spoiled">Spoiled</option>
                 <option value="Expired">Expired</option>
-                <option value="Burnt">Burnt</option>
-                <option value="Undercooked">Undercooked</option>
-                <option value="Returned by customer">Returned by customer</option>
-                <option value="Damaged">Damaged</option>
+                <option value="Incorrect order">Incorrect order</option>
+                <option value="Overproduction">Overproduction</option>
+                <option value="Customer leftovers">Customer leftovers</option>
             </select>
 
             <h2>Waste Cost per week</h2>

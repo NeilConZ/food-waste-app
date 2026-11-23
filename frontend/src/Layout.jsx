@@ -1,22 +1,24 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
-import Logo from "./Logo";
+
 
 //Layout for every page
 function Layout ({ title, children}) {
     const navigate = useNavigate()
     const userName = localStorage.getItem("userName") || "";
     const userRole = localStorage.getItem("userRole");
+    const restaurantName = localStorage.getItem("restaurantName");
+    const workArea = localStorage.getItem("workArea");
+    
+    
 
     // displays initals in the top bar
     const initials = userName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
 
     //forgets the login and goes back to login page
     function logOut() {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userName");
-        localStorage.removeItem("userRole");
+        localStorage.clear();
         navigate("/login");
     }
 
@@ -29,13 +31,15 @@ function Layout ({ title, children}) {
         links = [
             { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
             { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
-            { to: "/restaurant/staff", label: "Log waste", icon: <Trash2 size={22} /> },
+            { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
         ];
     } else if (userRole === "staff") {
-        roleName = "staff";
+        roleName = "Staff";
         links = [
             { to: "/restaurant/staff", label: "Home", icon: <House size={22} /> },
+            { to: "/restaurant/staff/record", label: "Record", icon: <Plus size={22} /> },
+            { to: "/restaurant/staff/records", label: "My records", icon: <ClipboardList size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
         ];
     } else {
@@ -71,12 +75,12 @@ function Layout ({ title, children}) {
             <div className="app-main">
                 {/* bar at the top that shows user logged in and name of page */}
                 <header className="topbar">
-                    <div><span className="subtext">CashCrumb /</span><strong>{title}</strong></div>
+                    <div><span className="subtext">{restaurantName || "CashCrumb"} / </span><strong>{title}</strong></div>
                     <div className="user">
                         <span className="avatar">{initials}</span>
                         <div>
                             <strong>{userName}</strong>
-                            <div className="subtext">{roleName}</div>
+                            <div className="subtext">{workArea ? `${roleName} · ${workArea}` : roleName} </div>
                         </div>
                     </div>
                 </header>

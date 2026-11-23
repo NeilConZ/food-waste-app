@@ -42,6 +42,10 @@ function Login() {
         localStorage.setItem("token", data.token);
         localStorage.setItem("userName", data.userName);
         localStorage.setItem("userRole", data.userRole);
+        localStorage.setItem("restaurantName", data.restaurantName || "");
+        localStorage.setItem("currency", data.currency || "GBP");
+        localStorage.setItem("workArea", data.workArea || "");
+
 
         // each type of account has its own first page
         if (data.userRole === "manager") {

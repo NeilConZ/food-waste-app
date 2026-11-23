@@ -127,8 +127,8 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
 
     // save the waste with the price it was bought at so we can work out the cost later
     dataBase.prepare(
-        'INSERT INTO wasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, restaurantId) VALUES (?,?,?,?,?,?,?)'
-    ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.restaurantId);
+        'INSERT INTO wasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, restaurantId, userId) VALUES (?,?,?,?,?,?,?,?)'
+    ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.restaurantId, req.user.id);
 
     res.json({message: 'waste saved.'});
 });
@@ -138,6 +138,23 @@ app.get('/api/waste', tokenCheck, onlyManager, (req, res) => {
     const record = dataBase.prepare('SELECT * FROM wasteRecords WHERE restaurantId = ? ORDER BY wasteDate DESC').all(req.user.restaurantId);
     res.json(record);
 });
+
+
+
+
+//recent list on staff page
+app.get('/api/waste/recent', tokenCheck, onlyRestaurant, (req, res) => {
+    const records = dataBase.prepare('SELECT id, foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice FROM wasteRecords WHERE restaurantId = ? ORDER BY wasteDate DESC, id DESC LIMIT 5').all(req.user.restaurantId);
+    res.json(records);
+});
+
+
+// my recent list on staff page
+app.get('/api/waste/mine', tokenCheck, onlyRestaurant, (req, res) => {
+    const records = dataBase.prepare('SELECT id, foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice FROM wasteRecords WHERE userId = ? AND restaurantId = ? ORDER BY wasteDate DESC, id DESC').all(req.user.id, req.user.restaurantId);
+    res.json(records);
+});
+
 
 // total waste cost for each week, used for the chart
 // the reason is optional, if it is empty every reason is counted
@@ -544,6 +561,12 @@ app.post('/api/login', (req,res) =>{
         return res.status(401).json({error: "email or password is incorrect"});
     }
 
+    //puts restaurant name and currency on top bar
+    let restaurant = null;
+    if (user.restaurantId) {
+        restaurant = dataBase.prepare('SELECT restaurantName, currency FROM restaurants WHERE id = ?').get(user.restaurantId);
+    }
+
     // the token holds who you are and your role, and is signed with our secret
     // it stops working after 8 hours and then you have to log in again
     const token = jwt.sign(
@@ -552,7 +575,7 @@ app.post('/api/login', (req,res) =>{
         { expiresIn: '8h'}
     );
 
-    res.json({ token, userName: user.userName, userRole: user.userRole, restaurantId: user.restaurantId});
+    res.json({ token, userName: user.userName, userRole: user.userRole, restaurantId: user.restaurantId, workArea: user.workArea, restaurantName: restaurant ? restaurant.restaurantName : null, currency: restaurant ? restaurant.currency : null });
 
 });
 

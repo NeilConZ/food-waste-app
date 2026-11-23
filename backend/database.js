@@ -17,7 +17,8 @@ dataBase.exec(`
         wasteReason TEXT NOT NULL,
         wasteDate TEXT NOT NULL,
         unitPrice REAL NOT NULL,
-        restaurantId INTEGER NOT NULL
+        restaurantId INTEGER NOT NULL,
+        userId INTEGER NOT NULL
     )
 `);
 

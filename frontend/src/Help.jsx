@@ -63,28 +63,28 @@ function Help() {
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Moldy</td>
-                        <td>Food has mould that is visible, or has gone bad before its expiry date</td>
+                        <td>Preparation waste</td>
+                        <td>Peel, trimmings and bones left over from preparing food.</td>
+                    </tr>
+                    <tr>
+                        <td>Spoiled</td>
+                        <td>Food went off early, for example mould, before its use by date.</td>
                     </tr>
                     <tr>
                         <td>Expired</td>
-                        <td>Food has passed its expiry date</td>
+                        <td>Food is past its use by date.</td>
                     </tr>
                     <tr>
-                        <td>Burnt</td>
-                        <td>Food was overcooked or burnt during preparation and cannot be served to the customer.</td>
+                        <td>Incorrect order</td>
+                        <td>The wrong dish was made or it was sent back.</td>
                     </tr>
                     <tr>
-                        <td>Undercooked</td>
-                        <td>Food was not cooked properly or enough and is not safe to serve or re-cook.</td>
+                        <td>Overproduction</td>
+                        <td>Too much was made and it cannot be kept.</td>
                     </tr>
                     <tr>
-                        <td>Returned by customer</td>
-                        <td>A customer has returned the food or has left it uneaten.</td>
-                    </tr>
-                    <tr>
-                        <td>Damaged</td>
-                        <td>Food dropped/spilled/crushed or has broken packaging and can't be kept.</td>
+                        <td>Customer leftovers</td>
+                        <td>Food left on plates by customers.</td>
                     </tr>
                 </tbody>
             </table>

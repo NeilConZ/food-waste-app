@@ -6,3 +6,9 @@ export function authorizationHeaders() {
         Authorization: `Bearer ${localStorage.getItem("token")}`,    
     };
 }
+
+//formats the currenct value to look like a balance
+export function moneyFormat(amount) {
+    const currency = localStorage.getItem("currency") || "GBP";
+    return new Intl.NumberFormat("en-GB", {style: "currency", currency: currency}).format(amount);
+}

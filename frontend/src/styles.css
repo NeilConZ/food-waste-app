@@ -1,6 +1,8 @@
 :root {
   --green: #0b3d2e;
   --green-light: #e3efe8;
+  --green-hover: #1f4d3f;
+  --green-active: #305a4d;
   --orange: #f5a00f;
   --cream: #f7f5ef;
   --white: #ffffff;
@@ -281,6 +283,230 @@ a {
   margin: 16px 0 24px;
 }
 
+/* layout for pages logged in to */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 92px;
+  background: var(--green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 8px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-logo {
+  margin-bottom: 16px;
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--pale-green);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  background: var(--green-hover);
+}
+
+.nav-link.active {
+  background: var(--green-active);
+  color: var(--white);
+}
+.logout {
+  margin-top: auto;
+}
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--green-light);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.page {
+  padding: 32px;
+  max-width: 1000px;
+}
+
+/* allows table to scroll horizontally */
+
+.page table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* for white boxes */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.card-green {
+  background: var(--green);
+  color: var(--white);
+  border: none;
+}
+.card-green h2 {
+  margin-top: 0;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header .help-link {
+  margin: 0;
+}
+
+.card-header h3 {
+  margin: 0;
+}
+/* white record button */
+
+.record-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* for the waste form */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.quantity-row {
+  display: flex;
+  gap: 8px;
+}
+
+.quantity-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-message {
+  margin: 12px 0 0;
+  color: var(--pale-green);
+}
+
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-button {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.quick-button:hover {
+  border-color: var(--green);
+}
+
+/* recent list rows */
+.list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.list-row:first-child {
+  border-top: none;
+}
+
+/* record waste page design */
+
+.record-page {
+  max-width: 520px;
+}
+
+.record-page .quick-buttons {
+  margin-bottom: 20px;
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
+}
+
+.remaining-stock {
+  margin: -8px 0 16px;
+  font-size: 14px;
+}
+
+.help-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 16px;
+  font-size: 14px;
+}
+.record-message {
+  margin-top: 12px;
+}
+
 /* for phones */
 
 @media (max-width: 768px) {
@@ -316,5 +542,54 @@ a {
   }
   .login-form .logo {
     display: flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 8px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    display: none;
+  }
+
+  .nav-link {
+    color: var(--subtext);
+  }
+
+  .nav-link:hover {
+    background: var(--green-light);
+  }
+
+  .nav-link.active {
+    background: var(--green-light);
+    color: var(--green);
+  }
+
+  .logout {
+    margin-top: 0;
+  }
+  .topbar {
+    padding: 16px;
+  }
+  .user div {
+    display: none;
+  }
+  .page {
+    padding: 16px 16px 100px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
   }
 }

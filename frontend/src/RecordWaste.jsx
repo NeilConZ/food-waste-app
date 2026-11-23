@@ -1,0 +1,211 @@
+//useState allows react to remember changes to the state of "item" which is inputted below
+import { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CircleHelp } from "lucide-react";
+import Layout from "./Layout";
+import { authorizationHeaders, moneyFormat } from "./api";
+
+// page where staff record thrown food
+
+function RecordWaste() {
+    // the quick record buttons on the home page put the item name in the address
+    // so when the page opens that item is already picked
+    const [searchParams] = useSearchParams();
+    const [foodItem, setFoodItem] = useState(searchParams.get("item") || '');
+    const [foodQuantity, setFoodQuantity] = useState('');
+    const [wasteUnit, setWasteUnit] = useState('');
+    const [wasteReason, setWasteReason] = useState('');
+    const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [response, setResponse] = useState("");
+    const [foodItems, setFoodItems] = useState([]);
+
+
+
+
+    // gets the items this restaurant has bought and how much is left, for the dropdown
+    function loadFoodItems() {
+        fetch('http://localhost:3001/api/items', {headers: authorizationHeaders()})
+        .then((result) => result.json())
+        .then((data) => setFoodItems(data));
+    }
+
+
+    // load the items once when the page opens
+    useEffect(() => {
+        loadFoodItems();
+    }, []);
+
+    // if an item came from the home page, set its unit once the items have loaded
+    useEffect(() => {
+        if (foodItem !== "" && wasteUnit === "") {
+            itemChosen(foodItem);
+        }
+    }, [foodItems]);
+
+    // all the details of the item picked in the dropdown
+    const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
+
+    // kg and g can be swapped, anything else like items or servings must use its own unit
+    let unitOptions = [];
+    if (selectedItem) {
+        if (selectedItem.foodUnit === 'kg' || selectedItem.foodUnit === 'g') {
+            unitOptions = ['kg', 'g'];
+        } else {
+            unitOptions = [selectedItem.foodUnit];
+        }
+    }
+
+    //estimates the waste cost
+    let costEstimated = 0;
+    if (selectedItem && foodQuantity > 0) {
+        let quantity = Number(foodQuantity);
+        if (wasteUnit === 'g' && selectedItem.foodUnit === 'kg') {
+            quantity = quantity / 1000;
+        } else if (wasteUnit === 'kg' && selectedItem.foodUnit === 'g') {
+            quantity = quantity * 1000;
+        }
+        costEstimated = quantity * selectedItem.unitPrice;
+    }    
+
+
+    function itemChosen(name) {
+        setFoodItem(name);
+        const item = foodItems.find((i) => i.foodItem === name);
+        setWasteUnit(item ? item.foodUnit : '');
+    }
+    
+    // runs when the waste form is sent
+    async function Submit(event) {
+
+        event.preventDefault();
+
+        // quick checks so we do not send half a form
+        if (foodItem === "") {
+            setResponse('please enter a food item.');
+            return;
+        }
+
+        if (foodQuantity === "" || foodQuantity <=0) {
+            setResponse("please enter a quantity above 0.");
+            return;
+        }
+
+        if (wasteReason === ""){
+            setResponse("please enter a reason");
+            return;
+        }
+
+        const result = await fetch ('http://localhost:3001/api/waste', {
+            method: 'POST',
+            headers: authorizationHeaders(),
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
+        
+
+        });
+
+        // the backend says why it did not save, for example not enough stock
+        if (!result.ok) {
+            const errorReason = await result.json();
+            setResponse(errorReason.error);
+            return;
+        }
+
+
+        // show what was saved, then clear the form and update the stock
+        setResponse(`Waste Logged: ${foodQuantity} ${wasteUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+
+        setFoodItem("");
+        setFoodQuantity("");
+        setWasteUnit("");
+        setWasteReason("");
+        loadFoodItems();
+
+    }
+
+
+    return (
+        <Layout title="Record">
+            <div className="record-page">
+                <h1>Record waste</h1>
+
+                {/* buttons for the first 6 items, clicking one picks it in the form */}
+                <div className="quick-buttons">
+                    {foodItems.slice(0, 6).map((item) => (
+                        <button key ={item.id} type="button" className="quick-button" onClick={() => itemChosen(item.foodItem)}>{item.foodItem}</button>
+                    ))}
+                </div>
+
+                <form onSubmit={Submit}>
+                    <div className="field">
+                        <label>Food item </label>
+                        <select value={foodItem} onChange={(event) => itemChosen(event.target.value)}>
+                            <option value="">choose a Food item</option>
+                            {/* one option for every item the restaurant has bought */}
+                            {foodItems.map((item) => (
+                                <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="two-columns">
+                        <div className="field">
+                            <label>Quantity </label>
+                            <input
+                                type="number"
+                                step={0.01}
+                                placeholder="0"
+                                value={foodQuantity}
+                                onChange={(event) => setFoodQuantity(event.target.value)}
+                            />
+                        </div>
+
+                        <div className="field">
+                            <label>Unit</label>
+                            {/* only shows kg and g, or the unit the item was bought in */}
+                            <select value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
+                                {unitOptions.length === 0 && <option value="">Select...</option>}
+                                {unitOptions.map((unit) => (
+                                    <option key={unit} value={unit}>{unit}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    {selectedItem && <p className="subtext remaining-stock">{selectedItem.remainingStock} {selectedItem.foodUnit} available</p>}
+
+                    <div className="field">
+                        <label>Reason</label>
+                        <select value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
+                            <option value="">Choose a reason</option>
+                            <option value="Preparation waste">Preparation waste</option>
+                            <option value="Spoiled">Spoiled</option>
+                            <option value="Expired">Expired</option>
+                            <option value="Incorrect order">Incorrect order</option>
+                            <option value="Overproduction">Overproduction</option>
+                            <option value="Customer leftovers">Customer leftovers</option>
+                        </select>
+                    </div>
+
+                    <Link to ="/restaurant/help" className="help-link"><CircleHelp size={16}/>Which reason?</Link>
+
+                    {/* cost updates itself while typing */}
+                    <div className="field">
+                        <label>Estimated cost</label>
+                        <input value={moneyFormat(costEstimated)} readOnly />
+                    </div>
+
+                    <div className="field">
+                        <label>Date</label>
+                        <input type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+                    </div>
+
+                    <button type="submit" className="button button-green">Submit</button>
+
+                    {response && <p className="record-message">{response}</p>}
+                </form>
+            </div>
+        </Layout>
+    );
+}
+
+export default RecordWaste;

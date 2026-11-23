@@ -14,6 +14,8 @@ import Login from "./Login";
 import Help from "./Help";
 import Logo from "./Logo";
 import LogoIcon from "./logo-icon.png";
+import RecordWaste from "./RecordWaste";
+import MyRecords from "./MyRecords";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -36,8 +38,14 @@ function PageProtected({ roles, children}) {
 
     // the middle part of the token says when it runs out
     // if it has run out, clear it and make them log in again
-    const tokenData = JSON.parse(atob(token.split(".")[1]));
-    if (tokenData.exp * 1000 < Date.now()) {
+    let tokenData;
+    try {
+        tokenData = JSON.parse(atob(token.split(".")[1]));
+    } catch {
+        tokenData = null;
+    }
+
+    if (!tokenData || tokenData.exp * 1000 < Date.now()) {
         localStorage.clear();
         return <Navigate to="/login" replace />;
     }
@@ -83,6 +91,8 @@ function App() {
             {/* the restaurant landing page is open to everyone, the rest need the right role */}
             <Route path="/restaurant" element={<Restaurant /> } />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
+            <Route path="/restaurant/staff/record" element={<PageProtected roles= {["staff", "manager"]}><RecordWaste /></PageProtected>} />
+            <Route path="/restaurant/staff/records" element={<PageProtected roles= {["staff", "manager"]}><MyRecords /></PageProtected>} />
             <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
             {/* sign up and log in are open to everyone */}
