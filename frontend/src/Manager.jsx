@@ -189,7 +189,17 @@ function Manager() {
             </div>
 
             {/* the invite code box goes here */}
-                
+            {restaurant && (
+                <div className="card restaurant-info">
+                    <h3>Staff invite code</h3>
+                    <p className="subtext">Share this with your staff so they can join {restaurant.restaurantName}.</p>
+                    <div className="invite-box">
+                        <span className="invite-code">{restaurant.inviteCode}</span>
+                        <button type="button" className="button button-white" onClick={copyCode}>{copied ? "Copied" : "Copy"}
+                        </button>
+                    </div>
+                </div>
+            )}        
         </Layout>
     );
 }
