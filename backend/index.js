@@ -13,6 +13,13 @@ import jwt from "jsonwebtoken";
 // gets the secret from the env file so it is not on github
 process.loadEnvFile();
 const secretToken = process.env.JWT_SECRET;
+
+// stop straight away if there is no secret, otherwise every log in fails with a 500
+if (!secretToken) {
+    console.error("JWT_SECRET is missing from backend/.env - see the README to make one.");
+    process.exit(1);
+}
+
 const app = express();
 
 // lets the frontend use this server even though it runs on a different port
