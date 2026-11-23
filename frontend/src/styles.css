@@ -272,6 +272,10 @@ a {
   border-radius: 8px;
 }
 
+.invite-box .button {
+  border-color: var(--green);
+}
+
 .invite-code {
   font-size: 28px;
   font-weight: 800;
@@ -385,6 +389,10 @@ a {
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 20px;
+}
+
+.card .invite-box {
+  margin-bottom: 0;
 }
 .card-green {
   background: var(--green);
@@ -521,7 +529,7 @@ a {
 }
 
 .stats .card,
-.overview-row, .card {
+.overview-row .card {
   margin-bottom: 0;
 }
 .stat-label {
@@ -576,6 +584,7 @@ a {
   width: 32px;
   height: 32px;
   font-size: 12px;
+  flex-shrink: 0;
 
 }
 /* for phones */
@@ -673,8 +682,5 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .invite-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  
 }

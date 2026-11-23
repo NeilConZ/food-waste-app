@@ -188,9 +188,9 @@ function Manager() {
                 ))}
             </div>
 
-            {/* the invite code box goes here */}
+            {/* the invite code box*/}
             {restaurant && (
-                <div className="card restaurant-info">
+                <div className="card">
                     <h3>Staff invite code</h3>
                     <p className="subtext">Share this with your staff so they can join {restaurant.restaurantName}.</p>
                     <div className="invite-box">
