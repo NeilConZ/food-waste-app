@@ -1,28 +1,33 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
-import { authorizationHeaders } from "./api";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, } from "recharts";
+import { Wallet, Scale, ClipboardList } from "lucide-react";
+import { authorizationHeaders, moneyFormat } from "./api";
+
+
+
+//shows initals next to records
+function initialsOf(name) {
+    return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+}
+
+
+// waste record cost
+function recordCost(record) {
+    return record.foodQuantity * record.unitPrice;
+}
+
+
 
 // manager page with the invite code, weekly waste chart, waste history and cost for each item
 function Manager() {
 
     // records is all waste for this restaurant, trends is the weekly totals for the chart
     const [records, setRecords] = useState([]);
-    const [recordFilter, setRecordFilter] = useState('');
     const [trends, setTrends] = useState([]);
     // the restaurant name and invite code, empty until it loads
     const [restaurant, setRestaurant] = useState(null);
     const [copied, setCopied] = useState(false);
-
-    const navigate = useNavigate();
-
-    // forget the login and go back to the log in page
-    function logOut() {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userName");
-        localStorage.removeItem("userRole");
-        navigate("/login");
-    }
 
     // copy the invite code and change the button to say Copied
     function copyCode() {
@@ -30,6 +35,9 @@ function Manager() {
         setCopied(true);
     }
 
+   
+
+    
 
 
     // load the waste records once when the page opens
@@ -37,24 +45,46 @@ function Manager() {
         fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
-    }, []);
 
-    // load the chart again whenever the reason filter changes
-    useEffect(() =>  {
-                fetch('http://localhost:3001/api/waste/trends?wasteReason=' + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
+        fetch('http://localhost:3001/api/waste/trends', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
-    }, [recordFilter]);
+    
 
-    // load the restaurant name and invite code
-    useEffect(() =>  {
-                fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRestaurant(data));
     }, []);
 
-    
 
+    //gets the dates from 4 and 8 weeks ago
+    const fourWeekAgo = new Date();
+    fourWeekAgo.setDate(fourWeekAgo.getDate() - 28);
+    const eightWeekAgo = new Date();
+    fourWeekAgo.setDate(fourWeekAgo.getDate() - 56);
+
+    //gets record from 4 and 8 weeks ago
+    const lastFourWeeks = records.filter((record) => new Date(record.wasteDate) >= fourWeekAgo);
+
+    const fourWeekBefore = records.filter((record) => new Date(record.wasteDate) >= eightWeekAgo && new Date(record.wasteDate) < fourWeekAgo);
+
+
+    //adds up cost from those times
+    const totalCost = lastFourWeeks.reduce((total, record) => total + recordCost(record), 0);
+
+    const previousCost = fourWeekBefore.reduce((total, record) => total + recordCost(record), 0);
+
+    
+    let textChange = "There is nothing to compare with yet";
+    if (previousCost > 0) {
+        const percentage = Math.round(((totalCost - previousCost) / previousCost) * 100);
+        if (percentage < 0) {
+            textChange = `${Math.abs(percentage)}% lower than the last period`;
+        } else if (percent > 0) {
+            textChange = `${Math.abs(percentage)}% higher than the last period`;
+        } else { 
+            textChange = "The same as last period";
+    }
 
     // only keep the records that match the chosen reason, or all of them
     const shownRecord = records.filter(

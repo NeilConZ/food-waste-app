@@ -135,7 +135,7 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
 
 // all waste for the restaurant of this manager, newest first
 app.get('/api/waste', tokenCheck, onlyManager, (req, res) => {
-    const record = dataBase.prepare('SELECT * FROM wasteRecords WHERE restaurantId = ? ORDER BY wasteDate DESC').all(req.user.restaurantId);
+    const record = dataBase.prepare('SELECT wasteRecords.*, users.userName FROM wasteRecords LEFT JOIN users ON users.id = wasteRecords.userId WHERE wasteRecords.restaurantId = ? ORDER BY wasteRecords.wasteDate DESC, wasteRecords.id DESC').all(req.user.restaurantId);
     res.json(record);
 });
 
