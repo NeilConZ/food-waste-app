@@ -739,8 +739,22 @@ a {
 }
 
 .page {
-  padding: 32px;
+  padding: 24px 24px 32px;
   max-width: 1000px;
+}
+
+/* page titles are 24px bold like the design */
+.page h1 {
+  margin: 0 0 20px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: #13201b;
+}
+.page h1.hello {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
 }
 
 /* allows table to scroll horizontally */
@@ -752,23 +766,35 @@ a {
 
 /* for white boxes */
 .card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e5de;
+  border-radius: 6px;
+  padding: 16px 18px;
   margin-bottom: 20px;
+}
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: #13201b;
 }
 
 .card .invite-box {
   margin-bottom: 0;
 }
 .card-green {
-  background: var(--green);
+  background: #0b3d2e;
   color: var(--white);
   border: none;
+  border-radius: 10px;
+  padding: 20px;
 }
 .card-green h2 {
-  margin-top: 0;
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
 }
 
 .card-header {
@@ -792,6 +818,11 @@ a {
   justify-content: center;
   gap: 8px;
   width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border-color: #c8cbc2;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* for the waste form */
@@ -824,14 +855,16 @@ a {
 }
 
 .quick-button {
-  padding: 6px 14px;
-  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border: 1px solid #c8cbc2;
   border-radius: 999px;
   background: var(--white);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
   cursor: pointer;
-  color: var(--text);
+  color: #13201b;
 }
 
 .quick-button:hover {
@@ -854,7 +887,7 @@ a {
 /* record waste page design */
 
 .record-page {
-  max-width: 520px;
+  max-width: 560px;
 }
 
 .record-page .quick-buttons {
@@ -878,6 +911,8 @@ a {
   gap: 6px;
   margin: -4px 0 16px;
   font-size: 14px;
+  font-weight: 600;
+  color: #0b3d2e;
 }
 .record-message {
   margin-top: 12px;
@@ -1408,4 +1443,188 @@ a {
   appearance: none;
   padding-right: 40px;
   background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2345534c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+}
+
+/* white list box with rows, like "List / Recent" in the design */
+.list-card {
+  background: #ffffff;
+  border: 1px solid #e5e5de;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.list-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e5e5de;
+}
+.list-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.list-card .list-row {
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-top: none;
+  border-bottom: 1px solid #e5e5de;
+  font-size: 14px;
+  line-height: 20px;
+  color: #13201b;
+}
+.list-card .list-row:last-child {
+  border-bottom: none;
+}
+.list-card .list-row strong {
+  font-weight: 600;
+}
+.list-card .list-row .subtext {
+  font-size: 12px;
+  line-height: 16px;
+  color: #5e6b64;
+  margin-top: 2px;
+}
+.list-empty {
+  margin: 0;
+  padding: 16px;
+}
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  color: #0b3d2e;
+  font-size: 14px;
+  font-weight: 600;
+}
+.text-button:hover {
+  background: #e2efe8;
+}
+.guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0b3d2e;
+}
+.page-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 20px;
+  font-size: 13px;
+  color: #45534c;
+}
+
+/* record waste form in a white box */
+.form-card {
+  padding: 20px;
+}
+.form-card .quick-buttons {
+  margin-bottom: 16px;
+}
+.form-card .button-green {
+  height: 48px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* "Waste recorded" screen */
+.saved-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.saved-page .ready-icon {
+  margin-bottom: 4px;
+}
+.saved-page h1 {
+  margin-bottom: 8px;
+}
+.saved-page .list-card {
+  margin-bottom: 4px;
+}
+.saved-page .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.saved-page .button-outline {
+  height: 48px;
+}
+.saved-page .text-button {
+  align-self: flex-start;
+}
+
+/* guidance page, four cards in two columns */
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.guide-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.guide-card p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #13201b;
+}
+.guide-card p svg {
+  flex: none;
+  margin-top: 2px;
+  color: #1f6b4a;
+}
+.reason-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.reason-list div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+}
+.reason-list strong {
+  font-weight: 600;
+  color: #13201b;
+}
+.reason-list span {
+  color: #45534c;
+}
+
+@media (max-width: 768px) {
+  .guide-grid {
+    grid-template-columns: 1fr;
+  }
 }

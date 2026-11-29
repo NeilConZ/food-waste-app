@@ -1,7 +1,7 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CircleHelp } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, CircleHelp, Plus } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat } from "./api";
 
@@ -18,6 +18,8 @@ function RecordWaste() {
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
+    // what was just saved, so we can show the "Waste recorded" screen
+    const [saved, setSaved] = useState(null);
 
 
 
@@ -112,7 +114,8 @@ function RecordWaste() {
 
 
         // show what was saved, then clear the form and update the stock
-        setResponse(`Waste Logged: ${foodQuantity} ${wasteUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+        setResponse("");
+        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated });
 
         setFoodItem("");
         setFoodQuantity("");
@@ -123,10 +126,55 @@ function RecordWaste() {
     }
 
 
+    // after saving, show what was recorded like the "Record saved" screen in the design
+    if (saved) {
+        return (
+            <Layout title="Record waste">
+                <div className="saved-page">
+                    <span className="ready-icon"><CircleCheck size={30} /></span>
+                    <h1>Waste recorded</h1>
+
+                    <div className="list-card">
+                        <div className="list-row">
+                            <div>
+                                <strong>{saved.foodItem} · {saved.foodQuantity} {saved.wasteUnit}</strong>
+                                <div className="subtext">Food</div>
+                            </div>
+                        </div>
+                        <div className="list-row">
+                            <div>
+                                <strong>{saved.wasteReason}</strong>
+                                <div className="subtext">Reason</div>
+                            </div>
+                        </div>
+                        <div className="list-row">
+                            <div>
+                                <strong>{moneyFormat(saved.cost)}</strong>
+                                <div className="subtext">Estimated cost</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
+                    <Link to="/restaurant/staff" className="button button-outline">Back to Home</Link>
+                    <Link to="/restaurant/staff/records" className="text-button"><ArrowRight size={18} /> View my records</Link>
+                </div>
+            </Layout>
+        );
+    }
+
     return (
-        <Layout title="Record">
+        <Layout title="Record waste">
             <div className="record-page">
                 <h1>Record waste</h1>
+
+                <form onSubmit={Submit} className="card form-card" noValidate>
+                {response && (
+                    <div className="error-summary" role="alert">
+                        <CircleAlert size={20} />
+                        <strong>{response.charAt(0).toUpperCase() + response.slice(1)}</strong>
+                    </div>
+                )}
 
                 {/* buttons for the first 6 items, clicking one picks it in the form */}
                 <div className="quick-buttons">
@@ -135,11 +183,10 @@ function RecordWaste() {
                     ))}
                 </div>
 
-                <form onSubmit={Submit}>
                     <div className="field">
                         <label>Food item </label>
                         <select value={foodItem} onChange={(event) => itemChosen(event.target.value)}>
-                            <option value="">choose a Food item</option>
+                            <option value="">Pick an item</option>
                             {/* one option for every item the restaurant has bought */}
                             {foodItems.map((item) => (
                                 <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
@@ -200,8 +247,6 @@ function RecordWaste() {
                     </div>
 
                     <button type="submit" className="button button-green">Submit</button>
-
-                    {response && <p className="record-message">{response}</p>}
                 </form>
             </div>
         </Layout>
