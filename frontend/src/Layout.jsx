@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 
 
@@ -33,6 +33,7 @@ function Layout ({ title, children}) {
             { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
             { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
+            { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} /> },
         ];
     } else if (userRole === "staff") {
         roleName = "Staff";
@@ -49,6 +50,7 @@ function Layout ({ title, children}) {
             { to: "/household/housePurchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
             { to: "/household/houseWaste", label: "Waste", icon: <Trash2 size={22} /> },
             { to: "/household/houseAnalytics", label: "Analytics", icon: <ChartColumn size={22} /> },
+            { to: "/household/recipes", label: "Recipes", icon: <Utensils size={22} /> },
         ];
     }
 
