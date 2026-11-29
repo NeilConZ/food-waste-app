@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { authorizationHeaders } from "./api";
+import { Check, CircleAlert } from "lucide-react";
+import { authorizationHeaders, shortDate } from "./api";
 import Layout from "./Layout";
 
 // the manager records food the restaurant has bought and sees the purchase history
@@ -78,69 +79,102 @@ function Purchases() {
 
     }
 
+    // the backend and the checks above both use response, a saved message starts with "Purchase Saved"
+    const savedMessage = response.startsWith("Purchase Saved");
+
     return (
         <Layout title="Purchases">
-            <h1>Purchases</h1>
-            <Link to="/restaurant/manager">Back to dashboard</Link>
-            <h2>Record a Purchase</h2>
+            <div className="page-header">
+                <div>
+                    <h1>Purchases</h1>
+                    <p className="subtext">{purchases.length} {purchases.length === 1 ? "purchase" : "purchases"}</p>
+                </div>
+            </div>
 
             {/* the purchase form */}
-            <form onSubmit={Submit}>
+            <form onSubmit={Submit} className="card form-card add-food" noValidate>
+                <h3>Record a purchase</h3>
 
-            <label>Item</label>
-            <input value={foodItem} onChange={(event) => setFoodItem(event.target.value)} />
-            
-            <label>Quantity</label>
-            <input type="number" step={0.01} value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
+                {response && !savedMessage && (
+                    <div className="error-summary" role="alert">
+                        <CircleAlert size={20} />
+                        <strong>{response.charAt(0).toUpperCase() + response.slice(1)}</strong>
+                    </div>
+                )}
+                {savedMessage && <div className="found-message"><Check size={18} /> {response}</div>}
 
-            <label>unit</label>
-            <select value={foodUnit} onChange={(event) => setFoodUnit(event.target.value)}>
-                <option value="kg">kg</option>
-                <option value="g">g</option>
-                <option value="servings">servings</option>
-                <option value="items">items</option>
-            </select>
+                <div className="field">
+                    <label htmlFor="buy-item">Food name</label>
+                    <input id="buy-item" placeholder="e.g. Chicken thighs" value={foodItem} onChange={(event) => setFoodItem(event.target.value)} />
+                </div>
 
-            <label>Total Price Paid (£)</label>
-            <input type="number" step= {0.01} value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
+                <div className="two-columns">
+                    <div className="field">
+                        <label htmlFor="buy-quantity">Quantity</label>
+                        <input id="buy-quantity" type="number" step={0.01} placeholder="e.g. 2" value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
+                    </div>
 
-            <label>Date Purchased</label>
-            <input type="date" value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)}/>
+                    <div className="field">
+                        <label htmlFor="buy-unit">Unit</label>
+                        <select id="buy-unit" value={foodUnit} onChange={(event) => setFoodUnit(event.target.value)}>
+                            <option value="kg">kg</option>
+                            <option value="g">g</option>
+                            <option value="servings">servings</option>
+                            <option value="items">items</option>
+                        </select>
+                    </div>
+                </div>
 
-            
-            <button type="submit">Submit</button>
+                <div className="two-columns">
+                    <div className="field">
+                        <label htmlFor="buy-price">Price paid (£)</label>
+                        <input id="buy-price" type="number" step= {0.01} placeholder="0.00" value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
+                    </div>
+
+                    <div className="field">
+                        <label htmlFor="buy-date">Date bought</label>
+                        <input id="buy-date" type="date" value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)}/>
+                    </div>
+                </div>
+
+                <button type="submit" className="button button-green">Save</button>
             </form>
-            <p>{response}</p>
-
-            <h2>Purchase History</h2>
 
             {/* purchase history, newest first */}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Unit</th>
-                        <th>Price per Unit</th>
-                        <th>Total Price</th>
-                        
-                    </tr>
-                </thead>
-                <tbody>
-                    {purchases.map((purchase) => (
-                        <tr key={purchase.id}>
-                           <td>{purchase.purchaseDate}</td>
-                           <td>{purchase.foodItem}</td>
-                           <td>{purchase.foodQuantity}</td>
-                           <td>{purchase.foodUnit}</td>
-                           <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
-                           <td>£{purchase.totalPrice.toFixed(2)}</td>
-                           
-                        </tr>  
-                    ))}
-                </tbody>
-            </table>
+            <div className="list-card">
+                <div className="list-card-header">
+                    <h3>Purchase history</h3>
+                    <span className="count-tag">{purchases.length}</span>
+                </div>
+                {purchases.length === 0 ? (
+                    <p className="subtext list-empty">Nothing bought yet</p>
+                ) : (
+                    <div className="table-scroll">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Food</th>
+                                    <th>Quantity</th>
+                                    <th>Date</th>
+                                    <th>Price per unit</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {purchases.map((purchase) => (
+                                    <tr key={purchase.id}>
+                                       <td>{purchase.foodItem}</td>
+                                       <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
+                                       <td>{shortDate(purchase.purchaseDate)}</td>
+                                       <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
+                                       <td>£{purchase.totalPrice.toFixed(2)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
 
         </Layout>
     );

@@ -1911,3 +1911,67 @@ a {
 .card > p:last-child {
   margin-bottom: 0;
 }
+
+/* manager overview, same as M1 in the design */
+.page-intro {
+  margin: -16px 0 20px;
+  font-size: 14px;
+  color: #45534c;
+}
+.stat-label {
+  font-size: 13px;
+  color: #13201b;
+}
+.stat-number {
+  font-size: 28px;
+  line-height: 36px;
+  margin: 8px 0 4px;
+  color: #13201b;
+}
+.stat-red {
+  color: #a3392a;
+}
+.stats .subtext {
+  font-size: 12px;
+  color: #45534c;
+}
+.reason-row {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.reason-row strong {
+  text-align: right;
+  font-weight: 600;
+}
+.reason-bar {
+  background: #e5e5de;
+}
+.reason-bar div {
+  background: #0b3d2e;
+  border-radius: 999px;
+}
+.invite-card .invite-code {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0b3d2e;
+}
+.card .invite-card {
+  margin: 12px 0 0;
+}
+@media (max-width: 768px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+.card > .subtext {
+  font-size: 14px;
+  line-height: 20px;
+  color: #45534c;
+}
+.stats .card > .subtext {
+  font-size: 12px;
+  line-height: 16px;
+}
+.overview-row {
+  align-items: start;
+}
