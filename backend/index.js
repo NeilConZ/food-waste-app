@@ -172,7 +172,7 @@ app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
 
     const trends = dataBase.prepare(`
         SELECT
-            // finds the monday of the week each record is in so they can be grouped
+            -- finds the monday of the week each record is in so they can be grouped
             date(wasteDate, '-6 days', 'weekday 1') AS weekStart,
             ROUND(SUM(foodQuantity * unitPrice), 2) AS totalCost,
             COUNT(*) AS totalRecords
