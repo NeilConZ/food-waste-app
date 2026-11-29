@@ -74,16 +74,22 @@ a {
   gap: 6px;
   margin-bottom: 16px;
 }
+/* form boxes, same as the "Field" in the design: 13px label, 40px box, grey border */
 .field label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 18px;
+  color: #13201b;
 }
 .field input,
 .field select {
-  padding: 12px;
-  border: 1px solid var(--border);
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #c8cbc2;
   border-radius: 6px;
   font: inherit;
+  font-size: 16px;
+  color: #13201b;
   background: var(--white);
 }
 
@@ -91,6 +97,21 @@ a {
 .field select:focus {
   outline: 2px solid var(--green);
   border-color: var(--green);
+}
+
+.field-error input,
+.field-error input:focus {
+  border-color: #a3392a;
+  outline-color: #a3392a;
+}
+
+.field-help {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #a3392a;
 }
 
 .error-message {
@@ -193,6 +214,94 @@ a {
 .login-footer {
   margin-top: 20px;
   color: var(--subtext);
+}
+
+/* log in page, same as A2 and A3 in the design */
+.login-panel {
+  width: 39%;
+  padding: 48px;
+}
+.login-panel h1 {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 14px;
+}
+.login-panel p {
+  color: rgba(248, 247, 242, 0.8);
+  font-size: 16px;
+  margin-top: 0;
+}
+.form-heading {
+  margin-bottom: 24px;
+}
+.form-heading h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: #13201b;
+}
+.form-heading .subtext {
+  margin: 0;
+  font-size: 14px;
+  color: #45534c;
+}
+.login-form .field {
+  margin-bottom: 14px;
+}
+.login-form .button-green {
+  height: 48px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.login-footer {
+  font-size: 14px;
+  color: #45534c;
+}
+.login-footer a {
+  font-weight: 600;
+}
+.error-summary {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  border-radius: 6px;
+  background: #f8e2dd;
+  color: #a3392a;
+  font-size: 14px;
+  line-height: 20px;
+}
+.error-summary strong {
+  font-weight: 600;
+}
+.error-summary p {
+  margin: 0;
+  color: #13201b;
+}
+.password-box {
+  position: relative;
+}
+.password-box input {
+  width: 100%;
+  padding-right: 44px;
+}
+.show-password {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: #45534c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 .back {
