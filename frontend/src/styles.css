@@ -313,13 +313,15 @@ a {
   min-height: 100vh;
 }
 
+/* side menu, same as the figma "Nav rail" */
 .sidebar {
-  width: 92px;
-  background: var(--green);
+  flex: none;
+  width: 88px;
+  background: #0b3d2e;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 20px 8px;
   position: sticky;
   top: 0;
@@ -334,59 +336,156 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  width: 100%;
-  padding: 10px 4px;
+  width: 72px;
+  height: 60px;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   background: none;
-  color: var(--pale-green);
+  color: rgba(245, 242, 233, 0.8);
   font: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 16px;
   text-decoration: none;
   cursor: pointer;
 }
 
+.nav-icon {
+  display: flex;
+}
+
 .nav-link:hover {
-  background: var(--green-hover);
+  background: rgba(245, 242, 233, 0.08);
 }
 
 .nav-link.active {
-  background: var(--green-active);
-  color: var(--white);
+  background: rgba(245, 242, 233, 0.14);
+  color: #ffffff;
 }
-.logout {
+
+.sidebar-avatar {
   margin-top: auto;
 }
+
 .app-main {
   flex: 1;
   min-width: 0;
 }
+
+/* top bar, same as the figma "Top bar" */
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
-  padding: 16px 32px;
+  height: 64px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e5de;
+  padding: 0 32px;
 }
+
+.crumbs {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  min-width: 0;
+}
+
+.crumbs .subtext {
+  color: #5e6b64;
+  white-space: nowrap;
+}
+
+.crumbs strong {
+  color: #13201b;
+  font-weight: 600;
+}
+
+.user-area {
+  position: relative;
+  padding-left: 16px;
+  border-left: 1px solid #e5e5de;
+}
+
 .user {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: #13201b;
+  cursor: pointer;
 }
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-text strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.user-text .subtext {
+  font-size: 12px;
+  line-height: 16px;
+  color: #5e6b64;
+}
+
+.user-chevron {
+  color: #5e6b64;
+}
+
+.user-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 20;
+  min-width: 160px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e5e5de;
+  border-radius: 6px;
+}
+
+.user-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: #13201b;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.user-menu button:hover {
+  background: #efeee7;
+}
+
 .avatar {
-  width: 40px;
-  height: 40px;
+  flex: none;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--green-light);
-  color: var(--green);
+  background: #e2efe8;
+  color: #0b3d2e;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .page {
@@ -653,36 +752,65 @@ a {
     height: auto;
     flex-direction: row;
     justify-content: space-around;
-    padding: 8px;
-    background: var(--white);
-    border-top: 1px solid var(--border);
+    gap: 0;
+    padding: 4px 4px 12px;
+    background: #ffffff;
+    border-top: 1px solid #e5e5de;
     z-index: 10;
   }
 
-  .sidebar-logo {
+  .sidebar-logo,
+  .sidebar-avatar {
     display: none;
   }
 
+  /* bottom tabs like the figma "Tab bar", the pill sits behind the icon */
   .nav-link {
-    color: var(--subtext);
+    flex: 1;
+    width: auto;
+    height: 56px;
+    color: #5e6b64;
+  }
+
+  .nav-icon {
+    width: 52px;
+    height: 28px;
+    border-radius: 999px;
+    align-items: center;
+    justify-content: center;
   }
 
   .nav-link:hover {
-    background: var(--green-light);
+    background: none;
   }
 
   .nav-link.active {
-    background: var(--green-light);
-    color: var(--green);
+    background: none;
+    color: #0b3d2e;
+    font-size: 13px;
+    font-weight: 600;
   }
 
-  .logout {
-    margin-top: 0;
+  .nav-link.active .nav-icon {
+    background: #e2efe8;
   }
+
   .topbar {
-    padding: 16px;
+    padding: 0 16px;
   }
-  .user div {
+  .crumbs .subtext {
+    display: none;
+  }
+  .crumbs strong {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .user-area {
+    padding-left: 0;
+    border-left: none;
+  }
+  .user-text,
+  .user-chevron {
     display: none;
   }
   .page {
@@ -1013,11 +1141,14 @@ a {
 }
 
 @media (max-width: 768px) {
+  .page:has(.chat) {
+    padding-bottom: 73px;
+  }
   .chat {
-    min-height: calc(100vh - 190px);
+    min-height: calc(100vh - 153px);
   }
   .chat-composer {
-    bottom: 72px;
+    bottom: 73px;
     margin: 24px -16px 0;
   }
 }

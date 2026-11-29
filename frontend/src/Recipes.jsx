@@ -24,7 +24,7 @@ function Recipes() {
             .then((res) => res.json())
             .then((data) => {
                 setFood(data.food || []);
-                setMessages([{ from: "assistant", text: data.message || data.error }]);
+                setMessages([{ from: "assistant", text: data.message || data.error, failed: !data.message }]);
             })
             .catch(() => {
                 setMessages([{ from: "assistant", text: "Can't reach the server. Check your connection and try again.", failed: true }]);
