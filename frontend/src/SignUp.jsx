@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {Link, useNavigate} from "react-router-dom";
+import { House, Store, ChartColumn, ClipboardList, ChevronLeft, CircleAlert, CircleCheck, Check, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
 
 // sign up is split into steps on one page and step decides which screen is showing
@@ -33,6 +34,7 @@ function SignUp() {
 
     // the code the backend makes for a new restaurant, shown on the last screen
     const [newInviteCode, setNewInviteCode] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
 
 
 
@@ -194,10 +196,39 @@ function SignUp() {
         navigate("/restaurant/manager");
     }
 
+    // the bar under "Step 1 of 3", one green line for each step done
+    function StepBar({ number, label }) {
+        return (
+            <div className="stepper">
+                <p className="step-label">Step {number} of 3 · {label}</p>
+                <div className="step-lines">
+                    {[1, 2, 3].map((line) => <span key={line} className={line <= number ? "done" : ""}></span>)}
+                </div>
+            </div>
+        );
+    }
+
+    // round white back button, same one the rest of the app uses
+    function BackButton({ to }) {
+        return (
+            <button type="button" className="back-pill" onClick={() => { setResponse(""); setStep(to); }}>
+                <ChevronLeft size={20} /> Back
+            </button>
+        );
+    }
+
+    // red box at the top of a form when something is wrong
+    const errorBox = response && (
+        <div className="error-summary" role="alert">
+            <CircleAlert size={20} />
+            <strong>{response.charAt(0).toUpperCase() + response.slice(1)}</strong>
+        </div>
+    );
+
     return(
         <div className="login">
             <div className="login-panel">
-               
+
                 <div className="logo"><Logo light /></div>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
@@ -206,33 +237,37 @@ function SignUp() {
             <div className="login-main">
             {/* step 1, name, email, password and terms */}
             {step === "account" && (
-                <form className="login-form" onSubmit={afterAccount}>
-                    <Link to="/" className="back-link">← Back</Link>
+                <form className="login-form" onSubmit={afterAccount} noValidate>
                     <div className="logo"><Logo /></div>
-                    <p className="step-label">Step 1 of 3 · Account </p>
-                    <h1>Create your account</h1>
-                    
-                    {response && <div className="error-message">{response}</div>}
+                    <StepBar number={1} label="Account" />
+                    <div className="form-heading"><h1>Create your account</h1></div>
+
+                    {errorBox}
 
                     <div className="field">
-                        <label>Full name</label>
-                        <input value={userName} onChange={(event) => setUserName(event.target.value)} />
+                        <label htmlFor="signup-name">Full name</label>
+                        <input id="signup-name" value={userName} onChange={(event) => setUserName(event.target.value)} />
                     </div>
 
                     <div className="field">
-                        <label>Email address</label>
-                        <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+                        <label htmlFor="signup-email">Email address</label>
+                        <input id="signup-email" type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
                     </div>
 
                     <div className="field">
-                        <label>Password</label>
-                        <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+                        <label htmlFor="signup-password">Password</label>
+                        <div className="password-box">
+                            <input id="signup-password" type={showPassword ? "text" : "password"} value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+                            <button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>
+                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
+                        </div>
                         <p className="hint">At least 8 characters</p>
                     </div>
 
                     <label className="checkbox">
                         <input type="checkbox" checked={AgreedTerms} onChange={(event) => setAgreedTerms(event.target.checked)} />
-                        I agree to the Terms and Privacy Policy                    
+                        I agree to the Terms and Privacy Policy
                     </label>
 
 
@@ -246,20 +281,30 @@ function SignUp() {
             {step === "type" && (
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
-                    <p className="step-label">Step 2 of 3 · Account type </p>
-                    <h1>How will you use CashCrumb?</h1>
+                    <StepBar number={2} label="Account type" />
+                    <div className="form-heading"><h1>How will you use CashCrumb?</h1></div>
 
-                    <button type="button" className="choice" onClick={() => chooseType("household")}>
-                        <strong>Household</strong>
-                        <span>Track food at home and waste less.</span>
-                    </button>
+                    <div className="choices">
+                        <button type="button" className="choice" onClick={() => chooseType("household")}>
+                            <span className="choice-icon"><House size={22} /></span>
+                            <span className="choice-text">
+                                <strong>Household</strong>
+                                <span>Track food at home and waste less.</span>
+                            </span>
+                            <span className="choice-radio"></span>
+                        </button>
 
-                    <button type="button" className="choice" onClick={() => chooseType("restaurant")}>
-                        <strong>Restaurant</strong>
-                        <span>Record and monitor kitchen waste.</span>
-                    </button>
+                        <button type="button" className="choice" onClick={() => chooseType("restaurant")}>
+                            <span className="choice-icon"><Store size={22} /></span>
+                            <span className="choice-text">
+                                <strong>Restaurant</strong>
+                                <span>Record and review kitchen waste as a team.</span>
+                            </span>
+                            <span className="choice-radio"></span>
+                        </button>
+                    </div>
 
-                    <button type="button" className="back-button" onClick={() => setStep("account")}>← Back</button>
+                    <BackButton to="account" />
                 </div>
 
             )}
@@ -268,41 +313,50 @@ function SignUp() {
             {step === "role" && (
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
-                    <p className="step-label">Step 2 of 3 · Your Role </p>
-                    <h1>What's your role?</h1>
+                    <StepBar number={2} label="Your role" />
+                    <div className="form-heading"><h1>What's your role?</h1></div>
 
-                    <button type="button" className="choice" onClick={() => chooseRole("manager")}>
-                        <strong>Manager / Owner</strong>
-                        <span>Set up the restaurant, review all records, costs, trends and insights.</span>
-                    </button>
+                    <div className="choices">
+                        <button type="button" className="choice" onClick={() => chooseRole("manager")}>
+                            <span className="choice-icon"><ChartColumn size={22} /></span>
+                            <span className="choice-text">
+                                <strong>Manager / Owner</strong>
+                                <span>Set up the restaurant, review all records, costs and trends.</span>
+                            </span>
+                            <span className="choice-radio"></span>
+                        </button>
 
-                    <button type="button" className="choice" onClick={() => chooseRole("staff")}>
-                        <strong>Staff</strong>
-                        <span>Record waste and view the records. Requires an invite code.</span>
-                    </button>
+                        <button type="button" className="choice" onClick={() => chooseRole("staff")}>
+                            <span className="choice-icon"><ClipboardList size={22} /></span>
+                            <span className="choice-text">
+                                <strong>Staff</strong>
+                                <span>Record waste and see your own records. Needs an invite code.</span>
+                            </span>
+                            <span className="choice-radio"></span>
+                        </button>
+                    </div>
 
-                    <button type="button" className="back-button" onClick={() => setStep("type")}>← Back</button>
+                    <BackButton to="type" />
                 </div>
             )}
 
             {/* step 3 for households, household details */}
             {step === "household" && (
-                <form className="login-form" onSubmit={accountCreation}>
+                <form className="login-form" onSubmit={accountCreation} noValidate>
                     <div className="logo"><Logo /></div>
-                    <p className="step-label">Step 3 of 3 · Household </p>
-                    <h1>Your household</h1>
+                    <StepBar number={3} label="Household" />
+                    <div className="form-heading"><h1>Your household</h1></div>
 
-                    {response && <div className="error-message">{response}</div>}
-
+                    {errorBox}
 
                      <div className="field">
-                        <label>Household name</label>
-                        <input value={householdName} placeholder="e.g. The Watsons" onChange={(event) => setHouseholdName(event.target.value)} />
+                        <label htmlFor="signup-household">Household name</label>
+                        <input id="signup-household" value={householdName} placeholder="e.g. The Watsons" onChange={(event) => setHouseholdName(event.target.value)} />
                     </div>
 
                     <div className="field">
-                        <label>People</label>
-                        <select value={householdPeople} onChange={(event) => setHouseholdPeople(event.target.value)}>
+                        <label htmlFor="signup-people">People</label>
+                        <select id="signup-people" value={householdPeople} onChange={(event) => setHouseholdPeople(event.target.value)}>
                             <option value="1">1 person</option>
                             <option value="2">2 people</option>
                             <option value="3">3 people</option>
@@ -313,32 +367,33 @@ function SignUp() {
 
                     <label className="checkbox">
                         <input type="checkbox" checked={useByDateReminder} onChange={(event) => setUseByDateReminder(event.target.checked)} />
-                        Remind me 2 days before a use-by date                    
+                        Remind me 2 days before a use-by date
                     </label>
 
-                    <button type="submit" className="button button-green">Continue</button>
-
-                    <button type="button" className="back-button" onClick={() => setStep("type")}>← Back</button>
+                    <div className="form-buttons">
+                        <BackButton to="type" />
+                        <button type="submit" className="button button-green">Continue</button>
+                    </div>
                 </form>
             )}
 
             {/* step 3 for managers, set up the restaurant */}
             {step === "restaurant" && (
-                <form className="login-form" onSubmit={accountCreation}>
+                <form className="login-form" onSubmit={accountCreation} noValidate>
                     <div className="logo"><Logo /></div>
-                    <p className="step-label">Step 3 of 3 · Restaurant </p>
-                    <h1>Your restaurant</h1>
+                    <StepBar number={3} label="Restaurant" />
+                    <div className="form-heading"><h1>Your restaurant</h1></div>
 
-                    {response && <div className="error-message">{response}</div>}
+                    {errorBox}
 
                     <div className="field">
-                        <label>Restaurant name</label>
-                        <input value={restaurantName} placeholder="e.g. The Green Fork" onChange={(event) => setRestaurantName(event.target.value)} />
+                        <label htmlFor="signup-restaurant">Restaurant name</label>
+                        <input id="signup-restaurant" value={restaurantName} placeholder="e.g. The Green Fork" onChange={(event) => setRestaurantName(event.target.value)} />
                     </div>
 
                     <div className="field">
-                        <label>Type</label>
-                        <select value={restaurantType} onChange={(event) => setRestaurantType(event.target.value)}>
+                        <label htmlFor="signup-type">Type</label>
+                        <select id="signup-type" value={restaurantType} onChange={(event) => setRestaurantType(event.target.value)}>
                             <option>Casual dining</option>
                             <option>Fine dining</option>
                             <option>Cafe</option>
@@ -348,50 +403,54 @@ function SignUp() {
                     </div>
 
                     <div className="field">
-                        <label>Currency</label>
-                        <select value={currency} onChange={(event) => setCurrency(event.target.value)}>
+                        <label htmlFor="signup-currency">Currency</label>
+                        <select id="signup-currency" value={currency} onChange={(event) => setCurrency(event.target.value)}>
                             <option value="GBP">£ GBP</option>
                             <option value="EUR">€ EUR</option>
                             <option value="USD">$ USD</option>
                         </select>
                     </div>
 
-                    <button type="submit" className="button button-green">Create restaurant</button>
-
-                    <button type="button" className="back-button" onClick={() => setStep("role")}>← Back</button>
+                    <div className="form-buttons">
+                        <BackButton to="role" />
+                        <button type="submit" className="button button-green">Create restaurant</button>
+                    </div>
                 </form>
             )}
 
             {/* step 3 for staff, join with an invite code */}
             {step === "join" && (
-                <form className="login-form" onSubmit={accountCreation}>
+                <form className="login-form" onSubmit={accountCreation} noValidate>
                     <div className="logo"><Logo /></div>
-                    <p className="step-label">Step 3 of 3 · Join </p>
-                    <h1>Join your restaurant</h1>
-                    <p className="subtext">Enter your restaurant code from your manager.</p>
+                    <StepBar number={3} label="Join" />
+                    <div className="form-heading">
+                        <h1>Join your restaurant</h1>
+                        <p className="subtext">Enter the code from your manager.</p>
+                    </div>
 
-                    {response && <div className="error-message">{response}</div>}
+                    {errorBox}
 
                     <div className="field">
-                        <label>Invite Code</label>
-                        <input value={inviteCode} placeholder="e.g. GF-5362" onChange={(event) => inviteCodeCheck(event.target.value)} />
+                        <label htmlFor="signup-code">Invite code</label>
+                        <input id="signup-code" value={inviteCode} placeholder="e.g. GF-5362" onChange={(event) => inviteCodeCheck(event.target.value)} />
                     </div>
 
                     {/* shows the restaurant name once a real code is typed */}
-                    {foundRestaurant && <div className="found-message">✓ {foundRestaurant} </div>}
+                    {foundRestaurant && <div className="found-message"><Check size={18} /> {foundRestaurant}</div>}
 
                     <div className="field">
-                        <label>Where do you work?</label>
-                        <select value={workArea} onChange={(event) => setWorkArea(event.target.value)}>
+                        <label htmlFor="signup-area">Where you work</label>
+                        <select id="signup-area" value={workArea} onChange={(event) => setWorkArea(event.target.value)}>
                             <option>Kitchen</option>
                             <option>Front of house</option>
                             <option>Bar</option>
                         </select>
                     </div>
 
-                    <button type="submit" className="button button-green">Join restaurant</button>
-
-                    <button type="button" className="back-button" onClick={() => setStep("role")}>← Back</button>
+                    <div className="form-buttons">
+                        <BackButton to="role" />
+                        <button type="submit" className="button button-green">Join restaurant</button>
+                    </div>
                 </form>
             )}
 
@@ -399,25 +458,28 @@ function SignUp() {
             {step === "ready" && (
                 <div className="login-form">
                     <div className="logo"><Logo /></div>
-                    <h1>{restaurantName} is ready</h1>
-                    <p className="subtext">Share this code with your staff so they can join.</p>
-
-                    <div className="invite-box">
-                        <span className="invite-code">{newInviteCode}</span>
-                        <button type="button" className="button button-white" onClick={copyCode}>Copy</button>
+                    <span className="ready-icon"><CircleCheck size={30} /></span>
+                    <div className="form-heading">
+                        <h1>{restaurantName} is ready</h1>
+                        <p className="subtext">Share this code so your staff can join.</p>
                     </div>
 
-                    {response && <div className="found-message">{response}</div>}
+                    <div className="invite-card">
+                        <span className="invite-code">{newInviteCode}</span>
+                        <button type="button" className="button button-outline" onClick={copyCode}>Copy code</button>
+                    </div>
 
-                    <button type="submit" className="button button-green" onClick={viewOverview}> Go to Overview</button>
+                    {response && <div className="found-message"><Check size={18} /> {response}</div>}
+
+                    <button type="submit" className="button button-green" onClick={viewOverview}>Go to Overview</button>
                     </div>
             )}
             </div>
         </div>
 
-        
+
     );
 
 }
-        
+
 export default SignUp;

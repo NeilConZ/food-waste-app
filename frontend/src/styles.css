@@ -289,6 +289,108 @@ a {
   width: 100%;
   padding-right: 44px;
 }
+/* sign up steps, same as A5 to A14 in the design */
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.stepper .step-label {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #45534c;
+}
+.step-lines {
+  display: flex;
+  gap: 6px;
+}
+.step-lines span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #e5e5de;
+}
+.step-lines span.done {
+  background: #0b3d2e;
+}
+.login-form .hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: #5e6b64;
+}
+.login-form .checkbox {
+  margin: 4px 0 24px;
+  color: #13201b;
+}
+.form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.form-buttons .button-green {
+  flex: 1;
+  margin-top: 0;
+}
+.back-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 14px 0 8px;
+  border: 1px solid #e5e5de;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b3d2e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-form .found-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #e2efe8;
+  color: #1f6b4a;
+  font-size: 14px;
+  font-weight: 600;
+  margin: -4px 0 14px;
+}
+.ready-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: #e2efe8;
+  color: #0b3d2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.invite-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e5de;
+  border-radius: 6px;
+}
+.button-outline {
+  height: 40px;
+  padding: 0 16px;
+  background: #ffffff;
+  border-color: #c8cbc2;
+  color: #0b3d2e;
+  font-size: 14px;
+  font-weight: 600;
+}
 .show-password {
   position: absolute;
   top: 0;
@@ -344,28 +446,67 @@ a {
   accent-color: var(--green);
 }
 
-.choice {
+/* sign up choice cards, same as "Choice" in the design */
+.choices {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
   width: 100%;
-  padding: 18px;
-  margin-bottom: 12px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #c8cbc2;
+  border-radius: 10px;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-
 .choice:hover {
-  border-color: var(--green);
+  border-color: #0b3d2e;
 }
-
-.choice span {
-  color: var(--subtext);
+.choice-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #efeee7;
+  color: #13201b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.choice-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.choice-text strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #0b3d2e;
+}
+.choice-text span {
   font-size: 14px;
+  line-height: 20px;
+  color: #45534c;
+}
+.choice-radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid #c8cbc2;
+  background: #ffffff;
+}
+.choice:hover .choice-radio {
+  border: 6px solid #0b3d2e;
 }
 
 .back-button {
@@ -1260,4 +1401,11 @@ a {
     bottom: 73px;
     margin: 24px -16px 0;
   }
+}
+
+/* dropdowns get the thin arrow from the design instead of the browser one */
+.field select {
+  appearance: none;
+  padding-right: 40px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2345534c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
 }
