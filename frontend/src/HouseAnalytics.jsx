@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, PieChart, Pie, Cell, Legend } from "recharts";
 
-import { authorizationHeaders } from "./api";
+import { TrendingDown } from "lucide-react";
+import { authorizationHeaders, shortDate } from "./api";
 import Layout from "./Layout";
 // household analytics with spending and waste, a weekly chart, waste by reason and stock levels
 function HouseAnalytics() {
@@ -87,76 +88,84 @@ function HouseAnalytics() {
     const units = [...new Set(stockData.map((item) => item.unit))]
 
 
-    //piechart colours need to add more and variety but idk what the design team wants for that gonna ask mouad on monday probably
-    const colours = ["#14FF00", "#35912D", "#98F092"]
+    // chart colours come from the brand: dark green bars and amber for the latest week
+
     
+    // biggest reason first, for the "Most wasted" bars
+    const topReasons = [...reasonData].sort((a, b) => b.cost - a.cost);
+    const biggestReason = topReasons.length ? topReasons[0].cost : 0;
+
     return(
 
         <Layout title="Analytics">
             <h1>Analytics</h1>
-            <Link to="/household">Dashboard</Link><br />
-            <Link to="/household/houseWaste">Waste Records</Link>
 
-            <h2>Summary</h2>
-            <p>Total spent: £{totalSpent.toFixed(2)}</p>
-            <p>Total wasted: £{totalwasteCost.toFixed(2)}</p>
-            <p>Waste as % of spending: {wastePercentage.toFixed(1)}%</p>
+            <div className="card">
+                <p className="headline"><TrendingDown size={22} /> £{totalwasteCost.toFixed(2)} wasted so far</p>
+                <p className="subtext">That's {wastePercentage.toFixed(1)}% of the £{totalSpent.toFixed(2)} spent on food.</p>
+            </div>
 
-
-            <h2>Waste Cost Weekly</h2>
-            {trends.length === 0 ? (
-                <p>No waste recorded</p>
-            ) : (
-                <div style={{ width : "100%", height: 300 }}>
-                    <ResponsiveContainer>
-                        <BarChart data={trends} margin={{ top: 10, right: 20, bottom: 25, left: 20}}>
-                            <CartesianGrid strokeDasharray="3, 3" />
-                            <XAxis dataKey="weekStart" label={{ value: "Week Starting", position: "insideBottom", offset: -15}} />
-                            <YAxis label={{ value: "Cost (£)", angle: -90, position: "insideLeft"}} />
-                            <Tooltip formatter={(value) => `£${value.toFixed(2)}`} />
-                            <Bar dataKey="totalCost" name="Estimated cost" fill="green">
-                            <LabelList dataKey="totalCost" position="top" formatter={(value) => `£${value.toFixed(2)}`}/>
-                            </Bar>
-                        </BarChart>
-                    </ResponsiveContainer>
+            <div className="insight-grid">
+                <div className="card">
+                    <h3>Waste cost per week</h3>
+                    {trends.length === 0 ? (
+                        <p className="subtext">No waste recorded</p>
+                    ) : (
+                        <div className="chart-box">
+                            <ResponsiveContainer>
+                                <BarChart data={trends} margin={{ top: 20, right: 8, bottom: 0, left: -12 }}>
+                                    <CartesianGrid vertical={false} stroke="#e5e5de" />
+                                    <XAxis dataKey="weekStart" tickFormatter={shortDate} tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
+                                    <YAxis tickFormatter={(value) => `£${value}`} tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
+                                    <Tooltip formatter={(value) => `£${value.toFixed(2)}`} labelFormatter={(label) => `Week of ${shortDate(label)}`} />
+                                    <Bar dataKey="totalCost" name="Estimated cost" barSize={26} radius={[2, 2, 0, 0]}>
+                                        {/* the newest week is amber like the design, the rest are green */}
+                                        {trends.map((week, index) => (
+                                            <Cell key={week.weekStart} fill={index === trends.length - 1 ? "#ff9f0a" : "#0b3d2e"} />
+                                        ))}
+                                        <LabelList dataKey="totalCost" position="top" formatter={(value) => `£${value.toFixed(2)}`} style={{ fontSize: 11, fontWeight: 600, fill: "#13201b" }} />
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    )}
                 </div>
-            )}
-            <h2>Waste Cost by Reason</h2>
-            {reasonData.length === 0 ? (
-                <p>No waste recorded yet.</p>
-            ) : (
-                <div style={{ width : "100%", height: 300 }}>
-                    <ResponsiveContainer>
-                        <PieChart>
-                            <Pie data={reasonData} dataKey="cost" nameKey="reason" outerRadius={100} label={(entry) => `£${entry.cost.toFixed(2)}`}>
-                                {reasonData.map((entry, index) => (
-                                    <Cell key={entry.reason} fill={colours[index % colours.length]} />
-                                ))}
-                            </Pie>
-                            <Tooltip formatter={(value) => `£${value.toFixed(2)}`} />
-                            <Legend />
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-            )}
 
-            <h2>Current Stock Levels</h2>
+                <div className="card">
+                    <h3>Most wasted</h3>
+                    {topReasons.length === 0 ? (
+                        <p className="subtext">No waste recorded yet.</p>
+                    ) : (
+                        <div className="bar-list">
+                            {topReasons.map((entry) => (
+                                <div key={entry.reason} className="bar-row">
+                                    <span>{entry.reason}</span>
+                                    <span className="bar-track"><span className="bar-fill" style={{ display: "block", width: `${(entry.cost / biggestReason) * 100}%` }}></span></span>
+                                    <strong>£{entry.cost.toFixed(2)}</strong>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <h2 className="section-title">Current stock levels</h2>
             {stockData.length === 0 ? (
-                <p>No items in stock yet.</p>
+                <p className="subtext">No items in stock yet.</p>
             ) : (
                 // draws a separate chart for each unit
                 units.map((unit) =>(
-                    <div key={unit}>
+                    <div key={unit} className="card">
                         <h3>Stock in {unit}</h3>
-                        <div style={{ width : "100%", height: 300 }}>
+                        <div className="chart-box">
                         <ResponsiveContainer>
-                            <BarChart data={stockData.filter((item) => item.unit === unit)} margin={{ top: 10, right: 20, bottom: 25, left: 20 }}>
-                                <CartesianGrid strokeDasharray="3, 3" />
-                                <XAxis dataKey="name" />
-                                <YAxis label={{ value: unit, angle: -90, position :"insideLeft"}} />
+                            <BarChart data={stockData.filter((item) => item.unit === unit)} margin={{ top: 20, right: 8, bottom: 0, left: -12 }}>
+                                <CartesianGrid vertical={false} stroke="#e5e5de" />
+                                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
+                                <YAxis tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
                                 <Tooltip />
-                                <Bar dataKey="remainingStock" name="Remaining stock" fill="green">
-                                <LabelList dataKey="remainingStock" position="top" />
+                                <Bar dataKey="remainingStock" name="Remaining stock" fill="#0b3d2e" barSize={26} radius={[2, 2, 0, 0]}>
+                                <LabelList dataKey="remainingStock" position="top" style={{ fontSize: 11, fontWeight: 600, fill: "#13201b" }} />
                                 </Bar>
                         </BarChart>
                     </ResponsiveContainer>
@@ -166,6 +175,6 @@ function HouseAnalytics() {
     )}
         </Layout>
     );
-}    
+}
 
 export default HouseAnalytics;
