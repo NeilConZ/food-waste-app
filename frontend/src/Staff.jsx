@@ -41,7 +41,7 @@ function Staff() {
 
     return (
         <Layout title="Home">
-            <h1 className="hello">Hi {firstName}</h1>
+            <h1 className="hello keep-title">Hi {firstName}</h1>
 
             <div className="card card-green">
                 <h2>Threw something away?</h2>

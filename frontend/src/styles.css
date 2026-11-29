@@ -1125,7 +1125,7 @@ a {
 .chat {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 138px);
+  min-height: calc(100vh - 89px);
 }
 
 .chat-messages {
@@ -1897,7 +1897,7 @@ a {
 }
 
 .section-title {
-  margin: 8px 0 12px;
+  margin: 24px 0 12px;
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
@@ -1974,4 +1974,107 @@ a {
 }
 .overview-row {
   align-items: start;
+}
+
+/* ---------- tablet and desktop layout ---------- */
+/* content sits in the middle of the screen, up to 1200px wide */
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* the top bar lines up with the page content on big screens */
+.topbar {
+  padding-left: max(24px, calc((100% - 1200px) / 2 + 24px));
+  padding-right: max(24px, calc((100% - 1200px) / 2 + 24px));
+}
+
+/* forms that are one column stay in the middle instead of stuck on the left */
+.record-page,
+.saved-page {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* purchases: form on the left and the history next to it on wide screens */
+.purchase-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.purchase-layout .add-food,
+.purchase-layout .list-card {
+  max-width: none;
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .purchase-layout {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
+
+/* recipe chat: messages in a readable column in the middle, box across the bottom */
+.chat-messages {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.chat-composer {
+  margin: 24px -24px -32px;
+  padding: 10px max(16px, calc((100% - 760px) / 2));
+}
+
+/* desktop home and analytics: the side card gets a bit wider */
+@media (min-width: 1200px) {
+  .home-grid,
+  .insight-grid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+/* tablet: the menu, top bar and cards keep the tablet design sizes */
+@media (min-width: 769px) and (max-width: 1099px) {
+  .stats {
+    gap: 12px;
+  }
+  .stat-number {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .chat-composer {
+    margin: 24px -16px 0;
+    padding: 10px 16px;
+  }
+}
+
+/* bigger slogan on the green panel and a normal sized invite box on desktop */
+@media (min-width: 1200px) {
+  .login-panel h1 {
+    font-size: 56px;
+  }
+  .login-panel p {
+    font-size: 18px;
+  }
+}
+.card .invite-card {
+  max-width: 480px;
+}
+
+/* on a phone the top bar already shows the page name, so the big heading would repeat it */
+@media (max-width: 768px) {
+  .page h1:not(.keep-title) {
+    display: none;
+  }
+  .page-header {
+    margin-bottom: 16px;
+  }
 }

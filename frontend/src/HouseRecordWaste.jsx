@@ -115,7 +115,7 @@ function HouseRecordWaste() {
             <Layout title="Record waste">
                 <div className="saved-page">
                     <span className="ready-icon"><CircleCheck size={30} /></span>
-                    <h1>Waste recorded</h1>
+                    <h1 className="keep-title">Waste recorded</h1>
 
                     <div className="list-card">
                         <div className="list-row">

@@ -62,7 +62,7 @@ function Household(){
         <Layout title="Home">
             <div className="page-header">
                 <div>
-                    <h1>{greeting}, {firstName}</h1>
+                    <h1 className="keep-title">{greeting}, {firstName}</h1>
                     <p className="subtext">
                         {today}
                         {/* the household details from sign up, if this account has them */}

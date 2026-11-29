@@ -91,6 +91,7 @@ function Purchases() {
                 </div>
             </div>
 
+            <div className="purchase-layout">
             {/* the purchase form */}
             <form onSubmit={Submit} className="card form-card add-food" noValidate>
                 <h3>Record a purchase</h3>
@@ -174,6 +175,8 @@ function Purchases() {
                         </table>
                     </div>
                 )}
+            </div>
+
             </div>
 
         </Layout>
