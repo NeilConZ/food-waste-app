@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, PieChart, Pie, Cell, Legend } from "recharts";
 
 import { authorizationHeaders } from "./api";
+import Layout from "./Layout";
 // household analytics with spending and waste, a weekly chart, waste by reason and stock levels
 function HouseAnalytics() {
 
@@ -91,7 +92,7 @@ function HouseAnalytics() {
     
     return(
 
-        <div>
+        <Layout title="Analytics">
             <h1>Analytics</h1>
             <Link to="/household">Dashboard</Link><br />
             <Link to="/household/houseWaste">Waste Records</Link>
@@ -163,7 +164,7 @@ function HouseAnalytics() {
             </div>
         ))
     )}
-        </div>
+        </Layout>
     );
 }    
 

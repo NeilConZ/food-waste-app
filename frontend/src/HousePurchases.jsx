@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { authorizationHeaders } from "./api";
+import Layout from "./Layout";
 
 // the household records food they have bought and sees the purchase history
 function HousePurchases() {
@@ -78,7 +79,7 @@ function HousePurchases() {
     }
 
     return (
-        <div>
+        <Layout title="Purchases">
             <h1>Purchases</h1>
             <Link to="/household">Back to dashboard</Link>
             <h2>Record a Purchase</h2>
@@ -141,7 +142,7 @@ function HousePurchases() {
                 </tbody>
             </table>
 
-        </div>
+        </Layout>
     );
 }
 

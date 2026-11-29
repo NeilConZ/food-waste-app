@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { authorizationHeaders } from "./api";
+import Layout from "./Layout";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
@@ -41,7 +42,7 @@ function Household(){
     }
 
     return (
-        <div>
+        <Layout title="Home">
             {/* show the household name if we have it, if not just show Household */}
             <h1>{household ? household.householdName : "Household"}</h1>
             {household && (
@@ -109,7 +110,7 @@ function Household(){
                 </tbody>
             </table>
 
-        </div>
+        </Layout>
     );
 }
 

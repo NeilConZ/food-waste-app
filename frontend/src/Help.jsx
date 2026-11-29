@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
+import Layout from "./Layout";
 
 
 // help page for staff on how to log waste properly, it is just text
 function Help() {
     return (
-        <div>
+        <Layout title="Guidance">
             <h1>How to Record Waste</h1>
             <Link to ="/restaurant/staff">Return to Log Waste</Link>
 
@@ -95,7 +96,7 @@ function Help() {
                 <li>Do not guess waste measurements, please weigh at all times and ask a manager if you experience any difficulties.</li>
                 <li>If you have any questions or make a mistake, immediately tell a manager.</li>
             </ul>
-        </div>
+        </Layout>
     );
 }
 

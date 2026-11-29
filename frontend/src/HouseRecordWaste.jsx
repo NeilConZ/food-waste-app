@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { authorizationHeaders } from "./api";
+import Layout from "./Layout";
 
 
 //staff page which allows users to input food waste through form   
@@ -93,7 +94,7 @@ function HouseRecordWaste() {
 
 
     return (
-        <div>
+        <Layout title="Record waste">
             <h1>Waste</h1>
             <Link to = "/household/houseWaste">View Waste Records</Link>
 
@@ -153,7 +154,7 @@ function HouseRecordWaste() {
             {/* the success or error message */}
             <p>{response}</p>
 
-        </div>
+        </Layout>
 
     );
 }

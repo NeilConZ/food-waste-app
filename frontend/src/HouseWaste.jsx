@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
 import { authorizationHeaders } from "./api";
+import Layout from "./Layout";
 
 // household waste records with a reason filter, waste history and cost for each item
 function HouseWaste() {
@@ -81,7 +82,7 @@ function HouseWaste() {
 
 
     return (
-        <div>
+        <Layout title="Waste">
             <h1>Waste</h1>
             <Link to="/household">Back to dashboard</Link><br />
             <Link to = "/household/houseRecordWaste">Record Waste</Link>
@@ -156,7 +157,7 @@ function HouseWaste() {
                     ))}
                 </tbody>
             </table>
-        </div>
+        </Layout>
     );
 }
 
