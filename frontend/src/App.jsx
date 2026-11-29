@@ -5,7 +5,6 @@ import HousePurchases from "./HousePurchases";
 import HouseWaste from "./HouseWaste";
 import HouseRecordWaste from "./HouseRecordWaste";
 import HouseAnalytics from "./HouseAnalytics";
-import Restaurant from "./Restaurant";
 import Manager from "./Manager";
 import Staff from "./Staff";
 import Purchases from "./Purchases";
@@ -90,8 +89,8 @@ function App() {
             <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />
             <Route path="/household/houseAnalytics" element={<PageProtected roles= {["household"]}><HouseAnalytics /></PageProtected>} />
             <Route path="/household/recipes" element={<PageProtected roles= {["household"]}><Recipes /></PageProtected>} />
-            {/* the restaurant landing page is open to everyone, the rest need the right role */}
-            <Route path="/restaurant" element={<Restaurant /> } />
+            {/* old restaurant page link goes to the welcome page now, the rest need the right role */}
+            <Route path="/restaurant" element={<Navigate to="/" replace />} />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
             <Route path="/restaurant/staff/record" element={<PageProtected roles= {["staff", "manager"]}><RecordWaste /></PageProtected>} />
             <Route path="/restaurant/staff/records" element={<PageProtected roles= {["staff", "manager"]}><MyRecords /></PageProtected>} />
