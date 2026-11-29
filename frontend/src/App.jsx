@@ -67,10 +67,10 @@ function HomeScreen() {
             <div className="home-content">
                 <div className="logo"><Logo light height={36} /></div>
                 <h1>Make Food<br />Count.</h1>
-                <p>Track food, record waste and see what it really costs - at home or in your restaurant.</p>
+                <p>Track food, record waste and see what it really costs — at home or in your restaurant.</p>
                 <div className="home-buttons">
-                    <Link to="/restaurant" className="button button-white">Restaurant</Link>
-                    <Link to="/household" className="button button-text">Household</Link>
+                    <Link to="/signup" className="button button-white">Create account</Link>
+                    <Link to="/login" className="button button-text">Log in</Link>
                 </div>
             </div>
             <div className="home-logo"><img src={LogoIcon} width="260" alt = "" /></div>

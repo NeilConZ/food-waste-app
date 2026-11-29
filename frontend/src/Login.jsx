@@ -71,7 +71,7 @@ function Login() {
             {/* the log in form */}
             <div className="login-main">
                 <form className="login-form" onSubmit={Submit}>
-                    <Link to="/restaurant" className="back-link">← Back</Link>
+                    <Link to="/" className="back-link">← Back</Link>
                     <div className="logo"><Logo /></div>
                     <h1>Log in</h1>
                     <p className="subtext">Welcome back.</p>

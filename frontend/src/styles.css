@@ -129,6 +129,25 @@ a {
   margin-top: 28px;
 }
 
+/* welcome screen text and buttons, same as figma A1 */
+.home h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.home p {
+  color: rgba(248, 247, 242, 0.82);
+}
+.home-buttons .button {
+  min-height: 52px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.home-buttons .button-white {
+  border-color: #c8cbc2;
+}
+
 .login {
   display: flex;
   min-height: 100vh;
