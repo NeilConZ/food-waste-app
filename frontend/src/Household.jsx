@@ -2,7 +2,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { authorizationHeaders, shortDate } from "./api";
+import { authorizationHeaders, foodStatus, shortDate } from "./api";
+import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 
 // household home page with the household name, links to other pages, stock and purchases
@@ -58,6 +59,15 @@ function Household(){
         ? wasteRecords.reduce((total, record) => total + record.foodQuantity * record.unitPrice, 0)
         : 0;
 
+    // food to use soon
+    const useSoon = purchases
+        .filter((pack) => pack.quantityLeft > 0 && foodStatus(pack).soon)
+        .sort((a, b) => a.useByDate.localeCompare(b.useByDate));
+
+
+    // reminders are on unless the household turned them off at sign up
+    const enableReminders = !household || household.useByReminder === 1;
+
     return (
         <Layout title="Home">
             <div className="page-header">
@@ -65,16 +75,27 @@ function Household(){
                     <h1 className="keep-title">{greeting}, {firstName}</h1>
                     <p className="subtext">
                         {today}
-                        {/* the household details from sign up, if this account has them */}
+                        {/* the household details, if this account has them */}
                         {household && ` · ${household.householdPeople} ${household.householdPeople === 1 ? "person" : "people"}`}
                         {household && household.useByReminder === 1 && " · Use-by reminders on"}
                     </p>
                 </div>
                 <div className="header-buttons">
                     <Link to="/household/houseRecordWaste" className="button button-outline button-small"><Trash2 size={18} /> Record waste</Link>
-                    <Link to="/household/housePurchases" className="button button-green button-small"><Plus size={18} /> Add food</Link>
+                    <Link to="/household/myFood" className="button button-green button-small"><Plus size={18} /> Add food</Link>
                 </div>
             </div>
+
+            {/* the first 3 foods to use soon, only if reminders are on */}
+            {enableReminders && useSoon.length > 0 && (
+                <div className="list-card">
+                    <div className="list-card-header">
+                        <h3>Use soon</h3>
+                        <Link to="/household/myFood" className="text-button"><ArrowRight size={18} /> View all</Link>
+                    </div>
+                    {useSoon.slice(0, 3).map((pack) => <FoodRow key={pack.id} pack={pack} />)}
+                </div>
+            )}
 
             <div className="home-grid">
                 {/* stock list, or a message if nothing has been bought yet */}

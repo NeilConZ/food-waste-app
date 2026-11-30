@@ -265,7 +265,7 @@ app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
 //HOUSEHLODPURCHASES
 // a household buys some food
 app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
-    const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate} = req.body;
+    const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate, dateType, category } = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !foodUnit || !totalPrice || totalPrice <=0 || !purchaseDate) {
         return res.status(400).json({ error: 'Missing fields' });
@@ -274,6 +274,22 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
     if (!Number.isFinite(Number(foodQuantity)) || !Number.isFinite(Number(totalPrice))) {
         return res.status(400).json({error: 'Quantity and price must be numbers and not text'});
+    }
+
+     // the date on the pack is needed, and if it is a use-by or a best-before date
+    if (!useByDate || !['Use-by', 'Best-before'].includes(dateType)) {
+        return res.status(400).json({ error: 'Please enter the date on the pack and pick use-by or best-before.' });
+    }
+
+    // the date on the pack can not be before the day the food was added
+    if (useByDate < purchaseDate) {
+        return res.status(400).json({ error: 'The date on the pack can not be before today.' });
+    }
+
+    // the same categories as the Add food form
+    const categories = ['Fruit & veg', 'Dairy & eggs', 'Meat & fish', 'Bakery', 'Cupboard', 'Frozen', 'Leftovers & ready meals', 'Drinks'];
+    if (!categories.includes(category)) {
+        return res.status(400).json({ error: 'Please choose a category.' });
     }
 
 
@@ -287,8 +303,8 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
     // save the purchase for the history table
     dataBase.prepare(
-        'INSERT INTO houseFoodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, userId) VALUES (?,?,?,?,?,?)'
-    ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, req.user.id);
+        'INSERT INTO houseFoodPurchases (foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate, dateType, category, quantityLeft, userId) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    ).run(foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate, dateType, category, foodQuantity, req.user.id);
 
 
 

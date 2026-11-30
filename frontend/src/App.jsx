@@ -21,6 +21,7 @@ import Analytics from "./Analytics";
 import Team from "./Team";
 import Settings from "./Settings";
 import Insights from "./Insights";
+import MyFood from "./MyFood";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -89,6 +90,7 @@ function App() {
             <Route path="/" element={<HomeScreen />} />
             {/* household pages, only for household accounts */}
             <Route path="/household" element={<PageProtected roles= {["household"]}><Household /></PageProtected>} />
+            <Route path="/household/myFood" element={<PageProtected roles= {["household"]}><MyFood /></PageProtected>} />
             <Route path="/household/housePurchases" element={<PageProtected roles= {["household"]}><HousePurchases /></PageProtected>} />
             <Route path="/household/houseWaste" element={<PageProtected roles= {["household"]}><HouseWaste /></PageProtected>} />
             <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />

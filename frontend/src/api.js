@@ -19,3 +19,35 @@ export function shortDate(date) {
     if (isNaN(parsed)) return date;
     return parsed.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
+
+// how many days until the date on the pack, 0 means today and below 0 means it has passed
+export function daysLeft(packDate) {
+    const today = new Date().toISOString().slice(0, 10);
+    return Math.round((new Date(packDate) - new Date(today)) / (24 * 60 * 60 * 1000));
+}
+
+// the date line for a pack, like "Use-by Tue 17 Nov" or "Use-by today"
+export function packDateText(food) {
+    if (daysLeft(food.useByDate) === 0) return `${food.dateType} today`;
+    const date = new Date(food.useByDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    return `${food.dateType} ${date}`;
+}
+
+// the tag for a pack of food, from its date and if it is a use-by or best-before date
+export function foodStatus(food) {
+    const days = daysLeft(food.useByDate);
+
+    if (days < 0 && food.dateType === "Use-by") {
+        return { text: "Past use-by · don't eat", tagClass: "stock-tag-red", soon: true };
+    }
+    if (days < 0) {
+        return { text: "Past best-before · check it", tagClass: "stock-tag-grey", soon: true };
+    }
+    if (days === 0) {
+        return { text: food.dateType === "Use-by" ? "Use by today" : "Best before today", tagClass: "stock-tag-amber", soon: true };
+    }
+    if (days <= 2) {
+        return { text: `${days} ${days === 1 ? "day" : "days"} left`, tagClass: "stock-tag-amber", soon: true };
+    }
+    return { text: "In date", tagClass: "stock-tag-green", soon: false };
+}

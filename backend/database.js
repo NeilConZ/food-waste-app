@@ -83,6 +83,10 @@ dataBase.exec(`
     foodUnit TEXT NOT NULL,
     totalPrice REAL NOT NULL,
     purchaseDate TEXT NOT NULL,
+    useByDate TEXT,
+    dateType TEXT,
+    category TEXT,
+    quantityLeft REAL NOT NULL,
     userId INTEGER NOT NULL
     )
 `);

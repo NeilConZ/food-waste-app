@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
 
@@ -69,6 +69,7 @@ function Layout ({ title, children}) {
         roleName = "Household";
         links = [
             { to: "/household", label: "Home", icon: <House size={22} /> },
+            { to: "/household/myFood", label: "My Food", icon: <Package size={22} /> },
             { to: "/household/housePurchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
             { to: "/household/houseWaste", label: "Waste", icon: <Trash2 size={22} /> },
             { to: "/household/houseAnalytics", label: "Analytics", icon: <ChartColumn size={22} /> },

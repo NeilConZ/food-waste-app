@@ -1,0 +1,251 @@
+import { useState, useEffect } from "react";
+import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
+import Layout from "./Layout";
+import { authorizationHeaders, foodStatus } from "./api";
+import FoodRow from "./FoodRow";
+
+// the same categories as the backend and Mouad's design
+const categories = ["Fruit & veg", "Dairy & eggs", "Meat & fish", "Bakery", "Cupboard", "Frozen", "Leftovers & ready meals", "Drinks"];
+
+//the household's food, packs to use soon first, then packs that are still in date
+function MyFood() {
+    const [packs, setPacks] = useState([]);
+    const [search, setSearch] = useState("");
+    const [show, setShow] = useState("all");
+
+    // the Add food form constants
+    const [adding, setAdding] = useState(false);
+    const [foodItem, setFoodItem] = useState("");
+    const [category, setCategory] = useState("");
+    const [foodQuantity, setFoodQuantity] = useState("");
+    const [foodUnit, setFoodUnit] = useState("");
+    const [dateType, setDateType] = useState("Use-by");
+    const [useByDate, setUseByDate] = useState("");
+    const [totalPrice, setTotalPrice] = useState("");
+    const [response, setResponse] = useState("");
+    const [savedMessage, setSavedMessage] = useState("");
+
+    // today as text like 2026-11-30
+    const today = new Date().toISOString().slice(0, 10);
+
+    // gets every pack this household has added
+    function loadPacks() {
+        fetch("http://localhost:3001/api/housePurchases", { headers: authorizationHeaders() })
+        .then((result) => result.json())
+        .then((data) => setPacks(data));
+    }
+
+    useEffect(() => {
+        loadPacks();
+    }, []);
+
+    // empty the form and close the sheet
+    function closeForm() {
+        setAdding(false);
+        setFoodItem("");
+        setCategory("");
+        setFoodQuantity("");
+        setFoodUnit("");
+        setDateType("Use-by");
+        setUseByDate("");
+        setTotalPrice("");
+        setResponse("");
+    }
+
+    // runs when the Add food form is sent
+    async function saveFood(event) {
+        event.preventDefault();
+        setSavedMessage("");
+
+        // quick checks before sending anything
+        if (foodItem.trim() === "") {
+            setResponse("Please enter a food name.");
+            return;
+        }
+        if (category === "") {
+            setResponse("Please choose a category.");
+            return;
+        }
+        if (foodQuantity === "" || foodQuantity <= 0) {
+            setResponse("Please enter a quantity above 0.");
+            return;
+        }
+        if (foodUnit === "") {
+            setResponse("Please choose a unit.");
+            return;
+        }
+        if (useByDate === "") {
+            setResponse("Please enter the date on the pack.");
+            return;
+        }
+        if (totalPrice === "" || totalPrice <= 0) {
+            setResponse("Please enter the price paid.");
+            return;
+        }
+
+        const result = await fetch("http://localhost:3001/api/housePurchases", {
+            method: "POST",
+            headers: authorizationHeaders(),
+            body: JSON.stringify({ foodItem: foodItem.trim(), category, foodQuantity, foodUnit, dateType, useByDate, totalPrice, purchaseDate: today }),
+        });
+
+        // for example the food was added before in a different unit
+        if (!result.ok) {
+            const errorReason = await result.json();
+            setResponse(errorReason.error);
+            return;
+        }
+
+        setSavedMessage(`${foodItem.trim()} added`);
+        closeForm();
+        loadPacks();
+    }
+
+    // only packs that still have food left, soonest date first
+    const foodLeft = packs
+        .filter((pack) => pack.quantityLeft > 0)
+        .sort((a, b) => a.useByDate.localeCompare(b.useByDate));
+
+    // the search box matches any part of the food name, capitals do not matter
+    const foodFound = foodLeft.filter((pack) => pack.foodItem.toLowerCase().includes(search.trim().toLowerCase()));
+
+    const useSoon = foodFound.filter((pack) => foodStatus(pack).soon);
+    const inDate = foodFound.filter((pack) => !foodStatus(pack).soon);
+
+    // the three chips, each with how many packs it shows
+    const chips = [
+        { value: "all", label: "All", count: foodFound.length },
+        { value: "soon", label: "Use soon", count: useSoon.length },
+        { value: "inDate", label: "In date", count: inDate.length },
+    ];
+
+    
+
+    return (
+        <Layout title="My Food">
+            <div className="page-header">
+                <div>
+                    <h1>My Food</h1>
+                    <p className="subtext">{foodLeft.length} {foodLeft.length === 1 ? "item" : "items"}</p>
+                </div>
+            </div>
+
+             <button type="button" className="button button-green add-food-button" onClick={() => setAdding(true)}><Plus size={18} /> Add food</button>
+            {savedMessage && <div className="found-message"><Check size={18} /> {savedMessage}</div>}
+
+            {adding && (
+                <div className="sheet-backdrop">
+                    <form onSubmit={saveFood} className="card form-card sheet" noValidate role="dialog" aria-modal="true" aria-labelledby="add-food-title">
+                        <div className="sheet-header">
+                            <h3 id="add-food-title">Add food</h3>
+                            <button type="button" className="sheet-close" aria-label="Close" onClick={closeForm}><X size={20} /></button>
+                        </div>
+
+                        {response && (
+                            <div className="error-summary" role="alert">
+                                <CircleAlert size={20} />
+                                <strong>{response}</strong>
+                            </div>
+                        )}
+
+                        <div className="field">
+                            <label htmlFor="food-name">Food name</label>
+                            <input id="food-name" placeholder="e.g. Salmon fillets" value={foodItem} onChange={(event) => setFoodItem(event.target.value)} />
+                        </div>
+
+                        <div className="field">
+                            <label htmlFor="food-category">Category</label>
+                            <select id="food-category" value={category} onChange={(event) => setCategory(event.target.value)}>
+                                <option value="">Select...</option>
+                                {categories.map((name) => <option key={name} value={name}>{name}</option>)}
+                            </select>
+                        </div>
+
+                        <div className="two-columns">
+                            <div className="field">
+                                <label htmlFor="food-quantity">Quantity</label>
+                                <input id="food-quantity" type="number" step={0.01} placeholder="e.g. 2" value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
+                            </div>
+                            <div className="field">
+                                <label htmlFor="food-unit">Unit</label>
+                                <select id="food-unit" value={foodUnit} onChange={(event) => setFoodUnit(event.target.value)}>
+                                    <option value="">Select...</option>
+                                    <option value="kg">kg</option>
+                                    <option value="g">g</option>
+                                    <option value="servings">servings</option>
+                                    <option value="items">items</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <fieldset className="pack-date">
+                            <legend>Date on the pack</legend>
+                            <label className="checkbox">
+                                <input type="radio" name="date-type" value="Use-by" checked={dateType === "Use-by"} onChange={(event) => setDateType(event.target.value)} /> Use-by
+                            </label>
+                            <label className="checkbox">
+                                <input type="radio" name="date-type" value="Best-before" checked={dateType === "Best-before"} onChange={(event) => setDateType(event.target.value)} /> Best-before
+                            </label>
+                        </fieldset>
+
+                        <div className="field">
+                            <label htmlFor="food-date">{dateType} date</label>
+                            <input id="food-date" type="date" min={today} value={useByDate} onChange={(event) => setUseByDate(event.target.value)} />
+                        </div>
+
+                        <div className="field">
+                            <label htmlFor="food-price">Price paid (£)</label>
+                            <input id="food-price" type="number" step={0.01} placeholder="0.00" value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
+                        </div>
+
+                        <div className="sheet-buttons">
+                            <button type="button" className="button button-outline" onClick={closeForm}>Cancel</button>
+                            <button type="submit" className="button button-green">Save</button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            <div className="search-box">
+                <Search size={18} />
+                <input type="search" placeholder="Search my food" aria-label="Search my food" value={search} onChange={(event) => setSearch(event.target.value)} />
+            </div>
+
+            <div className="filter-chips">
+                {chips.map((chip) => (
+                    <button type="button" key={chip.value} className={show === chip.value ? "filter-chip active" : "filter-chip"} onClick={() => setShow(chip.value)}>
+                        {show === chip.value && <Check size={14} />} {chip.label} <span>{chip.count}</span>
+                    </button>
+                ))}
+            </div>
+
+            {foodLeft.length === 0 && <div className="card"><p className="subtext">No food added yet.</p></div>}
+            {foodLeft.length > 0 && foodFound.length === 0 && <div className="card"><p className="subtext">No food matches "{search}".</p></div>}
+
+            {show !== "inDate" && useSoon.length > 0 && (
+                <>
+                    <div className="list-card">
+                        <div className="list-card-header">
+                            <h3>Use soon</h3>
+                            <span className="count-tag">{useSoon.length}</span>
+                        </div>
+                        {useSoon.map((pack) => <FoodRow key={pack.id} pack={pack} />)}
+                    </div>
+                    <p className="page-note"><Info size={16} /> Use-by = safety. Best-before = quality.</p>
+                </>
+            )}
+
+            {show !== "soon" && inDate.length > 0 && (
+                <div className="list-card">
+                    <div className="list-card-header">
+                        <h3>In date</h3>
+                        <span className="count-tag">{inDate.length}</span>
+                    </div>
+                    {inDate.map((pack) => <FoodRow key={pack.id} pack={pack} />)}
+                </div>
+            )}
+        </Layout>
+    );
+}
+
+export default MyFood;

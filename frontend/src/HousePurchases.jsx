@@ -14,6 +14,7 @@ function HousePurchases() {
     const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
     const [response, setResponse] = useState('');
     const [purchases, setPurchases] = useState([]);
+    const [useByDate, setUseByDate] = useState('');
 
 
      // gets the purchases of this household for the history table
@@ -45,6 +46,11 @@ function HousePurchases() {
             return;
         }
 
+        if (useByDate && useByDate < purchaseDate) {
+            setResponse("the use-by date can not be before the date bought.");
+            return;
+        }
+
         if (totalPrice === "" || totalPrice <=0) {
             setResponse("please enter a price above 0.");
             return;
@@ -54,7 +60,7 @@ function HousePurchases() {
         const result = await fetch("http://localhost:3001/api/housePurchases", {
             method: "POST",
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate }),
+            body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate }),
 
         });
 
@@ -75,6 +81,7 @@ function HousePurchases() {
         setFoodItem("");
         setFoodQuantity("");
         setTotalPrice("");
+        setUseByDate("");
         loadPurchases();
 
     }
@@ -90,56 +97,6 @@ function HousePurchases() {
                     <p className="subtext">{purchases.length} {purchases.length === 1 ? "purchase" : "purchases"}</p>
                 </div>
             </div>
-
-            <div className="purchase-layout">
-            {/* the purchase form */}
-            <form onSubmit={Submit} className="card form-card add-food" noValidate>
-                <h3>Add food</h3>
-
-                {response && !savedMessage && (
-                    <div className="error-summary" role="alert">
-                        <CircleAlert size={20} />
-                        <strong>{response.charAt(0).toUpperCase() + response.slice(1)}</strong>
-                    </div>
-                )}
-                {savedMessage && <div className="found-message"><Check size={18} /> {response}</div>}
-
-                <div className="field">
-                    <label htmlFor="buy-item">Food name</label>
-                    <input id="buy-item" placeholder="e.g. Salmon fillets" value={foodItem} onChange={(event) => setFoodItem(event.target.value)} />
-                </div>
-
-                <div className="two-columns">
-                    <div className="field">
-                        <label htmlFor="buy-quantity">Quantity</label>
-                        <input id="buy-quantity" type="number" step={0.01} placeholder="e.g. 2" value={foodQuantity} onChange={(event) => setFoodQuantity(event.target.value)} />
-                    </div>
-
-                    <div className="field">
-                        <label htmlFor="buy-unit">Unit</label>
-                        <select id="buy-unit" value={foodUnit} onChange={(event) => setFoodUnit(event.target.value)}>
-                            <option value="kg">kg</option>
-                            <option value="g">g</option>
-                            <option value="servings">servings</option>
-                            <option value="items">items</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div className="two-columns">
-                    <div className="field">
-                        <label htmlFor="buy-price">Price paid (£)</label>
-                        <input id="buy-price" type="number" step= {0.01} placeholder="0.00" value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
-                    </div>
-
-                    <div className="field">
-                        <label htmlFor="buy-date">Date bought</label>
-                        <input id="buy-date" type="date" value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)}/>
-                    </div>
-                </div>
-
-                <button type="submit" className="button button-green">Save</button>
-            </form>
 
             {/* purchase history, newest first */}
             <div className="list-card">
@@ -157,6 +114,7 @@ function HousePurchases() {
                                     <th>Food</th>
                                     <th>Quantity</th>
                                     <th>Date</th>
+                                     <th>Use by</th>
                                     <th>Price per unit</th>
                                     <th>Total</th>
                                 </tr>
@@ -167,6 +125,7 @@ function HousePurchases() {
                                        <td>{purchase.foodItem}</td>
                                        <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
+                                       <td>{purchase.useByDate ? shortDate(purchase.useByDate) : "-"}</td>
                                        <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
                                        <td>£{purchase.totalPrice.toFixed(2)}</td>
                                     </tr>
@@ -175,8 +134,6 @@ function HousePurchases() {
                         </table>
                     </div>
                 )}
-            </div>
-
             </div>
 
         </Layout>
