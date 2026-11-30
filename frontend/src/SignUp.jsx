@@ -190,9 +190,14 @@ function SignUp() {
             return;
         }
 
+
+        //displays saved details
         localStorage.setItem("token", data.token);
         localStorage.setItem("userName", data.userName);
         localStorage.setItem("userRole", data.userRole);
+        localStorage.setItem("restaurantName", data.restaurantName || "");
+        localStorage.setItem("currency", data.currency || "GBP");
+        localStorage.setItem("workArea", data.workArea || "");
         navigate("/restaurant/manager");
     }
 

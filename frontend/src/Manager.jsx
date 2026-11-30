@@ -104,8 +104,16 @@ function Manager() {
     }
     const mostReasons = Object.entries(reasoncounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
 
+
+    // if the week we are in has not finished yet, it is left out of the chart
+    // otherwise the line drops at the end because the week only has a few days in it
+    const weeksFinished = trends.filter((week) => {
+        const weekEnd = new Date(week.weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 7);
+        return weekEnd <= new Date();
+    });
     //chart shows last 8 weeks
-    const chartData = trends.slice(-8).map((week) => ({
+    const chartData = weeksFinished.slice(-8).map((week) => ({
         ...week,
         label: new Date(week.weekStart).toLocaleDateString("en-GB", { day: "numeric", month: "short"}),
     }));

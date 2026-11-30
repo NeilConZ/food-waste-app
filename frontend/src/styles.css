@@ -888,11 +888,11 @@ a {
 
 /*manager overview */
 
-.stats{
+.stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-bottom:  16px;
+  margin-bottom: 16px;
 }
 
 .stats .card,
@@ -998,8 +998,14 @@ a {
 }
 
 @keyframes typing {
-  0%, 60%, 100% { background: var(--input-border); }
-  30% { background: var(--subtext); }
+  0%,
+  60%,
+  100% {
+    background: var(--input-border);
+  }
+  30% {
+    background: var(--subtext);
+  }
 }
 
 .recipe-card {
@@ -1212,7 +1218,9 @@ a {
   color: var(--text);
   appearance: none;
   padding-right: 40px;
-  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2345534c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  background: var(--white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2345534c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
 }
 
 /* white list box with rows, like "List / Recent" in the design */
@@ -1894,6 +1902,8 @@ a {
     width: auto;
     height: 56px;
     color: var(--subtext);
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .nav-icon {
@@ -1911,7 +1921,7 @@ a {
   .nav-link.active {
     background: none;
     color: var(--green);
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
   }
 

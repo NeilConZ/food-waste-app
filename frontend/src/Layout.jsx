@@ -47,6 +47,7 @@ function Layout ({ title, children}) {
         roleName = "Manager";
         links = [
             { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
+            { to: "/restaurant/manager/records", label: "Records", icon: <ClipboardList size={22} /> },
             { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
             { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },

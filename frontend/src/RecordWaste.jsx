@@ -21,6 +21,8 @@ function RecordWaste() {
     // what was just saved, so we can show the "Waste recorded" screen
     const [saved, setSaved] = useState(null);
 
+      // managers and staff go back to their correct corresponding home page
+    const homePage = localStorage.getItem("userRole") === "manager" ? "/restaurant/manager" : "/restaurant/staff";
 
 
 
@@ -156,7 +158,7 @@ function RecordWaste() {
                     </div>
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
-                    <Link to="/restaurant/staff" className="button button-outline">Back to Home</Link>
+                    <Link to={homePage} className="button button-outline">Back to Home</Link>
                     <Link to="/restaurant/staff/records" className="text-button"><ArrowRight size={18} /> View my records</Link>
                 </div>
             </Layout>
