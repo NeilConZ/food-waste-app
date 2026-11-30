@@ -18,6 +18,7 @@ import MyRecords from "./MyRecords";
 import Recipes from "./Recipes";
 import Records from "./Records";
 import Analytics from "./Analytics";
+import Team from "./Team";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -100,6 +101,7 @@ function App() {
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
             <Route path="/restaurant/manager/records" element={<PageProtected roles= {["manager"]}><Records/></PageProtected>} />
             <Route path="/restaurant/manager/analytics" element={<PageProtected roles= {["manager"]}><Analytics/></PageProtected>} />
+            <Route path="/restaurant/manager/team" element={<PageProtected roles= {["manager"]}><Team/></PageProtected>} />
             <Route path="/restaurant/manager/recipes" element={<PageProtected roles= {["manager"]}><Recipes /></PageProtected>} />
             {/* sign up and log in are open to everyone */}
             <Route path="/signup" element={<SignUp /> } />

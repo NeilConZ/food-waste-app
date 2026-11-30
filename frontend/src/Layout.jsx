@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
 
@@ -53,6 +53,7 @@ function Layout ({ title, children}) {
             { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} />, hideOnPhone: true },
             { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} /> },
+                     { to: "/restaurant/manager/team", label: "Team", icon: <Users size={22} />, hideOnPhone: true },
         ];
     } else if (userRole === "staff") {
         roleName = "Staff";

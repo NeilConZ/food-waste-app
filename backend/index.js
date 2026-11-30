@@ -539,6 +539,27 @@ app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
     res.json(restaurant);
 });
 
+// everyone who works at the  restaurant, how many records they have logged and when they last logged a record
+app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
+    const staffTeam = dataBase.prepare(`
+        SELECT
+            users.id,
+            users.userName,
+            users.userRole,
+            users.workArea,
+            COUNT(wasteRecords.id) AS totalRecords,
+            MAX(wasteRecords.wasteDate) AS lastRecord
+        FROM users
+        LEFT JOIN wasteRecords ON wasteRecords.userId = users.id
+        WHERE users.restaurantId = ?
+        GROUP BY users.id
+        ORDER BY users.userRole, users.userName
+    `).all(req.user.restaurantId);
+
+    res.json(staffTeam);
+});
+
+
 // the name of the logged in household, number of people and reminder setting
 app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
     const household = dataBase.prepare(
