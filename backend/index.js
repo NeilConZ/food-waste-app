@@ -10,6 +10,8 @@ import bcrypt from "bcryptjs";
 
 import jwt from "jsonwebtoken";
 
+import { foodInStock, startMessage, suggestRecipes } from "./recipes.js";
+
 // gets the secret from the env file so it is not on github
 process.loadEnvFile();
 const secretToken = process.env.JWT_SECRET;
@@ -170,7 +172,7 @@ app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
 
     const trends = dataBase.prepare(`
         SELECT
-            // finds the monday of the week each record is in so they can be grouped
+            -- finds the monday of the week each record is in so they can be grouped
             date(wasteDate, '-6 days', 'weekday 1') AS weekStart,
             ROUND(SUM(foodQuantity * unitPrice), 2) AS totalCost,
             COUNT(*) AS totalRecords
@@ -548,6 +550,61 @@ app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
     }
 
     res.json(household);
+});
+
+
+//RECIPE ASSISTANT
+// households and managers only, staff don't have the assistant
+function onlyHouseholdOrManager(req, res, next) {
+    if (req.user.userRole !== 'household' && req.user.userRole !== 'manager') {
+        return res.status(403).json({ error: 'the recipe assistant is only for households and managers.'});
+    }
+    next();
+}
+
+// the first message in the chat
+app.get('/api/recipes/start', tokenCheck, onlyHouseholdOrManager, (req, res) => {
+    const food = foodInStock(req.user);
+    res.json({
+        message: startMessage(req.user, food),
+        food: food.map((item) => item.foodItem),
+    });
+});
+
+// stops one account using up all our free AI requests
+const recentAsks = new Map();
+
+// sends what the user asked plus the food they have to the AI
+app.post('/api/recipes', tokenCheck, onlyHouseholdOrManager, async (req, res) => {
+    const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
+
+    if (!message) {
+        return res.status(400).json({ error: 'Add at least one food item or ask for a recipe.'});
+    }
+    if (message.length > 300) {
+        return res.status(400).json({ error: 'Please keep your message under 300 characters.'});
+    }
+
+    const now = Date.now();
+    const asks = (recentAsks.get(req.user.id) || []).filter((time) => now - time < 60000);
+    if (asks.length >= 10) {
+        return res.status(429).json({ error: 'Too many requests, please wait a minute and try again.'});
+    }
+    asks.push(now);
+    recentAsks.set(req.user.id, asks);
+
+    const food = foodInStock(req.user);
+    if (food.length === 0) {
+        return res.status(400).json({ error: 'Add at least one food item first.'});
+    }
+
+    try {
+        const ideas = await suggestRecipes(req.user, message, food);
+        res.json(ideas);
+    } catch (error) {
+        console.error('recipe assistant:', error.message);
+        res.status(503).json({ error: "Recipe ideas aren't available right now, please try again."});
+    }
 });
 
 

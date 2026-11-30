@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Plus } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate } from "./api";
 
 
 //staff home page with a button to record waste, quick record buttons and the latest records
@@ -41,7 +41,7 @@ function Staff() {
 
     return (
         <Layout title="Home">
-            <h1>Hi {firstName}</h1>
+            <h1 className="hello keep-title">Hi {firstName}</h1>
 
             <div className="card card-green">
                 <h2>Threw something away?</h2>
@@ -57,26 +57,26 @@ function Staff() {
                 </div>   
             </div>
 
-            <div className="card">
-                <div className="card-header">
+            <div className="list-card">
+                <div className="list-card-header">
                     <h3>Recent</h3>
-                    <Link to="/restaurant/staff/records" className="help-link"><ArrowRight size={16} /> My records</Link>
+                    <Link to="/restaurant/staff/records" className="text-button"><ArrowRight size={18} /> My records</Link>
                 </div>
 
-                {records.length === 0 && <p className="subtext">There is no waste recorded yet</p>}
+                {records.length === 0 && <p className="subtext list-empty">There is no waste recorded yet</p>}
 
                 {records.map((record) => (
                     <div key={record.id} className="list-row">
                         <div>
-                            <strong>{record.foodItem}, {record.foodQuantity} {record.foodUnit}</strong>
-                            <div className="subtext">{record.wasteReason} on {record.wasteDate}</div>
+                            <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
+                            <div className="subtext">{record.wasteReason} · {shortDate(record.wasteDate)}</div>
                         </div>
                         <strong>{moneyFormat(record.foodQuantity * record.unitPrice)}</strong>
                     </div>
                 ))}
             </div>
 
-            <Link to ="/restaurant/help"><BookOpen size={18}/> How to record waste correctly</Link>
+            <Link to ="/restaurant/help" className="guide-link"><BookOpen size={18}/> How to record waste</Link>
         </Layout>
 
     );

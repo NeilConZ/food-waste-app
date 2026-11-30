@@ -1,7 +1,9 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { ArrowRight, CircleAlert, CircleCheck, Plus } from "lucide-react";
 import { authorizationHeaders } from "./api";
+import Layout from "./Layout";
 
 
 //staff page which allows users to input food waste through form   
@@ -15,6 +17,8 @@ function HouseRecordWaste() {
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
+    // what was just saved, so we can show the "Waste recorded" screen
+    const [saved, setSaved] = useState(null);
 
     const navigate = useNavigate();
 
@@ -44,6 +48,18 @@ function HouseRecordWaste() {
     }
     
     // runs when the waste form is sent
+    // estimates the waste cost from the price it was bought at
+    let costEstimated = 0;
+    if (selectedItem && foodQuantity > 0) {
+        let quantity = Number(foodQuantity);
+        if (wasteUnit === "g" && selectedItem.foodUnit === "kg") {
+            quantity = quantity / 1000;
+        } else if (wasteUnit === "kg" && selectedItem.foodUnit === "g") {
+            quantity = quantity * 1000;
+        }
+        costEstimated = quantity * selectedItem.unitPrice;
+    }
+
     async function Submit(event) {
 
         event.preventDefault();
@@ -81,7 +97,8 @@ function HouseRecordWaste() {
 
 
         // show what was saved, then clear the form and update the stock
-        setResponse(`Waste Logged: ${foodQuantity} ${wasteUnit} of ${foodItem} (${wasteReason}) on ${wasteDate}`);
+        setResponse("");
+        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated });
 
         setFoodItem("");
         setFoodQuantity("");
@@ -92,68 +109,128 @@ function HouseRecordWaste() {
     }
 
 
+    // after saving, show what was recorded like the record saved screen in the design
+    if (saved) {
+        return (
+            <Layout title="Record waste">
+                <div className="saved-page">
+                    <span className="ready-icon"><CircleCheck size={30} /></span>
+                    <h1 className="keep-title">Waste recorded</h1>
+
+                    <div className="list-card">
+                        <div className="list-row">
+                            <div>
+                                <strong>{saved.foodItem} · {saved.foodQuantity} {saved.wasteUnit}</strong>
+                                <div className="subtext">Food</div>
+                            </div>
+                        </div>
+                        <div className="list-row">
+                            <div>
+                                <strong>{saved.wasteReason}</strong>
+                                <div className="subtext">Reason</div>
+                            </div>
+                        </div>
+                        <div className="list-row">
+                            <div>
+                                <strong>£{saved.cost.toFixed(2)}</strong>
+                                <div className="subtext">Estimated cost</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
+                    <Link to="/household" className="button button-outline">Back to Home</Link>
+                    <Link to="/household/houseWaste" className="text-button"><ArrowRight size={18} /> View waste log</Link>
+                </div>
+            </Layout>
+        );
+    }
+
     return (
-        <div>
-            <h1>Waste</h1>
-            <Link to = "/household/houseWaste">View Waste Records</Link>
+        <Layout title="Record waste">
+            <div className="record-page">
+            <h1>Record waste</h1>
 
-            <form onSubmit={Submit}>
+            <form onSubmit={Submit} className="card form-card" noValidate>
 
-            <label>Item </label>
+            {response && (
+                <div className="error-summary" role="alert">
+                    <CircleAlert size={20} />
+                    <strong>{response.charAt(0).toUpperCase() + response.slice(1)}</strong>
+                </div>
+            )}
 
-            <select value={foodItem} onChange={(event) => {
-                setFoodItem(event.target.value);
-                // when an item is picked, set the unit to the one it was bought in
-                const item = foodItems.find((i) => i.foodItem === event.target.value);
-                setWasteUnit(item ? item.foodUnit : '');
-            }}>
-            
-                <option value="">choose a Food item</option>
-                {/* one option for every item the household has bought */}
-                {foodItems.map((item) => (
-                    <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
-                ))}
-            </select>
-            
-            <label>Quantity </label>
-            <input
-                type="number"
-                step={0.01}
-                value={foodQuantity}
-                onChange={(event) => setFoodQuantity(event.target.value)}
-            /> 
-            {/* only shows kg and g, or the unit the item was bought in */}
-            <select value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
-                {unitOptions.map((unit) => (
-                    <option key={unit} value={unit}>{unit}</option>
-                ))}
-            </select>
-            
-            <span> {selectedItem ? `(${selectedItem.remainingStock} ${selectedItem.foodUnit} available)` : ""}</span>
+            <div className="field">
+                <label htmlFor="waste-item">Food item</label>
+                <select id="waste-item" value={foodItem} onChange={(event) => {
+                    setFoodItem(event.target.value);
+                    // when an item is picked, set the unit to the one it was bought in
+                    const item = foodItems.find((i) => i.foodItem === event.target.value);
+                    setWasteUnit(item ? item.foodUnit : '');
+                }}>
+                    <option value="">Pick an item</option>
+                    {/* one option for every item the household has bought */}
+                    {foodItems.map((item) => (
+                        <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
+                    ))}
+                </select>
+            </div>
 
+            <div className="two-columns">
+                <div className="field">
+                    <label htmlFor="waste-quantity">Quantity</label>
+                    <input
+                        id="waste-quantity"
+                        type="number"
+                        step={0.01}
+                        placeholder="0"
+                        value={foodQuantity}
+                        onChange={(event) => setFoodQuantity(event.target.value)}
+                    />
+                </div>
 
-                
+                <div className="field">
+                    <label htmlFor="waste-unit">Unit</label>
+                    {/* only shows kg and g, or the unit the item was bought in */}
+                    <select id="waste-unit" value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
+                        {unitOptions.length === 0 && <option value="">Select...</option>}
+                        {unitOptions.map((unit) => (
+                            <option key={unit} value={unit}>{unit}</option>
+                        ))}
+                    </select>
+                </div>
+            </div>
 
-            <label>Reason</label>
-            <select value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
-                <option value="">Choose a reason</option>
-                <option value="Moldy">Moldy</option>
-                <option value="Expired">Expired</option>
-                <option value="Burnt">Burnt</option>
-                <option value="Undercooked">Undercooked</option>
-                <option value="Returned by customer">Returned by customer</option>
-                <option value="Damaged">Damaged</option>
-            </select>
+            {selectedItem && <p className="subtext remaining-stock">{selectedItem.remainingStock} {selectedItem.foodUnit} available</p>}
 
-            <label>Date</label>
-            <input type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+            <div className="field">
+                <label htmlFor="waste-reason">Reason</label>
+                <select id="waste-reason" value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
+                    <option value="">Choose a reason</option>
+                    <option value="Moldy">Moldy</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Burnt">Burnt</option>
+                    <option value="Undercooked">Undercooked</option>
+                    <option value="Returned by customer">Returned by customer</option>
+                    <option value="Damaged">Damaged</option>
+                </select>
+            </div>
 
-            <button type="submit">Submit</button>
+            <div className="field">
+                <label htmlFor="waste-cost">Estimated cost</label>
+                <input id="waste-cost" value={`£${costEstimated.toFixed(2)}`} readOnly />
+            </div>
+
+            <div className="field">
+                <label htmlFor="waste-date">Date</label>
+                <input id="waste-date" type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+            </div>
+
+            <button type="submit" className="button button-green">Record waste</button>
             </form>
-            {/* the success or error message */}
-            <p>{response}</p>
+            </div>
 
-        </div>
+        </Layout>
 
     );
 }

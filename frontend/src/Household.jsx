@@ -1,13 +1,16 @@
 //this page will show the household section
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { authorizationHeaders } from "./api";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { authorizationHeaders, shortDate } from "./api";
+import Layout from "./Layout";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
     const [purchases, setPurchases] = useState([]);
     const [foodItems, setFoodItems] = useState([]);
     const [household, setHousehold] = useState(null);
+    const [wasteRecords, setWasteRecords] = useState([]);
 
 
      // the purchase history of this household
@@ -28,7 +31,11 @@ function Household(){
             loadPurchases();
             loadFoodItems();
             loadHousehold();
-        }, []); 
+            // waste records, only used for the "wasted so far" number
+            fetch("http://localhost:3001/api/houseWaste", {headers: authorizationHeaders()})
+            .then((result) => result.json())
+            .then((data) => setWasteRecords(data));
+        }, []);
 
     
     // the name, number of people and reminder setting from sign up
@@ -40,76 +47,100 @@ function Household(){
         }
     }
 
-    return (
-        <div>
-            {/* show the household name if we have it, if not just show Household */}
-            <h1>{household ? household.householdName : "Household"}</h1>
-            {household && (
-                <p className="hint">
-                    {household.householdPeople} {household.householdPeople === 1 ? "person" : "people"}
-                    {household.useByReminder === 1 && " · Use-by reminders on"}
-                </p>
-            )}
-            <Link to="/household/housePurchases">Record a new purchase</Link><br />
-            <Link to="/household/houseWaste">Manage Waste</Link><br />
-            <Link to="/household/houseAnalytics">View Analytics</Link>
+    // "Good morning" changes with the time of day
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    const firstName = (localStorage.getItem("userName") || "").split(" ")[0];
+    const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-            <h2>Current Stock</h2>
-            {/* stock table, or a message if nothing has been bought yet */}
-            {foodItems.length === 0 ? (
-                <p>No Items in stock</p>
-            ) : (
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Item</th>
-                            <th>Remaining Stock</th>
-                            <th>Unit</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {foodItems.map((item) => (
-                            <tr key={item.id}>
-                                <td>{item.foodItem}</td>
-                                <td>{item.remainingStock <= 0 ? "Out of Stock" : item.remainingStock}</td>
-                                <td>{item.foodUnit}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )    
-            }
-            <h2>Purchase History</h2>
+    // what has been thrown away so far, from the waste records
+    const wasteCost = Array.isArray(wasteRecords)
+        ? wasteRecords.reduce((total, record) => total + record.foodQuantity * record.unitPrice, 0)
+        : 0;
+
+    return (
+        <Layout title="Home">
+            <div className="page-header">
+                <div>
+                    <h1 className="keep-title">{greeting}, {firstName}</h1>
+                    <p className="subtext">
+                        {today}
+                        {/* the household details from sign up, if this account has them */}
+                        {household && ` · ${household.householdPeople} ${household.householdPeople === 1 ? "person" : "people"}`}
+                        {household && household.useByReminder === 1 && " · Use-by reminders on"}
+                    </p>
+                </div>
+                <div className="header-buttons">
+                    <Link to="/household/houseRecordWaste" className="button button-outline button-small"><Trash2 size={18} /> Record waste</Link>
+                    <Link to="/household/housePurchases" className="button button-green button-small"><Plus size={18} /> Add food</Link>
+                </div>
+            </div>
+
+            <div className="home-grid">
+                {/* stock list, or a message if nothing has been bought yet */}
+                <div className="list-card">
+                    <div className="list-card-header">
+                        <h3>Your food</h3>
+                        <span className="count-tag">{foodItems.length}</span>
+                    </div>
+                    {foodItems.length === 0 && <p className="subtext list-empty">No items in stock</p>}
+                    {foodItems.map((item) => (
+                        <div key={item.id} className="list-row">
+                            <div>
+                                <strong>{item.foodItem}</strong>
+                                <div className="subtext">{item.remainingStock <= 0 ? "None left" : `${item.remainingStock} ${item.foodUnit} left`}</div>
+                            </div>
+                            {item.remainingStock <= 0
+                                ? <span className="stock-tag stock-tag-red">Out of stock</span>
+                                : <span className="stock-tag stock-tag-green">In stock</span>}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="card">
+                    <small>Wasted so far</small>
+                    <p className="big-money">£{wasteCost.toFixed(2)}</p>
+                    <Link to="/household/houseAnalytics" className="text-button"><ArrowRight size={18} /> See analytics</Link>
+                </div>
+            </div>
 
             {/* everything bought, newest first */}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Unit</th>
-                        <th>Price per Unit</th>
-                        <th>Total Price</th>
-                        
-                    </tr>
-                </thead>
-                <tbody>
-                    {purchases.map((purchase) => (
-                        <tr key={purchase.id}>
-                           <td>{purchase.purchaseDate}</td>
-                           <td>{purchase.foodItem}</td>
-                           <td>{purchase.foodQuantity}</td>
-                           <td>{purchase.foodUnit}</td>
-                           <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
-                           <td>£{purchase.totalPrice.toFixed(2)}</td>
-                           
-                        </tr>  
-                    ))}
-                </tbody>
-            </table>
+            <div className="list-card">
+                <div className="list-card-header">
+                    <h3>Purchase history</h3>
+                    <Link to="/household/housePurchases" className="text-button"><ArrowRight size={18} /> View all</Link>
+                </div>
+                {purchases.length === 0 ? (
+                    <p className="subtext list-empty">Nothing bought yet</p>
+                ) : (
+                    <div className="table-scroll">
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Food</th>
+                                    <th>Quantity</th>
+                                    <th>Date</th>
+                                    <th>Price per unit</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {purchases.map((purchase) => (
+                                    <tr key={purchase.id}>
+                                       <td>{purchase.foodItem}</td>
+                                       <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
+                                       <td>{shortDate(purchase.purchaseDate)}</td>
+                                       <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
+                                       <td>£{purchase.totalPrice.toFixed(2)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
 
-        </div>
+        </Layout>
     );
 }
 

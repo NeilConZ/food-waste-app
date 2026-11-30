@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
-import { authorizationHeaders } from "./api";
+import { Check, Plus, Trash2 } from "lucide-react";
+import { authorizationHeaders, shortDate } from "./api";
+import Layout from "./Layout";
 
 // household waste records with a reason filter, waste history and cost for each item
 function HouseWaste() {
@@ -80,83 +82,79 @@ function HouseWaste() {
     
 
 
+    // one chip for each reason that has been used, with how many records it has
+    const reasonCounts = {};
+    records.forEach((record) => {
+        reasonCounts[record.wasteReason] = (reasonCounts[record.wasteReason] || 0) + 1;
+    });
+
     return (
-        <div>
-            <h1>Waste</h1>
-            <Link to="/household">Back to dashboard</Link><br />
-            <Link to = "/household/houseRecordWaste">Record Waste</Link>
-            <h2>Waste Record</h2>
+        <Layout title="Waste">
+            <div className="page-header">
+                <h1>Waste Log</h1>
+                <Link to="/household/houseRecordWaste" className="button button-green button-small"><Plus size={18} /> Record waste</Link>
+            </div>
 
-            <label>Filter by reason</label>
-            {/* changing this updates both tables */}
-            <select value={recordFilter} onChange={(event) => setRecordFilter(event.target.value)}>
-                <option value="">All Reasons</option>
-                <option value="Moldy">Moldy</option>
-                <option value="Expired">Expired</option>
-                <option value="Burnt">Burnt</option>
-                <option value="Undercooked">Undercooked</option>
-                <option value="Returned by customer">Returned by customer</option>
-                <option value="Damaged">Damaged</option>
-            </select>
-            
+            <div className="card stat-card">
+                <div>
+                    <small>Estimated cost</small>
+                    <strong className="money-red">£{totalCost.toFixed(2)}</strong>
+                </div>
+                <div>
+                    <small>Records</small>
+                    <strong>{shownRecord.length}</strong>
+                </div>
+            </div>
 
-            {/*table of waste record */}
+            {/* picking a chip filters the list and the totals below */}
+            <div className="filter-chips">
+                <button type="button" className={recordFilter === "" ? "filter-chip active" : "filter-chip"} onClick={() => setRecordFilter("")}>
+                    {recordFilter === "" && <Check size={14} />} All <span>{records.length}</span>
+                </button>
+                {Object.entries(reasonCounts).map(([reason, count]) => (
+                    <button type="button" key={reason} className={recordFilter === reason ? "filter-chip active" : "filter-chip"} onClick={() => setRecordFilter(reason)}>
+                        {recordFilter === reason && <Check size={14} />} {reason} <span>{count}</span>
+                    </button>
+                ))}
+            </div>
 
-            <h2>Waste History</h2>
             {/* every waste record, newest first */}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Unit</th>
-                        <th>Reason</th>
-                        <th>Unit Price</th>
-                        <th>Estimated Cost</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {/* shows records row by row */}
-                    {shownRecord.map((record) => (
-                        <tr key={record.id}>
-                            <td>{record.wasteDate}</td>
-                            <td>{record.foodItem}</td>
-                            <td>{record.foodQuantity}</td>
-                            <td>{record.foodUnit}</td>
-                            <td>{record.wasteReason}</td>
-                            <td>£{record.unitPrice.toFixed(2)}</td>
-                            <td>£{(record.foodQuantity * record.unitPrice).toFixed(2)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            <div className="list-card">
+                <div className="list-card-header">
+                    <h3>Waste history</h3>
+                </div>
+                {shownRecord.length === 0 && <p className="subtext list-empty">No waste recorded yet</p>}
+                {shownRecord.map((record) => (
+                    <div key={record.id} className="list-row">
+                        <div className="row-main">
+                            <span className="lead-icon"><Trash2 size={18} /></span>
+                            <div>
+                                <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
+                                <div className="subtext">{shortDate(record.wasteDate)} · {record.wasteReason}</div>
+                            </div>
+                        </div>
+                        <strong>£{(record.foodQuantity * record.unitPrice).toFixed(2)}</strong>
+                    </div>
+                ))}
+            </div>
 
             {/* the totals for each item */}
-            <h2>Estimated Cost per Item</h2>
-
-            <p>Total records: {shownRecord.length}</p>
-            <p>Estimated cost of waste: £{totalCost.toFixed(2)}</p>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>Total Wasted</th>
-                        <th>Estimated Cost</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {Object.entries(totalCostPerItem).map(([foodItem, totals]) => (
-                        <tr key={foodItem}>
-                            <td>{foodItem}</td>
-                            <td>{totals.foodQuantity} {totals.foodUnit}</td>
-                            <td>£{totals.foodCost.toFixed(2)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+            <div className="list-card">
+                <div className="list-card-header">
+                    <h3>Cost per item</h3>
+                </div>
+                {Object.keys(totalCostPerItem).length === 0 && <p className="subtext list-empty">Nothing to add up yet</p>}
+                {Object.entries(totalCostPerItem).map(([foodItem, totals]) => (
+                    <div key={foodItem} className="list-row">
+                        <div>
+                            <strong>{foodItem}</strong>
+                            <div className="subtext">{totals.foodQuantity} {totals.foodUnit} wasted</div>
+                        </div>
+                        <strong>£{totals.foodCost.toFixed(2)}</strong>
+                    </div>
+                ))}
+            </div>
+        </Layout>
     );
 }
 

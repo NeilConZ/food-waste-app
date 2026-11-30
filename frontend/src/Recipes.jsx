@@ -1,0 +1,228 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, CircleCheck, Clock, Utensils } from "lucide-react";
+import Layout from "./Layout";
+import { authorizationHeaders } from "./api";
+import LogoIcon from "./logo-icon.png";
+
+// recipe assistant chat for households and managers, based on figma H15 to H23 and M12
+function Recipes() {
+    const userRole = localStorage.getItem("userRole");
+    const isHousehold = userRole === "household";
+
+    // every bubble in the chat, in order
+    // assistant messages can have recipe cards, user messages are just text
+    const [messages, setMessages] = useState([]);
+    const [food, setFood] = useState([]);
+    const [typed, setTyped] = useState("");
+    const [thinking, setThinking] = useState(false);
+    const [openRecipe, setOpenRecipe] = useState(null);
+    const bottomRef = useRef(null);
+
+    // the first message comes from the backend so it can name the food the user has
+    useEffect(() => {
+        fetch("http://localhost:3001/api/recipes/start", { headers: authorizationHeaders() })
+            .then((res) => res.json())
+            .then((data) => {
+                setFood(data.food || []);
+                setMessages([{ from: "assistant", text: data.message || data.error, failed: !data.message }]);
+            })
+            .catch(() => {
+                setMessages([{ from: "assistant", text: "Can't reach the server. Check your connection and try again.", failed: true }]);
+            });
+    }, []);
+
+    // keep the newest message in view
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages, thinking]);
+
+    // the quick buttons under the first message, same as figma
+    // "Ideas for a special" adds the food names, like "Ideas for a special using chicken and bread"
+    function startButtons() {
+        if (isHousehold) {
+            return ["Use my soon-to-expire food", "Quick dinner", "Something vegetarian"];
+        }
+        const names = food.slice(0, 2).map((name) => name.toLowerCase());
+        const using = names.length ? ` using ${names.join(" and ")}` : "";
+        return [`Ideas for a special${using}`, "Staff meal ideas"];
+    }
+
+    async function ask(text) {
+        const message = text.trim();
+
+        // same check as the backend so we don't send an empty message
+        if (!message) {
+            setMessages((old) => [...old, { from: "assistant", text: "Add at least one food item or ask for a recipe.", failed: true }]);
+            return;
+        }
+
+        setMessages((old) => [...old, { from: "user", text: message }]);
+        setTyped("");
+        setThinking(true);
+
+        try {
+            const res = await fetch("http://localhost:3001/api/recipes", {
+                method: "POST",
+                headers: authorizationHeaders(),
+                body: JSON.stringify({ message }),
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                setMessages((old) => [...old, { from: "assistant", text: data.error, failed: true, retry: message }]);
+            } else {
+                setMessages((old) => [...old, { from: "assistant", text: data.reply, recipes: data.recipes }]);
+            }
+        } catch {
+            // backend is off or the wifi is down
+            setMessages((old) => [...old, { from: "assistant", text: "Can't reach the server. Check your connection and try again.", failed: true, retry: message }]);
+        }
+        setThinking(false);
+    }
+
+    function send(event) {
+        event.preventDefault();
+        ask(typed);
+    }
+
+    // buttons that show under the newest reply
+    const last = messages[messages.length - 1];
+    let replyButtons = [];
+    if (!thinking && last && last.from === "assistant") {
+        if (messages.length === 1 && !last.failed) {
+            replyButtons = startButtons();
+        } else if (last.retry) {
+            replyButtons = ["Try again"];
+        } else if (last.recipes && isHousehold) {
+            replyButtons = ["More ideas", "Something vegetarian"];
+        }
+    }
+
+    function pressButton(label) {
+        if (label === "Try again") {
+            ask(last.retry);
+        } else {
+            ask(label);
+        }
+    }
+
+    // H23: one recipe opened from "View recipe"
+    if (openRecipe) {
+        return (
+            <Layout title={openRecipe.name}>
+                <div className="recipe-page">
+                    <p className="recipe-time"><Clock size={16} /> {recipeTime(openRecipe)}</p>
+
+                    <div className="recipe-list">
+                        <h3>Ingredients</h3>
+                        {openRecipe.ingredients.map((part, index) => (
+                            <div className="recipe-row" key={index}>
+                                <span>{part.amount ? `${part.name} · ${part.amount}` : part.name}</span>
+                                {part.inStock && <span className="food-tag food-tag-green"><CircleCheck size={14} /> In My Food</span>}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="recipe-list">
+                        <h3>Method</h3>
+                        {openRecipe.method.map((step, index) => (
+                            <div className="recipe-row recipe-step" key={index}>
+                                <span className="step-number">{index + 1}</span>
+                                <span>{step}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    <button className="button button-green" onClick={() => setOpenRecipe(null)}>Back to ideas</button>
+                </div>
+            </Layout>
+        );
+    }
+
+    return (
+        <Layout title="Recipe assistant">
+            <div className="chat">
+                <div className="chat-messages">
+                    {messages.map((message, index) => (
+                        message.from === "user" ? (
+                            <div className="chat-user" key={index}>
+                                <div className="bubble bubble-user">{message.text}</div>
+                            </div>
+                        ) : (
+                            <div className="chat-assistant" key={index}>
+                                <span className="chat-avatar"><img src={LogoIcon} alt="" /></span>
+                                <div className="bubble">
+                                    <p>{message.text}</p>
+                                    {message.recipes && message.recipes.map((recipe, number) => (
+                                        <div className="recipe-card" key={number}>
+                                            <div className="recipe-card-top">
+                                                <div>
+                                                    <strong>{recipe.name}</strong>
+                                                    <div className="recipe-meta">{isHousehold ? recipeTime(recipe) : recipe.note}</div>
+                                                </div>
+                                                <Utensils size={18} />
+                                            </div>
+                                            {recipe.uses.length > 0 && (
+                                                <div className="food-tags">
+                                                    {recipe.uses.map((name) => (
+                                                        <span className="food-tag food-tag-green" key={name}><CircleCheck size={14} /> {name}</span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            {isHousehold && (
+                                                <button className="view-recipe" onClick={() => setOpenRecipe(recipe)}>
+                                                    <ArrowRight size={18} /> View recipe
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )
+                    ))}
+
+                    {thinking && (
+                        <div className="chat-assistant">
+                            <span className="chat-avatar"><img src={LogoIcon} alt="" /></span>
+                            <div className="bubble typing" aria-label="Thinking">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    )}
+
+                    {replyButtons.length > 0 && (
+                        <div className="quick-buttons">
+                            {replyButtons.map((label) => (
+                                <button className="reply-button" key={label} onClick={() => pressButton(label)}>{label}</button>
+                            ))}
+                        </div>
+                    )}
+                    <div ref={bottomRef}></div>
+                </div>
+
+                <form className="chat-composer" onSubmit={send}>
+                    <input
+                        value={typed}
+                        onChange={(event) => setTyped(event.target.value)}
+                        placeholder="Ask for a recipe…"
+                        maxLength={300}
+                        aria-label="Ask for a recipe"
+                    />
+                    <button className="send-button" type="submit" disabled={thinking} aria-label="Send">
+                        <ArrowRight size={20} />
+                    </button>
+                </form>
+            </div>
+        </Layout>
+    );
+}
+
+// "30 min · serves 2"
+function recipeTime(recipe) {
+    const parts = [];
+    if (recipe.minutes) parts.push(`${recipe.minutes} min`);
+    if (recipe.serves) parts.push(`serves ${recipe.serves}`);
+    return parts.join(" · ");
+}
+
+export default Recipes;

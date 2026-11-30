@@ -5,7 +5,6 @@ import HousePurchases from "./HousePurchases";
 import HouseWaste from "./HouseWaste";
 import HouseRecordWaste from "./HouseRecordWaste";
 import HouseAnalytics from "./HouseAnalytics";
-import Restaurant from "./Restaurant";
 import Manager from "./Manager";
 import Staff from "./Staff";
 import Purchases from "./Purchases";
@@ -16,6 +15,7 @@ import Logo from "./Logo";
 import LogoIcon from "./logo-icon.png";
 import RecordWaste from "./RecordWaste";
 import MyRecords from "./MyRecords";
+import Recipes from "./Recipes";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -66,10 +66,10 @@ function HomeScreen() {
             <div className="home-content">
                 <div className="logo"><Logo light height={36} /></div>
                 <h1>Make Food<br />Count.</h1>
-                <p>Track food, record waste and see what it really costs - at home or in your restaurant.</p>
+                <p>Track food, record waste and see what it really costs — at home or in your restaurant.</p>
                 <div className="home-buttons">
-                    <Link to="/restaurant" className="button button-white">Restaurant</Link>
-                    <Link to="/household" className="button button-text">Household</Link>
+                    <Link to="/signup" className="button button-white">Create account</Link>
+                    <Link to="/login" className="button button-text">Log in</Link>
                 </div>
             </div>
             <div className="home-logo"><img src={LogoIcon} width="260" alt = "" /></div>
@@ -88,13 +88,15 @@ function App() {
             <Route path="/household/houseWaste" element={<PageProtected roles= {["household"]}><HouseWaste /></PageProtected>} />
             <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />
             <Route path="/household/houseAnalytics" element={<PageProtected roles= {["household"]}><HouseAnalytics /></PageProtected>} />
-            {/* the restaurant landing page is open to everyone, the rest need the right role */}
-            <Route path="/restaurant" element={<Restaurant /> } />
+            <Route path="/household/recipes" element={<PageProtected roles= {["household"]}><Recipes /></PageProtected>} />
+            {/* old restaurant page link goes to the welcome page now, the rest need the right role */}
+            <Route path="/restaurant" element={<Navigate to="/" replace />} />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
             <Route path="/restaurant/staff/record" element={<PageProtected roles= {["staff", "manager"]}><RecordWaste /></PageProtected>} />
             <Route path="/restaurant/staff/records" element={<PageProtected roles= {["staff", "manager"]}><MyRecords /></PageProtected>} />
             <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
+            <Route path="/restaurant/manager/recipes" element={<PageProtected roles= {["manager"]}><Recipes /></PageProtected>} />
             {/* sign up and log in are open to everyone */}
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />

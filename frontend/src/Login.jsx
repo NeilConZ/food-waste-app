@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link} from "react-router-dom";
+import { CircleAlert, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
 
 // log in page, it checks the details with the backend and sends you to the right page
@@ -8,6 +9,8 @@ function Login() {
     const [userEmail, setUserEmail] = useState("");
     const [userPassword, setUserPassword] = useState("");
     const [response, setResponse] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [tried, setTried] = useState(false);
 
     const navigate = useNavigate();
 
@@ -16,6 +19,7 @@ function Login() {
     async function Submit(event) {
         // stops the browser reloading the page
         event.preventDefault();
+        setTried(true);
 
         // do not send anything if a box is empty
         if (userEmail.trim() === "" || userPassword === "") {
@@ -34,7 +38,7 @@ function Login() {
 
         // wrong email or password, show the message from the backend
         if (!result.ok) {
-            setResponse(data.error);
+            setResponse(data.error.charAt(0).toUpperCase() + data.error.slice(1));
             return;
         }
 
@@ -58,11 +62,15 @@ function Login() {
     }
 
 
+    // which boxes to show in red after a failed try
+    const emailMissing = tried && userEmail.trim() === "";
+    const passwordMissing = tried && userPassword === "";
+
     return(
         <div className="login">
             {/* green panel on the left with the slogan */}
             <div className="login-panel">
-                
+
                 <div className="logo"><Logo light /></div>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
@@ -70,23 +78,39 @@ function Login() {
 
             {/* the log in form */}
             <div className="login-main">
-                <form className="login-form" onSubmit={Submit}>
-                    <Link to="/restaurant" className="back-link">← Back</Link>
+                <form className="login-form" onSubmit={Submit} noValidate>
                     <div className="logo"><Logo /></div>
-                    <h1>Log in</h1>
-                    <p className="subtext">Welcome back.</p>
-                    
-                    {/* only shows when there is an error */}
-                    {response && <div className="error-message">{response}</div>}
-
-                    <div className="field">
-                        <label>Email address</label>
-                        <input type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+                    <div className="form-heading">
+                        <h1>Log in</h1>
+                        <p className="subtext">Welcome back.</p>
                     </div>
 
-                    <div className="field">
-                        <label>Password</label>
-                        <input type="password" value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+                    {/* only shows when there is an error */}
+                    {response && (
+                        <div className="error-summary" role="alert">
+                            <CircleAlert size={20} />
+                            <div>
+                                <strong>{response}</strong>
+                                {response.toLowerCase().includes("incorrect") && <p>Check both and try again.</p>}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className={emailMissing ? "field field-error" : "field"}>
+                        <label htmlFor="login-email">Email address</label>
+                        <input id="login-email" type="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} />
+                        {emailMissing && <span className="field-help"><CircleAlert size={14} /> Enter your email address</span>}
+                    </div>
+
+                    <div className={passwordMissing ? "field field-error" : "field"}>
+                        <label htmlFor="login-password">Password</label>
+                        <div className="password-box">
+                            <input id="login-password" type={showPassword ? "text" : "password"} value={userPassword} onChange={(event) => setUserPassword(event.target.value)} />
+                            <button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>
+                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                            </button>
+                        </div>
+                        {passwordMissing && <span className="field-help"><CircleAlert size={14} /> Enter your password</span>}
                     </div>
 
                     <button type="submit" className="button button-green">Log in</button>

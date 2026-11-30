@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate } from "./api";
 
 
 
@@ -113,7 +113,7 @@ function Manager() {
     return (
         <Layout title="Overview">
             <h1>Overview</h1>
-            <p className="subtext page-intro">Last 4 weeks</p>
+            <p className="subtext page-intro">Last 4 weeks · {shortDate(fourWeekAgo)} – {shortDate(new Date())}</p>
 
             <div className="stats">
                 <div className="card stat-main">
@@ -171,16 +171,18 @@ function Manager() {
             </div>
 
             {/* the recent records box */}
-            <div className="card">
-                <h3>Recent records</h3>
-                {records.length === 0 && <p className="subtext">No waste recorded yet.</p>}
+            <div className="list-card">
+                <div className="list-card-header">
+                    <h3>Recent records</h3>
+                </div>
+                {records.length === 0 && <p className="subtext list-empty">No waste recorded yet.</p>}
                 {records.slice(0,5).map((record) => (
                     <div key={record.id} className="list-row">
                         <div className="row-left">
                             <span className="avatar avatar-small">{initialsOf(record.userName)}</span>
                             <div>
-                                <strong>{record.foodItem}, {record.foodQuantity} {record.foodUnit}</strong>
-                                <div className="subtext">{record.userName} · {record.wasteReason}</div>
+                                <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
+                                <div className="subtext">{record.userName} · {record.wasteReason} · {shortDate(record.wasteDate)}</div>
                             </div>
                         </div>
                         <strong>{moneyFormat(recordCost(record))}</strong>
@@ -193,9 +195,9 @@ function Manager() {
                 <div className="card">
                     <h3>Staff invite code</h3>
                     <p className="subtext">Share this with your staff so they can join {restaurant.restaurantName}.</p>
-                    <div className="invite-box">
+                    <div className="invite-card">
                         <span className="invite-code">{restaurant.inviteCode}</span>
-                        <button type="button" className="button button-white" onClick={copyCode}>{copied ? "Copied" : "Copy"}
+                        <button type="button" className="button button-outline" onClick={copyCode}>{copied ? "Copied" : "Copy code"}
                         </button>
                     </div>
                 </div>
