@@ -356,6 +356,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
   padding: 16px 18px;
   margin-bottom: 24px;
   background: var(--white);
@@ -1732,6 +1733,11 @@ a {
   font-size: 28px;
   font-weight: 700;
   color: var(--green);
+  white-space: nowrap;
+}
+
+.invite-card .button {
+  white-space: nowrap;
 }
 .card > .subtext {
   font-size: 14px;

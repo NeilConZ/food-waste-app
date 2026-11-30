@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
 
@@ -114,6 +114,10 @@ function Layout ({ title, children}) {
                         {/* log out lives under your name now, like a normal account menu */}
                         {menuOpen && (
                             <div className="user-menu">
+                                {/* only managers have restaurant settings */}
+                                {userRole === "manager" && (
+                                    <button onClick={() => navigate("/restaurant/manager/settings")}><Cog size={18} /> Settings</button>
+                                )}
                                 <button onClick={logOut}><LogOut size={18} /> Log out</button>
                             </div>
                         )}

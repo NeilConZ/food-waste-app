@@ -539,6 +539,7 @@ app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
     res.json(restaurant);
 });
 
+//Team
 // everyone who works at the  restaurant, how many records they have logged and when they last logged a record
 app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
     const staffTeam = dataBase.prepare(`
@@ -559,6 +560,47 @@ app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
     res.json(staffTeam);
 });
 
+// SETTINGS
+// the manager can change the restaurant name, type and currency
+app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
+    const { restaurantName, restaurantType, currency } = req.body;
+
+    if (!restaurantName || !restaurantName.trim() || !restaurantType || !currency) {
+        return res.status(400).json({ error: 'Please fill in all of your restaurant details' });
+    }
+
+    if (restaurantName.trim().length > 60) {
+        return res.status(400).json({ error: 'Restaurant name must be 60 characters or less' });
+    }
+
+    // only allow the same choices as the sign up page
+    const restaurantTypes = ['Casual dining', 'Fine dining', 'Cafe', 'Pub', 'Takeaway'];
+    const currencies = ['GBP', 'EUR', 'USD'];
+    if (!restaurantTypes.includes(restaurantType) || !currencies.includes(currency)) {
+        return res.status(400).json({ error: 'Please choose a type and currency from the list' });
+    }
+
+    dataBase.prepare(
+        'UPDATE restaurants SET restaurantName = ?, restaurantType = ?, currency = ? WHERE id = ?'
+    ).run(restaurantName.trim(), restaurantType, currency, req.user.restaurantId);
+
+    res.json({ message: 'Restaurant details saved', restaurantName: restaurantName.trim(), currency });
+});
+
+// makes a new invite code so an old code stops working
+// staff who have already joined stay in the restaurant
+app.post('/api/myRestaurant/newCode', tokenCheck, onlyManager, (req, res) => {
+    const restaurant = dataBase.prepare('SELECT restaurantName FROM restaurants WHERE id = ?').get(req.user.restaurantId);
+
+    if (!restaurant) {
+        return res.status(400).json({ error: 'No restaurant found' });
+    }
+
+    const newCode = inviteCodeCreator(restaurant.restaurantName);
+    dataBase.prepare('UPDATE restaurants SET inviteCode = ? WHERE id = ?').run(newCode, req.user.restaurantId);
+
+    res.json({ inviteCode: newCode });
+});
 
 // the name of the logged in household, number of people and reminder setting
 app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
