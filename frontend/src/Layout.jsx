@@ -48,9 +48,10 @@ function Layout ({ title, children}) {
         links = [
             { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
             { to: "/restaurant/manager/records", label: "Records", icon: <ClipboardList size={22} /> },
+            { to: "/restaurant/manager/analytics", label: "Analytics", icon: <ChartColumn size={22} /> },
             { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
             { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
-            { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
+            { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} />, hideOnPhone: true },
             { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} /> },
         ];
     } else if (userRole === "staff") {
@@ -82,7 +83,7 @@ function Layout ({ title, children}) {
 
                 {/* one button for each link and gets higlighted if you are on that page */}
                 {links.map((link) => (
-                    <NavLink key={link.to} to={link.to} end className="nav-link">
+                    <NavLink key={link.to} to={link.to} end className={link.hideOnPhone ? "nav-link hide-on-phone" : "nav-link"}>
                         <span className="nav-icon">{link.icon}</span>
                         <span>{link.label}</span>
                     </NavLink>

@@ -1928,6 +1928,10 @@ a {
   .nav-link.active .nav-icon {
     background: var(--green-light);
   }
+
+  .nav-link.hide-on-phone {
+    display: none;
+  }
   .crumbs .subtext {
     display: none;
   }
