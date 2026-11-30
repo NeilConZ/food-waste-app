@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert } from "lucide-react";
-import { authorizationHeaders, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate } from "./api";
 import Layout from "./Layout";
 
 // the manager records food the restaurant has bought and sees the purchase history
@@ -14,6 +14,9 @@ function Purchases() {
     const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
     const [response, setResponse] = useState('');
     const [purchases, setPurchases] = useState([]);
+
+    // the symbol for the restaurant's currency
+    const currencySymbol = { GBP: "£", EUR: "€", USD: "$" }[localStorage.getItem("currency")] || "£";
 
 
      // gets the purchases of this restaurant for the history table
@@ -67,7 +70,7 @@ function Purchases() {
         }
 
         // show what was saved, clear the form and update the history
-        setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
+        setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for ${moneyFormat(Number(totalPrice))} on ${purchaseDate}`);
 
 
        
@@ -128,7 +131,7 @@ function Purchases() {
 
                 <div className="two-columns">
                     <div className="field">
-                        <label htmlFor="buy-price">Price paid (£)</label>
+                        <label htmlFor="buy-price">Price paid ({currencySymbol})</label>
                         <input id="buy-price" type="number" step= {0.01} placeholder="0.00" value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
                     </div>
 
@@ -167,8 +170,8 @@ function Purchases() {
                                        <td>{purchase.foodItem}</td>
                                        <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
-                                       <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
-                                       <td>£{purchase.totalPrice.toFixed(2)}</td>
+                                       <td>{moneyFormat(purchase.totalPrice / purchase.foodQuantity)}</td>
+                                       <td>{moneyFormat(purchase.totalPrice)}</td>
                                     </tr>
                                 ))}
                             </tbody>

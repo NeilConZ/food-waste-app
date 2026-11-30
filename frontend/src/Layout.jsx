@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
+
 
 
 //Layout for every page, the side menu and top bar follow the figma tablet screens
@@ -49,11 +50,12 @@ function Layout ({ title, children}) {
             { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
             { to: "/restaurant/manager/records", label: "Records", icon: <ClipboardList size={22} /> },
             { to: "/restaurant/manager/analytics", label: "Analytics", icon: <ChartColumn size={22} /> },
+            { to: "/restaurant/manager/insights", label: "Insights", icon: <Lightbulb size={22} />, hideOnPhone: true },
             { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
             { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} />, hideOnPhone: true },
             { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} /> },
-                     { to: "/restaurant/manager/team", label: "Team", icon: <Users size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/team", label: "Team", icon: <Users size={22} />, hideOnPhone: true },
         ];
     } else if (userRole === "staff") {
         roleName = "Staff";

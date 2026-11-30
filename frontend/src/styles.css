@@ -1661,6 +1661,25 @@ a {
   background: #c65a45;
 }
 
+/* insights page */
+.insight-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.insight-cards .card {
+  margin: 0;
+}
+.insight-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lead-icon.green {
+  background: var(--green-light);
+  color: var(--green);
+}
+
 .section-title {
   margin: 24px 0 12px;
   font-size: 16px;
