@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { authorizationHeaders, foodStatus, shortDate } from "./api";
+import { amountText, authorizationHeaders, foodStatus, shortDate } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 
@@ -109,7 +109,7 @@ function Household(){
                         <div key={item.id} className="list-row">
                             <div>
                                 <strong>{item.foodItem}</strong>
-                                <div className="subtext">{item.remainingStock <= 0 ? "None left" : `${item.remainingStock} ${item.foodUnit} left`}</div>
+                                <div className="subtext">{item.remainingStock <= 0 ? "None left" : `${amountText(item.remainingStock, item.foodUnit)} left`}</div>
                             </div>
                             {item.remainingStock <= 0
                                 ? <span className="stock-tag stock-tag-red">Out of stock</span>
@@ -149,7 +149,7 @@ function Household(){
                                 {purchases.map((purchase) => (
                                     <tr key={purchase.id}>
                                        <td>{purchase.foodItem}</td>
-                                       <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
+                                       <td>{amountText(purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
                                        <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
                                        <td>£{purchase.totalPrice.toFixed(2)}</td>

@@ -1718,6 +1718,135 @@ a {
 .food-row .stock-tag {
   margin-top: 6px;
 }
+/* food rows are links to the item page, so they keep the normal text colour */
+a.food-row {
+  text-decoration: none;
+  color: var(--text);
+}
+a.food-row:hover {
+  background: var(--grey);
+}
+a.food-row:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.row-chevron {
+  flex-shrink: 0;
+  color: var(--subtext);
+}
+
+/* food item page */
+.item-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.food-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  background: var(--red-light);
+  color: var(--red);
+}
+.food-banner p {
+  margin: 2px 0 0;
+}
+.food-banner-grey {
+  background: var(--grey);
+  color: var(--dark-subtext);
+}
+.amount-stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0;
+}
+.amount-stepper strong {
+  min-width: 90px;
+  text-align: center;
+  font-size: 20px;
+}
+.amount-stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--input-border);
+  background: var(--white);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.amount-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.item-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.item-actions .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+}
+.item-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 24px;
+  margin: 0;
+}
+.item-details dt {
+  color: var(--subtext);
+}
+.item-details dd {
+  margin: 0;
+  font-weight: 600;
+}
+.item-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.delete-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* the Details title with the Edit button on the right */
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.details-header h3 {
+  margin: 0;
+}
+.details-header .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 
 /* the Add food sheet, a box over the page with the rest of the page darkened */
 .add-food-button {
@@ -2133,5 +2262,9 @@ a {
   .sheet {
     max-width: none;
     border-radius: 12px 12px 0 0;
+  }
+  /* the two item page buttons stack on phones */
+  .item-actions {
+    grid-template-columns: 1fr;
   }
 }

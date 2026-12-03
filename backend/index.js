@@ -189,7 +189,7 @@ app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
 // same as the restaurant waste route but for a household
 // everything is linked to the user id instead of a restaurant
 app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
-    const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit} = req.body;
+    const { foodItem, foodQuantity,  wasteReason, wasteDate, wasteUnit, packId } = req.body;
 
     if (!foodItem || !foodQuantity || foodQuantity <=0 || !wasteReason || !wasteDate) {
         return res.status(400).json({ error: 'Missing fields' });
@@ -218,13 +218,10 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
         }
     }
 
-    const stock = dataBase.prepare(`
-        SELECT
-
-            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ?)
-          - (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = ? COLLATE NOCASE AND userId = ?)
-            AS remainingStock
-    `).get(foodItem, req.user.id, foodItem, req.user.id); 
+    // stock left is what is left in all the packs of this food
+    const stock = dataBase.prepare(
+        'SELECT IFNULL(SUM(quantityLeft), 0) AS remainingStock FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ?'
+    ).get(foodItem, req.user.id);
 
      if (quantityConverted > stock.remainingStock) {
         return res.status(400).json({error: `Only ${stock.remainingStock} ${savedFoodItem.foodUnit} remaining in stock. `});
@@ -234,6 +231,26 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     dataBase.prepare(
         'INSERT INTO houseWasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, userId) VALUES (?,?,?,?,?,?,?)'
     ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.id);
+
+    // take the wasted amount off the packs
+    // the pack the user picked goes first, then the pack with the soonest date
+    const packs = dataBase.prepare(
+        'SELECT id, quantityLeft FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ? AND quantityLeft > 0 ORDER BY id = ? DESC, useByDate'
+    ).all(foodItem, req.user.id, Number(packId) || 0);
+
+    let amountToTake = quantityConverted;
+    for (const pack of packs) {
+        if (amountToTake <= 0) break;
+
+        // never take more than the pack has left
+        const taken = Math.min(pack.quantityLeft, amountToTake);
+
+        // round to 3 decimal places so we do not get numbers like 0.6000000001
+        const newAmount = Math.round((pack.quantityLeft - taken) * 1000) / 1000;
+        dataBase.prepare('UPDATE houseFoodPurchases SET quantityLeft = ? WHERE id = ?').run(newAmount, pack.id);
+
+        amountToTake = amountToTake - taken;
+    }
 
     res.json({message: 'waste saved.'});
 });
@@ -262,6 +279,9 @@ app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
     res.json(trends);
 });
 
+// the food categories from Mouad's design, used by Add food and Edit
+const categories = ['Fruit & veg', 'Dairy & eggs', 'Meat & fish', 'Bakery', 'Cupboard', 'Frozen', 'Leftovers & ready meals', 'Drinks'];
+
 //HOUSEHLODPURCHASES
 // a household buys some food
 app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
@@ -286,8 +306,7 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
         return res.status(400).json({ error: 'The date on the pack can not be before today.' });
     }
 
-    // the same categories as the Add food form
-    const categories = ['Fruit & veg', 'Dairy & eggs', 'Meat & fish', 'Bakery', 'Cupboard', 'Frozen', 'Leftovers & ready meals', 'Drinks'];
+    // the category must be one from the shared list
     if (!categories.includes(category)) {
         return res.status(400).json({ error: 'Please choose a category.' });
     }
@@ -325,6 +344,83 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 app.get('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE userId = ? ORDER BY purchaseDate DESC').all(req.user.id);
     res.json(purchases);
+});
+
+// one pack of food, used by the item page
+app.get('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const pack = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+
+    if (!pack) {
+        return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    res.json(pack);
+});
+
+// changes how much is left in a pack, used by the minus and plus buttons and Mark as used
+app.put('/api/housePurchases/:id/quantityLeft', tokenCheck, onlyHousehold, (req, res) => {
+    const { quantityLeft } = req.body;
+    const pack = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+
+    if (!pack) {
+        return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    if (quantityLeft === undefined || quantityLeft === '' || !Number.isFinite(Number(quantityLeft))) {
+        return res.status(400).json({ error: 'Quantity left must be a number.' });
+    }
+
+    // it can go down to 0 but never above what was bought
+    if (Number(quantityLeft) < 0 || Number(quantityLeft) > pack.foodQuantity) {
+        return res.status(400).json({ error: `Quantity left must be between 0 and ${pack.foodQuantity} ${pack.foodUnit}.` });
+    }
+
+    // round to 3 decimal places
+    const newAmount = Math.round(Number(quantityLeft) * 1000) / 1000;
+    dataBase.prepare('UPDATE houseFoodPurchases SET quantityLeft = ? WHERE id = ?').run(newAmount, pack.id);
+
+    res.json({ ...pack, quantityLeft: newAmount });
+});
+
+// edits the category and the date on the pack
+// the name, amount and price stay the same because waste costs are worked out from them
+app.put('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const { category, dateType, useByDate } = req.body;
+    const pack = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+
+    if (!pack) {
+        return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    if (!categories.includes(category)) {
+        return res.status(400).json({ error: 'Please choose a category.' });
+    }
+
+    if (!useByDate || !['Use-by', 'Best-before'].includes(dateType)) {
+        return res.status(400).json({ error: 'Please enter the date on the pack and pick use-by or best-before.' });
+    }
+
+    // the same rule as Add food, the date can not be before the day the food was added
+    if (useByDate < pack.purchaseDate) {
+        return res.status(400).json({ error: 'The date on the pack can not be before the day it was added.' });
+    }
+
+    dataBase.prepare('UPDATE houseFoodPurchases SET category = ?, dateType = ?, useByDate = ? WHERE id = ?').run(category, dateType, useByDate, pack.id);
+
+    res.json({ ...pack, category, dateType, useByDate });
+});
+
+// deletes a pack that was added by mistake
+// waste already recorded from it stays, so the waste history is still right
+app.delete('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const result = dataBase.prepare('DELETE FROM houseFoodPurchases WHERE id = ? AND userId = ?').run(Number(req.params.id), req.user.id);
+
+    // changes is 0 when there was no pack with that id for this user
+    if (result.changes === 0) {
+        return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    res.json({ message: 'Food deleted.' });
 });
 
 
@@ -391,11 +487,11 @@ app.get('/api/items',tokenCheck, onlyRestaurant,(req, res) => {
 
 //HOUSEHOLFDITEMS
 // the same thing for a household
+// stock is what is left in all the packs of that food
 app.get('/api/houseItems',tokenCheck, onlyHousehold, (req, res) => {
     const items = dataBase.prepare(`
         SELECT houseFoodItems.*,
-            (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
-        -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
+            (SELECT IFNULL(SUM(quantityLeft), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
             AS remainingStock
         FROM houseFoodItems
         WHERE userId = ?

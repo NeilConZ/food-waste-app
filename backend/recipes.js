@@ -8,8 +8,7 @@ export function foodInStock(user) {
     if (user.userRole === 'household') {
         return dataBase.prepare(`
             SELECT foodItem, foodUnit,
-                (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
-            -   (SELECT IFNULL(SUM(foodQuantity), 0) FROM houseWasteRecords WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
+                (SELECT IFNULL(SUM(quantityLeft), 0) FROM houseFoodPurchases WHERE foodItem = houseFoodItems.foodItem COLLATE NOCASE AND userId = houseFoodItems.userId)
                 AS remainingStock
             FROM houseFoodItems
             WHERE userId = ?

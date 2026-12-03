@@ -51,3 +51,16 @@ export function foodStatus(food) {
     }
     return { text: "In date", tagClass: "stock-tag-green", soon: false };
 }
+
+// how much food there is, written the right way, like 1 item, 6 items, 1 serving or 200 g
+export function amountText(amount, unit) {
+    if (unit === "items" || unit === "servings") {
+        // slice takes the last letter off, so items becomes item
+        const word = amount === 1 ? unit.slice(0, -1) : unit;
+        return `${amount} ${word}`;
+    }
+    return `${amount} ${unit}`;
+}
+
+// the same categories as the backend and Mouad's design, used by Add food and Edit
+export const categories = ["Fruit & veg", "Dairy & eggs", "Meat & fish", "Bakery", "Cupboard", "Frozen", "Leftovers & ready meals", "Drinks"];

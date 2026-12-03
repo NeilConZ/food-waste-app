@@ -1,11 +1,9 @@
 import { useState, useEffect } from "react";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, foodStatus } from "./api";
+import { authorizationHeaders, foodStatus, categories } from "./api";
 import FoodRow from "./FoodRow";
 
-// the same categories as the backend and Mouad's design
-const categories = ["Fruit & veg", "Dairy & eggs", "Meat & fish", "Bakery", "Cupboard", "Frozen", "Leftovers & ready meals", "Drinks"];
 
 //the household's food, packs to use soon first, then packs that are still in date
 function MyFood() {
