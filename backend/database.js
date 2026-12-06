@@ -130,5 +130,16 @@ dataBase.exec(`
     )
 `);
 
+// the waste less goal a household picks, like 25% less than a usual week
+// its own table so old databases get it without being deleted
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS houseGoals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    goalPercent INTEGER NOT NULL,
+    userId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (userId) REFERENCES users(id)
+    )
+`);
+
 
 export default dataBase;
