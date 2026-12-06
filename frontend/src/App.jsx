@@ -26,6 +26,7 @@ import FoodItem from "./FoodItem";
 import HouseSettings from "./HouseSettings";
 import HouseHelp from "./HouseHelp";
 import StaffSettings from "./StaffSettings";
+import More from "./More";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -103,6 +104,7 @@ function App() {
             <Route path="/household/recipes" element={<PageProtected roles= {["household"]}><Recipes /></PageProtected>} />
             <Route path="/household/settings" element={<PageProtected roles= {["household"]}><HouseSettings /></PageProtected>} />
             <Route path="/household/help" element={<PageProtected roles= {["household"]}><HouseHelp /></PageProtected>} />
+            <Route path="/household/more" element={<PageProtected roles= {["household"]}><More /></PageProtected>} />
             {/* old restaurant page link goes to the welcome page now, the rest need the right role */}
             <Route path="/restaurant" element={<Navigate to="/" replace />} />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
@@ -117,6 +119,7 @@ function App() {
             <Route path="/restaurant/manager/team" element={<PageProtected roles= {["manager"]}><Team/></PageProtected>} />
             <Route path="/restaurant/manager/settings" element={<PageProtected roles= {["manager"]}><Settings/></PageProtected>} />
             <Route path="/restaurant/manager/recipes" element={<PageProtected roles= {["manager"]}><Recipes /></PageProtected>} />
+            <Route path="/restaurant/manager/more" element={<PageProtected roles= {["manager"]}><More /></PageProtected>} />
             {/* sign up and log in are open to everyone */}
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />

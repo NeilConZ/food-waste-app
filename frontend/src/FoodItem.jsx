@@ -1,14 +1,17 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, CircleAlert, Info, Minus, Pencil, Plus, Trash2, Utensils } from "lucide-react";
+import { Check, ChevronLeft, CircleAlert, Clock, Info, Minus, Pencil, Plus, Sparkles, Trash2, TriangleAlert } from "lucide-react";
 import Layout from "./Layout";
 import EditFood from "./EditFood";
+import RecordWasteSheet from "./RecordWasteSheet";
+import { Sheet } from "./AccountParts";
 import { amountText, authorizationHeaders, daysLeft, foodStatus, packDateText, shortDate } from "./api";
+import StatusTag from "./StatusTag";
 
 // how much the minus and plus buttons change the amount for each unit
 const steps = { items: 1, servings: 1, g: 50, kg: 0.1 };
 
-// one pack of food, with its date, how much is left and what you can do with it
+// one pack of food, figma H9: the date banner, details, quantity and what you can do with it
 function FoodItem() {
     // the pack id from the address, for example 62 in /household/myFood/62
     const { id } = useParams();
@@ -16,10 +19,12 @@ function FoodItem() {
     const [pack, setPack] = useState(null);
     const [notFound, setNotFound] = useState(false);
     const [response, setResponse] = useState("");
+    const [message, setMessage] = useState("");
     const [editing, setEditing] = useState(false);
+    const [wasting, setWasting] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
-    // gets this pack when the page opens
-    useEffect(() => {
+    function loadPack() {
         fetch(`http://localhost:3001/api/housePurchases/${id}`, { headers: authorizationHeaders() })
         .then((result) => {
             if (!result.ok) {
@@ -31,6 +36,11 @@ function FoodItem() {
         .then((data) => {
             if (data) setPack(data);
         });
+    }
+
+    // gets this pack when the page opens
+    useEffect(() => {
+        loadPack();
     }, [id]);
 
     // saves a new amount left, used by minus, plus and Mark as used
@@ -42,7 +52,6 @@ function FoodItem() {
             body: JSON.stringify({ quantityLeft: newAmount }),
         });
         const data = await result.json();
-
         if (!result.ok) {
             setResponse(data.error);
             return false;
@@ -54,10 +63,8 @@ function FoodItem() {
     // direction is 1 for plus and -1 for minus
     function changeAmount(direction) {
         const step = steps[pack.foodUnit] || 1;
-
         // round to 3 decimal places so 0.1 steps do not turn into 0.30000000000000004
         let newAmount = Math.round((pack.quantityLeft + direction * step) * 1000) / 1000;
-
         // stay between 0 and the amount that was bought
         newAmount = Math.min(Math.max(newAmount, 0), pack.foodQuantity);
         saveAmount(newAmount);
@@ -69,24 +76,16 @@ function FoodItem() {
         if (saved) navigate("/household/myFood");
     }
 
-    // the Edit sheet saved, so show the new details and close it
-    function editSaved(updatedPack) {
-        setPack(updatedPack);
-        setEditing(false);
-    }
-
-    // asks first because a delete can not be undone
-    async function deleteFood() {
-        if (!window.confirm(`Delete ${pack.foodItem}? This can not be undone.`)) return;
-
+    async function deleteFood(event) {
+        event.preventDefault();
         const result = await fetch(`http://localhost:3001/api/housePurchases/${id}`, {
             method: "DELETE",
             headers: authorizationHeaders(),
         });
-
         if (!result.ok) {
             const data = await result.json();
             setResponse(data.error);
+            setDeleting(false);
             return;
         }
         navigate("/household/myFood");
@@ -96,7 +95,7 @@ function FoodItem() {
     if (notFound) {
         return (
             <Layout title="My Food">
-                <Link to="/household/myFood" className="back-link item-back"><ArrowLeft size={16} /> My Food</Link>
+                <Link to="/household/myFood" className="back-pill"><ChevronLeft size={18} /> Back</Link>
                 <div className="card"><p className="subtext">This food could not be found. It may have been deleted.</p></div>
             </Layout>
         );
@@ -109,99 +108,106 @@ function FoodItem() {
 
     const days = daysLeft(pack.useByDate);
     const usedUp = pack.quantityLeft <= 0;
-    const pastUseBy = days < 0 && pack.dateType === "Use-by";
-    const pastBestBefore = days < 0 && pack.dateType === "Best-before";
-    const tag = usedUp ? { text: "Used up", tagClass: "stock-tag-grey" } : foodStatus(pack);
-
-    // the date on the pack written like Fri 13 Nov, for the banner
+    const isUseBy = pack.dateType === "Use-by";
     const dateWas = new Date(pack.useByDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+    // the banner at the top, like the amber one in the design, changes with how close the date is
+    let banner = null;
+    if (!usedUp && days < 0 && isUseBy) {
+        banner = { tone: "red", icon: <CircleAlert size={20} />, title: `Use-by was ${dateWas}`, text: "Past its use-by date — don't eat it. Record it as waste." };
+    } else if (!usedUp && days < 0) {
+        banner = { tone: "grey", icon: <Info size={20} />, title: `Best-before was ${dateWas}`, text: "Past its best-before date. Check it looks and smells fine before you eat it." };
+    } else if (!usedUp && days <= 2) {
+        const when = days === 0 ? "today" : `${dateWas} · ${days} ${days === 1 ? "day" : "days"} left`;
+        banner = {
+            tone: "amber",
+            icon: days === 0 ? <TriangleAlert size={20} /> : <Clock size={20} />,
+            title: `${isUseBy ? "Use by" : "Best before"} ${when}`,
+            text: isUseBy ? "Use-by is about safety — don't eat it after this date." : "Best-before is about quality — it should still be fine for a while after.",
+        };
+    }
 
     return (
         <Layout title="My Food">
-            <Link to="/household/myFood" className="back-link item-back"><ArrowLeft size={16} /> My Food</Link>
-
-            <div className="page-header">
-                <div>
-                    {/* keep-title so the food name still shows on phones */}
+            <div className="item-page">
+                <div className="item-top">
+                    <Link to="/household/myFood" className="back-pill"><ChevronLeft size={18} /> Back</Link>
                     <h1 className="keep-title">{pack.foodItem}</h1>
-                    <p className="subtext">{amountText(pack.quantityLeft, pack.foodUnit)} left · {packDateText(pack)}</p>
                 </div>
-                <span className={`stock-tag ${tag.tagClass}`}>{tag.text}</span>
-            </div>
 
-            {/* red banner from Mouad's design, use-by is about safety */}
-            {!usedUp && pastUseBy && (
-                <div className="food-banner" role="alert">
-                    <CircleAlert size={20} />
-                    <div>
-                        <strong>Use-by was {dateWas}</strong>
-                        <p>Past its use-by date — don't eat it. Record it as waste.</p>
+                {banner ? (
+                    <div className={`food-banner food-banner-${banner.tone}`} role={banner.tone === "red" ? "alert" : undefined}>
+                        {banner.icon}
+                        <div>
+                            <strong>{banner.title}</strong>
+                            <p>{banner.text}</p>
+                        </div>
                     </div>
-                </div>
-            )}
-
-            {/* grey banner, best-before is only about quality */}
-            {!usedUp && pastBestBefore && (
-                <div className="food-banner food-banner-grey">
-                    <Info size={20} />
-                    <div>
-                        <strong>Best-before was {dateWas}</strong>
-                        <p>Past its best-before date. Check it looks and smells fine before you eat it.</p>
-                    </div>
-                </div>
-            )}
-
-            {response && (
-                <div className="error-summary" role="alert">
-                    <CircleAlert size={20} />
-                    <strong>{response}</strong>
-                </div>
-            )}
-
-            <div className="card">
-                <h3>Quantity left</h3>
-                <div className="amount-stepper">
-                    <button type="button" aria-label="Less" onClick={() => changeAmount(-1)} disabled={pack.quantityLeft <= 0}><Minus size={20} /></button>
-                    <strong>{amountText(pack.quantityLeft, pack.foodUnit)}</strong>
-                    <button type="button" aria-label="More" onClick={() => changeAmount(1)} disabled={pack.quantityLeft >= pack.foodQuantity}><Plus size={20} /></button>
-                </div>
-                <p className="subtext">You bought {amountText(pack.foodQuantity, pack.foodUnit)}</p>
-            </div>
-
-            {/* nothing to use or throw away once it is used up */}
-            {!usedUp && (
-                <div className="item-actions">
-                    <button type="button" className="button button-green" onClick={markAsUsed}><Check size={18} /> Mark as used</button>
-                    <Link to={`/household/houseRecordWaste?item=${encodeURIComponent(pack.foodItem)}&pack=${pack.id}`} className="button button-outline"><Trash2 size={18} /> Record as waste</Link>
-                </div>
-            )}
-
-            <div className="card">
-                <div className="details-header">
-                    <h3>Details</h3>
-                    <button type="button" className="text-button" onClick={() => setEditing(true)}><Pencil size={16} /> Edit</button>
-                </div>
-                <dl className="item-details">
-                    <dt>Category</dt>
-                    <dd>{pack.category}</dd>
-                    <dt>Date on pack</dt>
-                    <dd>{packDateText(pack)}</dd>
-                    <dt>Price paid</dt>
-                    <dd>£{pack.totalPrice.toFixed(2)}</dd>
-                    <dt>Added</dt>
-                    <dd>{shortDate(pack.purchaseDate)}</dd>
-                </dl>
-            </div>
-
-            <div className="item-links">
-                {/* no recipe ideas for food that is past its use-by, it is not safe to eat */}
-                {!usedUp && !pastUseBy && (
-                    <Link to="/household/recipes" className="text-button"><Utensils size={18} /> Recipe ideas with {pack.foodItem.toLowerCase()}</Link>
+                ) : (
+                    <p className="item-status">
+                        {usedUp ? <span className="stock-tag stock-tag-grey">Used up</span> : <StatusTag status={foodStatus(pack)} />}
+                        <span className="subtext">{packDateText(pack)}</span>
+                    </p>
                 )}
-                <button type="button" className="delete-button" onClick={deleteFood}><Trash2 size={18} /> Delete this food</button>
+
+                {message && <div className="found-message"><Check size={18} /> {message}</div>}
+                {response && (
+                    <div className="error-summary" role="alert">
+                        <CircleAlert size={20} />
+                        <strong>{response}</strong>
+                    </div>
+                )}
+
+                {/* the details list from the design, the quantity can be changed with − and + */}
+                <div className="list-card detail-list">
+                    <div className="list-row"><div><strong>{pack.category}</strong><div className="subtext">Category</div></div></div>
+                    <div className="list-row"><div><strong>£{pack.totalPrice.toFixed(2)}</strong><div className="subtext">Price paid</div></div></div>
+                    <div className="list-row"><div><strong>{new Date(pack.purchaseDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</strong><div className="subtext">Added</div></div></div>
+                    <div className="list-row">
+                        <div>
+                            <div className="subtext">Quantity</div>
+                            <strong>{amountText(pack.quantityLeft, pack.foodUnit)}</strong>
+                            <div className="subtext">You bought {amountText(pack.foodQuantity, pack.foodUnit)}</div>
+                        </div>
+                        <div className="amount-stepper small-stepper">
+                            <button type="button" aria-label="Less" onClick={() => changeAmount(-1)} disabled={pack.quantityLeft <= 0}><Minus size={18} /></button>
+                            <button type="button" aria-label="More" onClick={() => changeAmount(1)} disabled={pack.quantityLeft >= pack.foodQuantity}><Plus size={18} /></button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* nothing to use or throw away once it is used up */}
+                {!usedUp && (
+                    <div className="item-actions">
+                        <button type="button" className="button button-green" onClick={markAsUsed}><Check size={18} /> Mark as used</button>
+                        <button type="button" className="button button-outline" onClick={() => { setMessage(""); setWasting(true); }}><Trash2 size={18} /> Record as waste</button>
+                    </div>
+                )}
+
+                <div className="item-buttons">
+                    <button type="button" className="button button-outline" onClick={() => setEditing(true)}><Pencil size={18} /> Edit</button>
+                    <button type="button" className="delete-button" onClick={() => setDeleting(true)}><Trash2 size={18} /> Delete</button>
+                </div>
+
+                {/* no recipe ideas for food that is past its use-by, it is not safe to eat */}
+                {!usedUp && !(days < 0 && isUseBy) && (
+                    <Link to="/household/recipes" className="text-button recipe-link"><Sparkles size={18} /> Recipe ideas with {pack.foodItem.toLowerCase()}</Link>
+                )}
             </div>
 
-            {editing && <EditFood pack={pack} onClose={() => setEditing(false)} onSaved={editSaved} />}
+            {editing && <EditFood pack={pack} onClose={() => setEditing(false)} onSaved={(updated) => { setPack(updated); setEditing(false); }} />}
+            {wasting && (
+                <RecordWasteSheet
+                    pack={pack}
+                    onClose={() => setWasting(false)}
+                    onSaved={(text) => { setWasting(false); setMessage(text); loadPack(); }}
+                />
+            )}
+            {deleting && (
+                <Sheet title={`Delete ${pack.foodItem}?`} onClose={() => setDeleting(false)} onSubmit={deleteFood} saveText="Delete" danger>
+                    <p className="subtext">This can not be undone. Waste you already recorded from it stays in your waste log.</p>
+                </Sheet>
+            )}
         </Layout>
     );
 }

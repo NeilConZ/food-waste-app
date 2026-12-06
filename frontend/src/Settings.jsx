@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Check, CircleAlert } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders } from "./api";
-import AccountCards from "./AccountCards";
+import { AccountCard, ProfileCard } from "./AccountParts";
 
 // manager settings 
 function Settings() {
@@ -75,8 +75,6 @@ function Settings() {
             <div className="settings-page">
             <h1>Settings</h1>
 
-            <AccountCards />
-
             <form onSubmit={saveDetails} className="card form-card" noValidate>
                 <h3>Restaurant details</h3>
 
@@ -133,6 +131,10 @@ function Settings() {
                     <button type="button" className="button button-outline" onClick={newCode}>Make new code</button>
                 </div>
             </div>
+
+            {/* figma M8 has the account buttons under the restaurant, the profile card is extra */}
+            <ProfileCard subtitle="Manager" />
+            <AccountCard />
             </div>
         </Layout>
     );

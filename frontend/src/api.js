@@ -37,19 +37,20 @@ export function packDateText(food) {
 export function foodStatus(food) {
     const days = daysLeft(food.useByDate);
 
+    // icon is the name of the icon StatusTag shows, like in the design
     if (days < 0 && food.dateType === "Use-by") {
-        return { text: "Past use-by · don't eat", tagClass: "stock-tag-red", soon: true };
+        return { text: "Past use-by · don't eat", tagClass: "stock-tag-red stock-tag-border", soon: true, icon: "alert" };
     }
     if (days < 0) {
-        return { text: "Past best-before · check it", tagClass: "stock-tag-grey", soon: true };
+        return { text: "Past best-before · check it", tagClass: "stock-tag-grey", soon: true, icon: "info" };
     }
     if (days === 0) {
-        return { text: food.dateType === "Use-by" ? "Use by today" : "Best before today", tagClass: "stock-tag-amber", soon: true };
+        return { text: food.dateType === "Use-by" ? "Use by today" : "Best before today", tagClass: "stock-tag-amber stock-tag-border", soon: true, icon: "warning" };
     }
     if (days <= 2) {
-        return { text: `${days} ${days === 1 ? "day" : "days"} left`, tagClass: "stock-tag-amber", soon: true };
+        return { text: `${days} ${days === 1 ? "day" : "days"} left`, tagClass: "stock-tag-amber", soon: true, icon: "clock" };
     }
-    return { text: "In date", tagClass: "stock-tag-green", soon: false };
+    return { text: "In date", tagClass: "stock-tag-green", soon: false, icon: "check" };
 }
 
 // how much food there is, written the right way, like 1 item, 6 items, 1 serving or 200 g

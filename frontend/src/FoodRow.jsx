@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { amountText, foodStatus, packDateText } from "./api";
+import StatusTag from "./StatusTag";
 
 // one pack of food in a list, tap it to open its item page
 function FoodRow({ pack }) {
@@ -10,7 +11,7 @@ function FoodRow({ pack }) {
             <div>
                 <strong>{pack.foodItem}</strong>
                 <div className="subtext">{amountText(pack.quantityLeft, pack.foodUnit)} · {packDateText(pack)}</div>
-                <span className={`stock-tag ${status.tagClass}`}>{status.text}</span>
+                <StatusTag status={status} />
             </div>
             <ChevronRight size={18} className="row-chevron" />
         </Link>

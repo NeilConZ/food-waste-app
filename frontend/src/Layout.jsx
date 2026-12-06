@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package, CircleHelp} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package, CircleHelp, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
 
@@ -50,6 +50,8 @@ function Layout ({ title, children}) {
     }
 
     // different links for each account type.
+    // hideOnPhone links go in the More page on a phone, phoneOnly links are only in the phone tab bar
+    // the phone tabs follow the figma tab bars: 5 tabs for each account type
     let links = [];
     let roleName = "";
 
@@ -59,12 +61,13 @@ function Layout ({ title, children}) {
             { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
             { to: "/restaurant/manager/records", label: "Records", icon: <ClipboardList size={22} /> },
             { to: "/restaurant/manager/analytics", label: "Analytics", icon: <ChartColumn size={22} /> },
-            { to: "/restaurant/manager/insights", label: "Insights", icon: <Lightbulb size={22} />, hideOnPhone: true },
-            { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
-            { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
+            { to: "/restaurant/manager/insights", label: "Insights", icon: <Lightbulb size={22} /> },
+            { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} />, hideOnPhone: true },
+            { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} />, hideOnPhone: true },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} />, hideOnPhone: true },
-            { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} /> },
+            { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} />, hideOnPhone: true },
             { to: "/restaurant/manager/team", label: "Team", icon: <Users size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/more", label: "More", icon: <Ellipsis size={22} />, phoneOnly: true },
         ];
     } else if (userRole === "staff") {
         roleName = "Staff";
@@ -73,16 +76,18 @@ function Layout ({ title, children}) {
             { to: "/restaurant/staff/record", label: "Record", icon: <Plus size={22} /> },
             { to: "/restaurant/staff/records", label: "My records", icon: <ClipboardList size={22} /> },
             { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
+            { to: "/restaurant/staff/settings", label: "Settings", icon: <SlidersHorizontal size={22} /> },
         ];
     } else {
         roleName = "Household";
         links = [
             { to: "/household", label: "Home", icon: <House size={22} /> },
             { to: "/household/myFood", label: "My Food", icon: <Package size={22} /> },
-            { to: "/household/housePurchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
+            { to: "/household/housePurchases", label: "Purchases", icon: <ShoppingCart size={22} />, hideOnPhone: true },
             { to: "/household/houseWaste", label: "Waste", icon: <Trash2 size={22} /> },
-            { to: "/household/houseAnalytics", label: "Analytics", icon: <ChartColumn size={22} /> },
-            { to: "/household/recipes", label: "Recipes", icon: <Utensils size={22} /> },
+            { to: "/household/houseAnalytics", label: "Insights", icon: <ChartColumn size={22} /> },
+            { to: "/household/recipes", label: "Recipes", icon: <Utensils size={22} />, hideOnPhone: true },
+            { to: "/household/more", label: "More", icon: <Ellipsis size={22} />, phoneOnly: true },
         ];
     }
 
@@ -99,7 +104,7 @@ function Layout ({ title, children}) {
 
                 {/* one button for each link and gets higlighted if you are on that page */}
                 {links.map((link) => (
-                    <NavLink key={link.to} to={link.to} end className={link.hideOnPhone ? "nav-link hide-on-phone" : "nav-link"}>
+                    <NavLink key={link.to} to={link.to} end className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>
                         <span className="nav-icon">{link.icon}</span>
                         <span>{link.label}</span>
                     </NavLink>

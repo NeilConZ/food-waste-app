@@ -110,7 +110,7 @@ function HouseWaste() {
         <Layout title="Waste">
             <div className="page-header">
                 <h1>Waste Log</h1>
-                <Link to="/household/houseRecordWaste" className="button button-green button-small"><Plus size={18} /> Record waste</Link>
+                <Link to="/household/houseRecordWaste" className="button button-green button-small header-end header-wide"><Plus size={18} /> Record waste</Link>
             </div>
 
             <div className="card stat-card">

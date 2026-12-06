@@ -599,6 +599,10 @@ a {
 .sidebar-avatar {
   margin-top: auto;
 }
+/* the More tab is only for the phone tab bar, the side menu has room for every link */
+.nav-link.phone-only {
+  display: none;
+}
 
 .app-main {
   flex: 1;
@@ -1569,6 +1573,14 @@ a {
   background: var(--grey);
   color: var(--dark-subtext);
 }
+.stock-tag {
+  align-items: center;
+  gap: 4px;
+}
+/* today and past use-by get a border so they stand out more, like the design */
+.stock-tag-border {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 /* red bin icon at the start of a waste row */
 .lead-icon {
   flex: none;
@@ -2195,6 +2207,9 @@ a.food-row:focus-visible {
   .nav-link.hide-on-phone {
     display: none;
   }
+  .nav-link.phone-only {
+    display: flex;
+  }
   .crumbs .subtext {
     display: none;
   }
@@ -2431,6 +2446,220 @@ a.food-row:focus-visible {
 }
 .recipe-card-top strong {
   display: block;
+}
+
+/* More page rows, figma H18 and M10 */
+.more-row {
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.more-row:hover {
+  background: var(--grey);
+}
+.more-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.more-row.more-signout {
+  color: var(--red);
+}
+
+/* food page, figma H9 */
+.item-page {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.item-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.item-top h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+}
+/* the 44px Back pill from the design */
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+  flex: none;
+}
+.back-pill:hover {
+  border-color: var(--green);
+}
+.food-banner-amber {
+  border: 1px solid #f0c27a;
+  background: #fff0d6;
+  color: #8a5300;
+}
+.food-banner-amber p,
+.food-banner-red p,
+.food-banner-grey p {
+  color: var(--text);
+}
+.item-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.detail-list .list-row {
+  padding: 12px 16px;
+}
+/* the − and + buttons joined in one box, like the design */
+.small-stepper {
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.small-stepper button {
+  width: 44px;
+  height: 40px;
+  border: none;
+  border-radius: 0;
+}
+.small-stepper button + button {
+  border-left: 1px solid var(--input-border);
+}
+.item-page .item-actions {
+  grid-template-columns: 1fr;
+  margin-bottom: 12px;
+}
+.item-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.item-buttons .button,
+.item-buttons .delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+}
+.recipe-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+/* the grey Estimated cost row in the record waste sheet */
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--grey);
+  color: var(--dark-subtext);
+}
+.cost-row strong {
+  color: var(--text);
+}
+.sheet-subtitle {
+  margin: -8px 0 16px;
+}
+
+/* settings cards, figma H17 */
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.avatar-big {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+.settings-line {
+  margin: 8px 0 0;
+}
+/* long emails wrap instead of running off the card */
+.profile-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.account-stack .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+}
+.account-stack .delete-button {
+  justify-content: center;
+}
+.card h3 + .found-message,
+.card .found-message {
+  margin-top: 0;
+}
+
+/* green tip box on insights, figma H14 */
+.tip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--green-light);
+  color: var(--green-text);
+}
+.tip-card p {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+/* the wide green button under the page title on phones, like Record waste on the waste log */
+@media (max-width: 768px) {
+  /* Record waste and Add food share the row, like figma H1 */
+  .header-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .header-buttons .button-small {
+    height: 44px;
+  }
+  .page-header .header-wide {
+    width: 100%;
+    height: 48px;
+  }
 }
 
 /* export sheet */
