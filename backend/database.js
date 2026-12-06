@@ -142,4 +142,16 @@ dataBase.exec(`
 `);
 
 
+// what a restaurant serves, like "Burgers, fries and milkshakes", typed in Settings
+// the recipe assistant uses it so its ideas fit the menu
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS restaurantMenus (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    menu TEXT NOT NULL,
+    restaurantId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (restaurantId) REFERENCES restaurants(id)
+    )
+`);
+
+
 export default dataBase;

@@ -9,6 +9,7 @@ function Settings() {
     const [restaurantName, setRestaurantName] = useState("");
     const [restaurantType, setRestaurantType] = useState("Casual dining");
     const [currency, setCurrency] = useState("GBP");
+    const [menu, setMenu] = useState("");
     const [inviteCode, setInviteCode] = useState("");
     const [response, setResponse] = useState("");
     const [saved, setSaved] = useState(false);
@@ -22,6 +23,7 @@ function Settings() {
             setRestaurantName(data.restaurantName);
             setRestaurantType(data.restaurantType);
             setCurrency(data.currency);
+            setMenu(data.menu || "");
             setInviteCode(data.inviteCode);
         });
     }, []);
@@ -39,7 +41,7 @@ function Settings() {
         const result = await fetch('http://localhost:3001/api/myRestaurant', {
             method: "PUT",
             headers: { "Content-Type": "application/json", ...authorizationHeaders() },
-            body: JSON.stringify({ restaurantName, restaurantType, currency }),
+            body: JSON.stringify({ restaurantName, restaurantType, currency, menu }),
         });
         const data = await result.json();
 
@@ -111,6 +113,12 @@ function Settings() {
                             <option value="USD">$ USD</option>
                         </select>
                     </div>
+                </div>
+                {/* optional, the kitchen assistant uses it so its ideas fit the menu */}
+                <div className="field">
+                    <label htmlFor="settings-menu">What you serve (optional)</label>
+                    <input id="settings-menu" maxLength={200} placeholder="e.g. Burgers, fries and milkshakes" value={menu} onChange={(event) => setMenu(event.target.value)} />
+                    <span className="subtext">Helps the kitchen assistant suggest deals and dishes that fit your menu.</span>
                 </div>
 
                 <button type="submit" className="button button-green">Save</button>

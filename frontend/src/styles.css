@@ -2409,6 +2409,30 @@ a.food-row:focus-visible {
   margin-left: auto;
 }
 
+/* the small label on a restaurant idea: deal, special, staff meal or prep less */
+.idea-kind {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--green-light);
+  color: var(--green-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.idea-kind-deal {
+  background: #fff0d6;
+  color: #8a5300;
+}
+.idea-kind-prep-less {
+  background: var(--grey);
+  color: var(--dark-subtext);
+}
+.recipe-card-top strong {
+  display: block;
+}
+
 /* export sheet */
 .export-format {
   display: flex;

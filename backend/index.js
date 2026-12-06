@@ -760,7 +760,7 @@ app.get('/api/restaurants/:inviteCode', (req, res) => {
 // uses the restaurant id from the token, so a manager can only ever see their own code
 app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
     const restaurant = dataBase.prepare(
-        'SELECT restaurantName, restaurantType, currency, inviteCode FROM restaurants WHERE id = ?'
+        "SELECT restaurantName, restaurantType, currency, inviteCode, IFNULL(restaurantMenus.menu, '') AS menu FROM restaurants LEFT JOIN restaurantMenus ON restaurantMenus.restaurantId = restaurants.id WHERE restaurants.id = ?"
     ).get(req.user.restaurantId);
 
     if (!restaurant) {
@@ -795,6 +795,8 @@ app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
 // the manager can change the restaurant name, type and currency
 app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
     const { restaurantName, restaurantType, currency } = req.body;
+    // what you serve is optional, it helps the recipe assistant
+    const menu = typeof req.body.menu === 'string' ? req.body.menu.trim() : '';
 
     if (!restaurantName || !restaurantName.trim() || !restaurantType || !currency) {
         return res.status(400).json({ error: 'Please fill in all of your restaurant details' });
@@ -802,6 +804,10 @@ app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
 
     if (restaurantName.trim().length > 60) {
         return res.status(400).json({ error: 'Restaurant name must be 60 characters or less' });
+    }
+
+    if (menu.length > 200) {
+        return res.status(400).json({ error: 'What you serve must be 200 characters or less' });
     }
 
     // only allow the same choices as the sign up page
@@ -815,7 +821,16 @@ app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
         'UPDATE restaurants SET restaurantName = ?, restaurantType = ?, currency = ? WHERE id = ?'
     ).run(restaurantName.trim(), restaurantType, currency, req.user.restaurantId);
 
-    res.json({ message: 'Restaurant details saved', restaurantName: restaurantName.trim(), currency });
+    // an empty box removes it, so the assistant goes back to working it out
+    if (menu) {
+        dataBase.prepare(
+            'INSERT INTO restaurantMenus (menu, restaurantId) VALUES (?,?) ON CONFLICT(restaurantId) DO UPDATE SET menu = excluded.menu'
+        ).run(menu, req.user.restaurantId);
+    } else {
+        dataBase.prepare('DELETE FROM restaurantMenus WHERE restaurantId = ?').run(req.user.restaurantId);
+    }
+
+    res.json({ message: 'Restaurant details saved', restaurantName: restaurantName.trim(), currency, menu });
 });
 
 // makes a new invite code so an old code stops working
