@@ -65,6 +65,14 @@ export function amountText(amount, unit) {
 // the same categories as the backend and Mouad's design, used by Add food and Edit
 export const categories = ["Fruit & veg", "Dairy & eggs", "Meat & fish", "Bakery", "Cupboard", "Frozen", "Leftovers & ready meals", "Drinks"];
 
+// price for one unit, like "£5.83/kg" or "£0.75/item"
+// food bought in grams shows the price per kg, because a price per gram rounds to £0.01
+export function unitPriceText(totalPrice, quantity, unit) {
+    if (unit === "g") return `${moneyFormat((totalPrice / quantity) * 1000)}/kg`;
+    const names = { kg: "kg", items: "item", servings: "serving" };
+    return `${moneyFormat(totalPrice / quantity)}/${names[unit] || unit}`;
+}
+
 // the household waste reasons from the design, the same list as the backend
 export const houseReasons = ["Forgot about it", "Cooked too much", "Spoiled", "Expired"];
 

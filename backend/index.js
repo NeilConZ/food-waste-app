@@ -524,11 +524,19 @@ app.put('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
 // deletes a pack that was added by mistake
 // waste already recorded from it stays, so the waste history is still right
 app.delete('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const pack = dataBase.prepare('SELECT foodItem FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
     const result = dataBase.prepare('DELETE FROM houseFoodPurchases WHERE id = ? AND userId = ?').run(Number(req.params.id), req.user.id);
 
     // changes is 0 when there was no pack with that id for this user
     if (result.changes === 0) {
         return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    // if that was the last pack of this food, take it off the food list too
+    // otherwise it stays on Home as "None left" even though it was deleted
+    const packsLeft = dataBase.prepare('SELECT COUNT(*) AS total FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ?').get(pack.foodItem, req.user.id);
+    if (packsLeft.total === 0) {
+        dataBase.prepare('DELETE FROM houseFoodItems WHERE foodItem = ? COLLATE NOCASE AND userId = ?').run(pack.foodItem, req.user.id);
     }
 
     res.json({ message: 'Food deleted.' });

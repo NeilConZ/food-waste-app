@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert } from "lucide-react";
-import { authorizationHeaders, shortDate } from "./api";
+import { authorizationHeaders, shortDate, unitPriceText } from "./api";
 import Layout from "./Layout";
 
 // the household records food they have bought and sees the purchase history
@@ -126,7 +126,7 @@ function HousePurchases() {
                                        <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
                                        <td>{purchase.useByDate ? shortDate(purchase.useByDate) : "-"}</td>
-                                       <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
+                                       <td>{unitPriceText(purchase.totalPrice, purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>£{purchase.totalPrice.toFixed(2)}</td>
                                     </tr>
                                 ))}

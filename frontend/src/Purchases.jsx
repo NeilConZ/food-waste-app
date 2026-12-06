@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert } from "lucide-react";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, unitPriceText } from "./api";
 import Layout from "./Layout";
 
 // the manager records food the restaurant has bought and sees the purchase history
@@ -170,7 +170,7 @@ function Purchases() {
                                        <td>{purchase.foodItem}</td>
                                        <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
-                                       <td>{moneyFormat(purchase.totalPrice / purchase.foodQuantity)}</td>
+                                       <td>{unitPriceText(purchase.totalPrice, purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>{moneyFormat(purchase.totalPrice)}</td>
                                     </tr>
                                 ))}

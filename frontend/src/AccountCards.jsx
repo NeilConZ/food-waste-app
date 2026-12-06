@@ -46,6 +46,7 @@ function AccountCards() {
 
         // the top bar reads the name from here
         localStorage.setItem("userName", data.userName);
+        window.dispatchEvent(new Event("namechange"));
         setNameMessage("Name saved");
     }
 

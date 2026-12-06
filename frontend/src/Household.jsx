@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, foodStatus, shortDate } from "./api";
+import { amountText, authorizationHeaders, foodStatus, shortDate, unitPriceText } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 import WasteGoal from "./WasteGoal";
@@ -176,7 +176,7 @@ function Household(){
                                        <td>{purchase.foodItem}</td>
                                        <td>{amountText(purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
-                                       <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
+                                       <td>{unitPriceText(purchase.totalPrice, purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>£{purchase.totalPrice.toFixed(2)}</td>
                                     </tr>
                                 ))}

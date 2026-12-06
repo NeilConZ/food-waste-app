@@ -2404,6 +2404,11 @@ a.food-row:focus-visible {
   gap: 8px;
 }
 
+/* keeps a header button on the right, even on phones where the page title is hidden */
+.header-end {
+  margin-left: auto;
+}
+
 /* export sheet */
 .export-format {
   display: flex;

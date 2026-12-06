@@ -10,7 +10,7 @@ import { authorizationHeaders } from "./api";
 //on a phone the side menu turns into the bottom tab bar
 function Layout ({ title, children}) {
     const navigate = useNavigate()
-    const userName = localStorage.getItem("userName") || "";
+    const [userName, setUserName] = useState(localStorage.getItem("userName") || "");
     const userRole = localStorage.getItem("userRole");
     const restaurantName = localStorage.getItem("restaurantName");
     const workArea = localStorage.getItem("workArea");
@@ -30,6 +30,15 @@ function Layout ({ title, children}) {
             })
             .catch(() => {});
     }, [userRole, householdName]);
+
+    // Settings sends this when the name is changed, so the top bar shows the new name straight away
+    useEffect(() => {
+        function nameChanged() {
+            setUserName(localStorage.getItem("userName") || "");
+        }
+        window.addEventListener("namechange", nameChanged);
+        return () => window.removeEventListener("namechange", nameChanged);
+    }, []);
 
     // displays initals in the top bar
     const initials = userName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();

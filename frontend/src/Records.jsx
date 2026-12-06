@@ -49,7 +49,7 @@ function Records() {
         <Layout title="Records">
             <div className="page-header">
                 <h1>Records</h1>
-                <button type="button" className="button button-outline button-small" onClick={() => { setExported(""); setExporting(true); }} disabled={recordsShown.length === 0}><Download size={18} /> Export</button>
+                <button type="button" className="button button-outline button-small header-end" onClick={() => { setExported(""); setExporting(true); }} disabled={recordsShown.length === 0}><Download size={18} /> Export</button>
             </div>
             <p className="page-note">{recordsShown.length} {recordsShown.length === 1 ? "record" : "records"}, {moneyFormat(totalCost)} in total.</p>
             {exported && <div className="found-message"><Check size={18} /> Export ready · {exported}</div>}
