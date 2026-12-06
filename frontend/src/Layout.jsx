@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package} from "lucide-react"
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package, CircleHelp} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
 
@@ -77,6 +77,9 @@ function Layout ({ title, children}) {
         ];
     }
 
+    // each account type has its own settings page
+    const settingsPage = userRole === "manager" ? "/restaurant/manager/settings" : userRole === "staff" ? "/restaurant/staff/settings" : "/household/settings";
+
     // the grey part before the page name, like "Mouad's household / Home"
     const place = restaurantName || householdName || "CashCrumb";
 
@@ -117,9 +120,10 @@ function Layout ({ title, children}) {
                         {/* log out lives under your name now, like a normal account menu */}
                         {menuOpen && (
                             <div className="user-menu">
-                                {/* only managers have restaurant settings */}
-                                {userRole === "manager" && (
-                                    <button onClick={() => navigate("/restaurant/manager/settings")}><Cog size={18} /> Settings</button>
+                                {/* settings for everyone, help for households, staff and managers have Guidance in the menu */}
+                                <button onClick={() => navigate(settingsPage)}><Cog size={18} /> Settings</button>
+                                {userRole === "household" && (
+                                    <button onClick={() => navigate("/household/help")}><CircleHelp size={18} /> Help</button>
                                 )}
                                 <button onClick={logOut}><LogOut size={18} /> Log out</button>
                             </div>

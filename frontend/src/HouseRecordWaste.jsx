@@ -1,16 +1,21 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Plus } from "lucide-react";
-import { authorizationHeaders } from "./api";
+import { amountText, authorizationHeaders, houseReasons } from "./api";
 import Layout from "./Layout";
 
 
 //staff page which allows users to input food waste through form   
 // the household version of the staff page, it logs food the household has thrown away
 function HouseRecordWaste() {
+    // "Record as waste" on a food page puts the food and the pack in the address
+    const [searchParams] = useSearchParams();
+    const packId = searchParams.get("pack");
+    const [pack, setPack] = useState(null);
+
     // will remember and update what is typed in the food item input box
-    const [foodItem, setFoodItem] = useState('');
+    const [foodItem, setFoodItem] = useState(searchParams.get("item") || '');
     const [foodQuantity, setFoodQuantity] = useState('');
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
@@ -20,7 +25,8 @@ function HouseRecordWaste() {
     // what was just saved, so we can show the "Waste recorded" screen
     const [saved, setSaved] = useState(null);
 
-    const navigate = useNavigate();
+    // today, so the date box can not go past it
+    const today = new Date().toISOString().slice(0, 10);
 
     // gets the items this household has bought and how much is left, for the dropdown
     function loadFoodItems() {
@@ -34,8 +40,37 @@ function HouseRecordWaste() {
         loadFoodItems();
     }, []);
 
+    // the pack from the food page, used for the All and Half buttons
+    useEffect(() => {
+        if (!packId) return;
+        fetch(`http://localhost:3001/api/housePurchases/${packId}`, {headers: authorizationHeaders()})
+        .then((result) => result.ok ? result.json() : null)
+        .then((data) => setPack(data));
+    }, [packId]);
+
+    // when the food came from the address, set its unit once the items have loaded
+    useEffect(() => {
+        if (foodItem !== "" && wasteUnit === "") {
+            const item = foodItems.find((i) => i.foodItem === foodItem);
+            if (item) setWasteUnit(item.foodUnit);
+        }
+    }, [foodItems]);
+
+    // only food that still has some left can be thrown away
+    const foodLeft = foodItems.filter((item) => item.remainingStock > 0);
+
     // all the details of the item picked in the dropdown
     const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
+
+    // the All and Half buttons from the design use the pack if there is one, if not all of that food
+    const packFits = pack && selectedItem && pack.foodItem === selectedItem.foodItem;
+    const allAmount = selectedItem ? (packFits ? pack.quantityLeft : selectedItem.remainingStock) : 0;
+    const halfAmount = Math.round((allAmount / 2) * 1000) / 1000;
+
+    function pickAmount(amount) {
+        setFoodQuantity(String(amount));
+        setWasteUnit(selectedItem.foodUnit);
+    }
 
     // kg and g can be swapped, anything else like items or servings must use its own unit
     let unitOptions = [];
@@ -83,7 +118,7 @@ function HouseRecordWaste() {
         const result = await fetch ('http://localhost:3001/api/houseWaste', {
             method: 'POST',
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined }),
         
 
         });
@@ -170,11 +205,25 @@ function HouseRecordWaste() {
                 }}>
                     <option value="">Pick an item</option>
                     {/* one option for every item the household has bought */}
-                    {foodItems.map((item) => (
+                    {foodLeft.map((item) => (
                         <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
                     ))}
                 </select>
             </div>
+
+            {/* quick amounts like figma H12, Other means typing it in */}
+            {selectedItem && allAmount > 0 && (
+                <div className="field">
+                    <span className="field-label">How much?</span>
+                    <div className="quick-buttons">
+                        <button type="button" className={Number(foodQuantity) === allAmount && wasteUnit === selectedItem.foodUnit ? "quick-button active" : "quick-button"} onClick={() => pickAmount(allAmount)}>All · {amountText(allAmount, selectedItem.foodUnit)}</button>
+                        {halfAmount > 0 && halfAmount !== allAmount && (
+                            <button type="button" className={Number(foodQuantity) === halfAmount && wasteUnit === selectedItem.foodUnit ? "quick-button active" : "quick-button"} onClick={() => pickAmount(halfAmount)}>Half · {amountText(halfAmount, selectedItem.foodUnit)}</button>
+                        )}
+                        <button type="button" className="quick-button" onClick={() => { setFoodQuantity(""); document.getElementById("waste-quantity").focus(); }}>Other</button>
+                    </div>
+                </div>
+            )}
 
             <div className="two-columns">
                 <div className="field">
@@ -207,12 +256,7 @@ function HouseRecordWaste() {
                 <label htmlFor="waste-reason">Reason</label>
                 <select id="waste-reason" value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
                     <option value="">Choose a reason</option>
-                    <option value="Moldy">Moldy</option>
-                    <option value="Expired">Expired</option>
-                    <option value="Burnt">Burnt</option>
-                    <option value="Undercooked">Undercooked</option>
-                    <option value="Returned by customer">Returned by customer</option>
-                    <option value="Damaged">Damaged</option>
+                    {houseReasons.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
                 </select>
             </div>
 
@@ -223,7 +267,7 @@ function HouseRecordWaste() {
 
             <div className="field">
                 <label htmlFor="waste-date">Date</label>
-                <input id="waste-date" type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+                <input id="waste-date" type="date" max={today} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
             </div>
 
             <button type="submit" className="button button-green">Record waste</button>

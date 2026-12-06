@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CircleCheck, Clock, Utensils } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, TriangleAlert, Utensils } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, recipeTag } from "./api";
 import LogoIcon from "./logo-icon.png";
 
 // recipe assistant chat for households and managers, based on figma H15 to H23 and M12
@@ -118,7 +118,7 @@ function Recipes() {
                         {openRecipe.ingredients.map((part, index) => (
                             <div className="recipe-row" key={index}>
                                 <span>{part.amount ? `${part.name} · ${part.amount}` : part.name}</span>
-                                {part.inStock && <span className="food-tag food-tag-green"><CircleCheck size={14} /> In My Food</span>}
+                                {part.inStock && <FoodTag daysLeft={part.daysLeft} />}
                             </div>
                         ))}
                     </div>
@@ -164,8 +164,8 @@ function Recipes() {
                                             </div>
                                             {recipe.uses.length > 0 && (
                                                 <div className="food-tags">
-                                                    {recipe.uses.map((name) => (
-                                                        <span className="food-tag food-tag-green" key={name}><CircleCheck size={14} /> {name}</span>
+                                                    {recipe.uses.map((item) => (
+                                                        <FoodTag key={item.name} daysLeft={item.daysLeft} name={item.name} />
                                                     ))}
                                                 </div>
                                             )}
@@ -215,6 +215,18 @@ function Recipes() {
             </div>
         </Layout>
     );
+}
+
+// a tag for food the user has, amber if it needs using soon like figma H16 and H23
+// with a name it shows "Chicken thighs · use by today", without one just "Use by today"
+function FoodTag({ daysLeft, name }) {
+    const tag = recipeTag(daysLeft);
+    if (!tag.soon) {
+        return <span className="food-tag food-tag-green"><CircleCheck size={14} /> {name || tag.text}</span>;
+    }
+    const icon = daysLeft === 0 ? <TriangleAlert size={14} /> : <Clock size={14} />;
+    const classes = daysLeft === 0 ? "food-tag food-tag-amber food-tag-warning" : "food-tag food-tag-amber";
+    return <span className={classes}>{icon} {name ? `${name} · ${tag.text.toLowerCase()}` : tag.text}</span>;
 }
 
 // "30 min · serves 2"

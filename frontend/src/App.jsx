@@ -23,6 +23,9 @@ import Settings from "./Settings";
 import Insights from "./Insights";
 import MyFood from "./MyFood";
 import FoodItem from "./FoodItem";
+import HouseSettings from "./HouseSettings";
+import HouseHelp from "./HouseHelp";
+import StaffSettings from "./StaffSettings";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -98,11 +101,14 @@ function App() {
             <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />
             <Route path="/household/houseAnalytics" element={<PageProtected roles= {["household"]}><HouseAnalytics /></PageProtected>} />
             <Route path="/household/recipes" element={<PageProtected roles= {["household"]}><Recipes /></PageProtected>} />
+            <Route path="/household/settings" element={<PageProtected roles= {["household"]}><HouseSettings /></PageProtected>} />
+            <Route path="/household/help" element={<PageProtected roles= {["household"]}><HouseHelp /></PageProtected>} />
             {/* old restaurant page link goes to the welcome page now, the rest need the right role */}
             <Route path="/restaurant" element={<Navigate to="/" replace />} />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
             <Route path="/restaurant/staff/record" element={<PageProtected roles= {["staff", "manager"]}><RecordWaste /></PageProtected>} />
             <Route path="/restaurant/staff/records" element={<PageProtected roles= {["staff", "manager"]}><MyRecords /></PageProtected>} />
+            <Route path="/restaurant/staff/settings" element={<PageProtected roles= {["staff"]}><StaffSettings /></PageProtected>} />
             <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
             <Route path="/restaurant/manager/records" element={<PageProtected roles= {["manager"]}><Records/></PageProtected>} />

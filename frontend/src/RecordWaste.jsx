@@ -245,7 +245,7 @@ function RecordWaste() {
 
                     <div className="field">
                         <label>Date</label>
-                        <input type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+                        <input type="date" max={new Date().toISOString().slice(0, 10)} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
                     </div>
 
                     <button type="submit" className="button button-green">Submit</button>

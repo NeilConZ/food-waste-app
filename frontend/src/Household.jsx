@@ -5,6 +5,7 @@ import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { amountText, authorizationHeaders, foodStatus, shortDate } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
+import WasteGoal from "./WasteGoal";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
@@ -54,10 +55,22 @@ function Household(){
     const firstName = (localStorage.getItem("userName") || "").split(" ")[0];
     const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-    // what has been thrown away so far, from the waste records
-    const wasteCost = Array.isArray(wasteRecords)
-        ? wasteRecords.reduce((total, record) => total + record.foodQuantity * record.unitPrice, 0)
-        : 0;
+    // waste this month and last month, like the "Wasted this month" card in the design
+    const now = new Date();
+    const monthStart = now.toISOString().slice(0, 8) + "01";
+    const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+    const lastMonthStart = lastMonthDate.toISOString().slice(0, 8) + "01";
+    const lastMonthName = lastMonthDate.toLocaleDateString("en-GB", { month: "long" });
+    let wasteCost = 0;
+    let lastMonthCost = 0;
+    if (Array.isArray(wasteRecords)) {
+        for (const record of wasteRecords) {
+            const cost = record.foodQuantity * record.unitPrice;
+            if (record.wasteDate >= monthStart) wasteCost += cost;
+            else if (record.wasteDate >= lastMonthStart) lastMonthCost += cost;
+        }
+    }
+    const monthChange = wasteCost - lastMonthCost;
 
     // food to use soon
     const useSoon = purchases
@@ -118,10 +131,21 @@ function Household(){
                     ))}
                 </div>
 
-                <div className="card">
-                    <small>Wasted so far</small>
-                    <p className="big-money">£{wasteCost.toFixed(2)}</p>
-                    <Link to="/household/houseAnalytics" className="text-button"><ArrowRight size={18} /> See analytics</Link>
+                <div className="home-side">
+                    <WasteGoal />
+
+                    <div className="card">
+                        <small>Wasted this month</small>
+                        <p className="big-money">£{wasteCost.toFixed(2)}</p>
+                        {lastMonthCost > 0 && (
+                            <p className="subtext">
+                                {monthChange <= 0
+                                    ? `£${Math.abs(monthChange).toFixed(2)} less than ${lastMonthName}`
+                                    : `£${monthChange.toFixed(2)} more than ${lastMonthName}`}
+                            </p>
+                        )}
+                        <Link to="/household/houseAnalytics" className="text-button"><ArrowRight size={18} /> See analytics</Link>
+                    </div>
                 </div>
             </div>
 
@@ -146,7 +170,8 @@ function Household(){
                                 </tr>
                             </thead>
                             <tbody>
-                                {purchases.map((purchase) => (
+                                {/* only the newest 5, View all opens the rest */}
+                                {purchases.slice(0, 5).map((purchase) => (
                                     <tr key={purchase.id}>
                                        <td>{purchase.foodItem}</td>
                                        <td>{amountText(purchase.foodQuantity, purchase.foodUnit)}</td>

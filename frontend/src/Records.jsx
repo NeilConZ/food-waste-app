@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Layout from "./Layout";
-import { Check } from "lucide-react";
+import { Check, Download } from "lucide-react";
+import ExportRecords from "./ExportRecords";
 import { authorizationHeaders, moneyFormat, shortDate } from "./api";
 
 // shows the first letters of the users name
@@ -13,6 +14,8 @@ function Records() {
     const [records, setRecords] = useState([]);
     const [reasonFilter, setReasonFilter] = useState("");
     const [personFilter, setPersonFilter] = useState("");
+    const [exporting, setExporting] = useState(false);
+    const [exported, setExported] = useState("");
 
 
     // loads all of the records once when the page opens
@@ -44,8 +47,12 @@ function Records() {
 
     return (
         <Layout title="Records">
-            <h1>Records</h1>
+            <div className="page-header">
+                <h1>Records</h1>
+                <button type="button" className="button button-outline button-small" onClick={() => { setExported(""); setExporting(true); }} disabled={recordsShown.length === 0}><Download size={18} /> Export</button>
+            </div>
             <p className="page-note">{recordsShown.length} {recordsShown.length === 1 ? "record" : "records"}, {moneyFormat(totalCost)} in total.</p>
+            {exported && <div className="found-message"><Check size={18} /> Export ready · {exported}</div>}
             
             {/* if you use a reason button it filters the list and the total */}
             <div className="filter-chips">
@@ -86,6 +93,14 @@ function Records() {
                     </div>
                 ))}
             </div>
+            {/* exports the records that match the filters above */}
+            {exporting && (
+                <ExportRecords
+                    records={recordsShown}
+                    onClose={() => setExporting(false)}
+                    onDone={(fileName) => { setExporting(false); setExported(fileName); }}
+                />
+            )}
         </Layout>
     );
 }

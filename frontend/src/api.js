@@ -64,3 +64,14 @@ export function amountText(amount, unit) {
 
 // the same categories as the backend and Mouad's design, used by Add food and Edit
 export const categories = ["Fruit & veg", "Dairy & eggs", "Meat & fish", "Bakery", "Cupboard", "Frozen", "Leftovers & ready meals", "Drinks"];
+
+// the household waste reasons from the design, the same list as the backend
+export const houseReasons = ["Forgot about it", "Cooked too much", "Spoiled", "Expired"];
+
+// the tag for food in a recipe, like "Use by today" or "2 days left"
+// null days means we do not know the date, so it just shows it is in My Food
+export function recipeTag(daysLeft) {
+    if (daysLeft === 0) return { text: "Use by today", soon: true };
+    if (daysLeft === 1 || daysLeft === 2) return { text: `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`, soon: true };
+    return { text: "In My Food", soon: false };
+}

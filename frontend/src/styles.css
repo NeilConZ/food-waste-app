@@ -2268,3 +2268,148 @@ a.food-row:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* the label above the All / Half buttons and the goal chips */
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text);
+}
+.quick-button.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--white);
+}
+
+/* waste log rows open the edit sheet, so they are buttons that look like rows */
+.row-button {
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.row-button:first-of-type {
+  border-top: none;
+}
+.row-button:hover {
+  background: var(--grey);
+}
+.row-button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.row-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* three buttons in a sheet: delete on the left, cancel and save */
+.sheet-buttons-three {
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+}
+.sheet-header .subtext {
+  margin: 2px 0 0;
+}
+.confirm-sheet h3 {
+  margin: 0 0 8px;
+}
+.button-red {
+  width: 100%;
+  background: var(--red);
+  color: var(--white);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* home side column with the goal and the monthly waste */
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.goal-card h3 {
+  margin: 0;
+}
+.goal-card .button-small {
+  margin-top: 4px;
+}
+.goal-status {
+  margin: 8px 0 12px;
+  font-weight: 700;
+  color: var(--green-text);
+}
+.goal-status-amber {
+  color: #8a5300;
+}
+.goal-status-red {
+  color: var(--red);
+}
+.goal-status-grey {
+  color: var(--subtext);
+}
+.goal-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.goal-bar-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dark-subtext);
+}
+.goal-bar-row strong {
+  color: var(--text);
+}
+.goal-bars .bar-fill {
+  display: block;
+  background: var(--green);
+}
+.goal-bars .goal-fill-usual {
+  background: #8fa79b;
+}
+.error-text {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* settings */
+.settings-page {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.account-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.account-buttons .button-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* export sheet */
+.export-format {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 2px solid var(--green);
+  border-radius: 6px;
+}

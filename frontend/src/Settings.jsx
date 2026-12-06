@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Check, CircleAlert } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders } from "./api";
+import AccountCards from "./AccountCards";
 
 // manager settings 
 function Settings() {
@@ -69,7 +70,10 @@ function Settings() {
 
     return (
         <Layout title="Settings">
+            <div className="settings-page">
             <h1>Settings</h1>
+
+            <AccountCards />
 
             <form onSubmit={saveDetails} className="card form-card" noValidate>
                 <h3>Restaurant details</h3>
@@ -120,6 +124,7 @@ function Settings() {
                     <span className="invite-code">{inviteCode}</span>
                     <button type="button" className="button button-outline" onClick={newCode}>Make new code</button>
                 </div>
+            </div>
             </div>
         </Layout>
     );
