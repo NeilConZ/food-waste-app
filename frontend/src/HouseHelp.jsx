@@ -22,7 +22,7 @@ function HouseHelp() {
                 </div>
                 <div className="card guide-card">
                     <h3><Utensils size={20} /> Food to use up?</h3>
-                    <p>The <Link to="/household/recipes">recipe assistant</Link> suggests meals with the food that needs eating first.</p>
+                    <p className="guide-text">The <Link to="/household/recipes">recipe assistant</Link> suggests meals with the food that needs eating first.</p>
                 </div>
             </div>
         </Layout>

@@ -5,6 +5,7 @@ import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { amountText, authorizationHeaders, foodStatus, shortDate, unitPriceText } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
+import PurchaseRows from "./PurchaseRows";
 import WasteGoal from "./WasteGoal";
 
 // household home page with the household name, links to other pages, stock and purchases
@@ -89,8 +90,9 @@ function Household(){
                     <p className="subtext">
                         {today}
                         {/* the household details, if this account has them */}
-                        {household && ` · ${household.householdPeople} ${household.householdPeople === 1 ? "person" : "people"}`}
-                        {household && household.useByReminder === 1 && " · Use-by reminders on"}
+                        {/* phones only show the date, like figma H1, there is not room for the rest */}
+                        {household && <span className="phone-hide"> · {household.householdPeople} {household.householdPeople === 1 ? "person" : "people"}</span>}
+                        {household && household.useByReminder === 1 && <span className="phone-hide"> · Use-by reminders on</span>}
                     </p>
                 </div>
                 <div className="header-buttons">
@@ -164,7 +166,8 @@ function Household(){
                 {purchases.length === 0 ? (
                     <p className="subtext list-empty">Nothing bought yet</p>
                 ) : (
-                    <div className="table-scroll">
+                    <>
+                    <div className="table-scroll has-rows">
                         <table className="data-table">
                             <thead>
                                 <tr>
@@ -189,6 +192,8 @@ function Household(){
                             </tbody>
                         </table>
                     </div>
+                    <PurchaseRows purchases={purchases.slice(0, 5)} />
+                    </>
                 )}
             </div>
 

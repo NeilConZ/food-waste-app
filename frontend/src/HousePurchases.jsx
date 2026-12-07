@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Check, CircleAlert } from "lucide-react";
+import { Check, CircleAlert, Plus } from "lucide-react";
 import { authorizationHeaders, shortDate, unitPriceText } from "./api";
 import Layout from "./Layout";
+import PurchaseRows from "./PurchaseRows";
 
 // the household records food they have bought and sees the purchase history
 function HousePurchases() {
@@ -96,6 +97,8 @@ function HousePurchases() {
                     <h1>Purchases</h1>
                     <p className="subtext">{purchases.length} {purchases.length === 1 ? "purchase" : "purchases"}</p>
                 </div>
+                {/* food is added on My Food, this opens the Add food sheet there straight away */}
+                <Link to="/household/myFood?add=1" className="button button-green button-small header-end header-wide"><Plus size={18} /> Add food</Link>
             </div>
 
             {/* purchase history, newest first */}
@@ -107,7 +110,8 @@ function HousePurchases() {
                 {purchases.length === 0 ? (
                     <p className="subtext list-empty">Nothing bought yet</p>
                 ) : (
-                    <div className="table-scroll">
+                    <>
+                    <div className="table-scroll has-rows">
                         <table className="data-table">
                             <thead>
                                 <tr>
@@ -133,6 +137,8 @@ function HousePurchases() {
                             </tbody>
                         </table>
                     </div>
+                    <PurchaseRows purchases={purchases} showUseBy />
+                    </>
                 )}
             </div>
 

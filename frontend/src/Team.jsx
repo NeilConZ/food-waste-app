@@ -7,6 +7,12 @@ function initialsOf(name) {
     return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
 }
 
+// "5 records · last 6 Dec" or "No records yet"
+function recordsText(person) {
+    if (person.totalRecords === 0) return "No records yet";
+    return `${person.totalRecords} ${person.totalRecords === 1 ? "record" : "records"} · last ${shortDate(person.lastRecord)}`;
+}
+
 // manager page with everyone in the restaurant and the invite code for new staff
 function Team() {
     const [team, setTeam] = useState([]);
@@ -46,13 +52,11 @@ function Team() {
                                 <strong>{person.userName}</strong>
                                 {/* managers have no work area, so only staff show one */}
                                 <div className="subtext">{person.userRole === "manager" ? "Manager" : `Staff · ${person.workArea}`}</div>
+                                {/* on a phone the records line goes under the name, there is no room next to it */}
+                                <div className="subtext phone-only-text">{recordsText(person)}</div>
                             </div>
                         </div>
-                        <div className="subtext">
-                            {person.totalRecords === 0
-                                ? "No records yet"
-                                : `${person.totalRecords} ${person.totalRecords === 1 ? "record" : "records"} · last ${shortDate(person.lastRecord)}`}
-                        </div>
+                        <div className="subtext phone-hide">{recordsText(person)}</div>
                     </div>
                 ))}
             </div>

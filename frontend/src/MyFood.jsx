@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, foodStatus, categories } from "./api";
@@ -12,7 +13,9 @@ function MyFood() {
     const [show, setShow] = useState("all");
 
     // the Add food form constants
-    const [adding, setAdding] = useState(false);
+    // the Add food button on Purchases comes here with ?add=1 so the sheet is already open
+    const [searchParams] = useSearchParams();
+    const [adding, setAdding] = useState(searchParams.get("add") === "1");
     const [foodItem, setFoodItem] = useState("");
     const [category, setCategory] = useState("");
     const [foodQuantity, setFoodQuantity] = useState("");

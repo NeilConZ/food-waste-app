@@ -1,7 +1,7 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, CircleAlert, CircleCheck, Plus } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
 import { amountText, authorizationHeaders, houseReasons } from "./api";
 import Layout from "./Layout";
 
@@ -20,6 +20,7 @@ function HouseRecordWaste() {
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [changingDate, setChangingDate] = useState(false);
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
     // what was just saved, so we can show the "Waste recorded" screen
@@ -260,14 +261,23 @@ function HouseRecordWaste() {
                 </select>
             </div>
 
-            <div className="field">
-                <label htmlFor="waste-cost">Estimated cost</label>
-                <input id="waste-cost" value={`£${costEstimated.toFixed(2)}`} readOnly />
-            </div>
+            {/* the date is today unless they press Change, same as the staff form */}
+            {changingDate ? (
+                <div className="field">
+                    <label htmlFor="waste-date">Date</label>
+                    <input id="waste-date" type="date" max={today} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+                </div>
+            ) : (
+                <div className="date-line">
+                    <span><Clock size={16} /> {wasteDate === today ? "Today" : wasteDate}</span>
+                    <button type="button" className="text-button" onClick={() => setChangingDate(true)}>Change</button>
+                </div>
+            )}
 
-            <div className="field">
-                <label htmlFor="waste-date">Date</label>
-                <input id="waste-date" type="date" max={today} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+            {/* the cost works itself out while typing, so it is not a box you can type in */}
+            <div className="cost-row">
+                <span>Estimated cost</span>
+                <strong>£{costEstimated.toFixed(2)}</strong>
             </div>
 
             <button type="submit" className="button button-green">Record waste</button>

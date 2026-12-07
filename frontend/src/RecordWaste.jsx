@@ -239,10 +239,10 @@ function RecordWaste() {
 
                     <Link to ="/restaurant/help" className="help-link"><CircleHelp size={16}/>Which reason?</Link>
 
-                    {/* cost updates itself while typing */}
-                    <div className="field">
-                        <label>Estimated cost</label>
-                        <input value={moneyFormat(costEstimated)} readOnly />
+                    {/* cost updates itself while typing, so it is not a box you can type in */}
+                    <div className="cost-row">
+                        <span>Estimated cost</span>
+                        <strong>{moneyFormat(costEstimated)}</strong>
                     </div>
 
                     {changingDate ? (

@@ -16,6 +16,14 @@ const tips = {
     "Drinks": "Buy smaller bottles of drinks that go off once opened.",
 };
 
+// written out so September is "Sep" like the design, the browser writes "Sept"
+const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// chart axis numbers, pence when the amounts are small, whole pounds when they are big
+function axisMoney(value) {
+    return value < 10 ? `£${value.toFixed(2)}` : `£${Math.round(value)}`;
+}
+
 function money(amount) {
     return `£${amount.toFixed(2)}`;
 }
@@ -44,7 +52,7 @@ function HouseAnalytics() {
     for (let back = 5; back >= 0; back--) {
         const date = new Date(now.getFullYear(), now.getMonth() - back, 1);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-        months.push({ key, label: date.toLocaleDateString("en-GB", { month: "short" }), name: date.toLocaleDateString("en-GB", { month: "long" }), total: 0 });
+        months.push({ key, label: shortMonths[date.getMonth()], name: date.toLocaleDateString("en-GB", { month: "long" }), total: 0 });
     }
     records.forEach((record) => {
         const month = months.find((m) => record.wasteDate.startsWith(m.key));
@@ -113,7 +121,7 @@ function HouseAnalytics() {
                                 <BarChart data={months} margin={{ top: 20, right: 8, bottom: 0, left: -12 }}>
                                     <CartesianGrid vertical={false} stroke="#e5e5de" />
                                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
-                                    <YAxis tickFormatter={(value) => `£${value}`} tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
+                                    <YAxis tickFormatter={axisMoney} tickCount={4} tick={{ fontSize: 11, fill: "#5e6b64" }} axisLine={false} tickLine={false} />
                                     <Tooltip formatter={(value) => money(value)} />
                                     <Bar dataKey="total" name="Wasted" barSize={30} radius={[2, 2, 0, 0]}>
                                         {/* this month is amber like the design, the others are green */}

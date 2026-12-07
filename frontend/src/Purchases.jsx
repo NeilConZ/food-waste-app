@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, CircleAlert } from "lucide-react";
 import { authorizationHeaders, moneyFormat, shortDate, unitPriceText } from "./api";
 import Layout from "./Layout";
+import PurchaseRows from "./PurchaseRows";
 
 // the manager records food the restaurant has bought and sees the purchase history
 function Purchases() {
@@ -129,7 +130,8 @@ function Purchases() {
                     </div>
                 </div>
 
-                <div className="two-columns">
+                {/* on a phone the date box was cut off next to the price, so these two stack */}
+                <div className="two-columns stack-on-phone">
                     <div className="field">
                         <label htmlFor="buy-price">Price paid ({currencySymbol})</label>
                         <input id="buy-price" type="number" step= {0.01} placeholder="0.00" value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
@@ -153,7 +155,8 @@ function Purchases() {
                 {purchases.length === 0 ? (
                     <p className="subtext list-empty">Nothing bought yet</p>
                 ) : (
-                    <div className="table-scroll">
+                    <>
+                    <div className="table-scroll has-rows">
                         <table className="data-table">
                             <thead>
                                 <tr>
@@ -177,6 +180,8 @@ function Purchases() {
                             </tbody>
                         </table>
                     </div>
+                    <PurchaseRows purchases={purchases} />
+                    </>
                 )}
             </div>
 

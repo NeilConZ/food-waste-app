@@ -2046,6 +2046,10 @@ a.food-row:focus-visible {
 
 /* the top bar lines up with the page content on big screens */
 .topbar {
+  /* stays at the top when the page scrolls, so the page name and account menu are always there */
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2067,9 +2071,22 @@ a.food-row:focus-visible {
   max-width: none;
   margin-bottom: 0;
 }
-@media (min-width: 900px) {
+/* the form and the table only sit side by side on a wide screen, on a tablet the table got squashed */
+@media (min-width: 1200px) {
   .purchase-layout {
     grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
+/* phones get the purchase list, everything bigger keeps the table */
+.purchase-rows {
+  display: none;
+}
+@media (max-width: 768px) {
+  .table-scroll.has-rows {
+    display: none;
+  }
+  .purchase-rows {
+    display: block;
   }
 }
 
@@ -2784,6 +2801,35 @@ a.food-row:focus-visible {
 .sheet-delete {
   margin: 0 0 12px;
   padding-left: 0;
+}
+
+/* things only for phones or only for bigger screens */
+.phone-only-text {
+  display: none;
+}
+@media (max-width: 768px) {
+  .phone-hide {
+    display: none;
+  }
+  .phone-only-text {
+    display: block;
+  }
+  .two-columns.stack-on-phone {
+    grid-template-columns: 1fr;
+  }
+}
+/* text in a guide card with a link in it, the normal card text is a flex row for its icon */
+.guide-card p.guide-text {
+  display: block;
+}
+
+/* a clear outline for people using the keyboard, it does not show for mouse clicks */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
 }
 
 /* export sheet */

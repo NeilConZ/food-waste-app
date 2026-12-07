@@ -110,7 +110,7 @@ function Analytics() {
                                 <ResponsiveContainer>
                                     <BarChart data={weeks} margin={{ top: 10, right: 8, bottom: 0, left: -8 }}>
                                         <CartesianGrid vertical={false} stroke="#e5e5de" />
-                                        <XAxis dataKey="label" tick={axis} axisLine={false} tickLine={false} />
+                                        <XAxis dataKey="label" tick={axis} axisLine={false} tickLine={false} minTickGap={6} />
                                         <YAxis tickFormatter={(value) => moneyFormat(value).replace(/\.00$/, "")} tick={axis} axisLine={false} tickLine={false} />
                                         <Tooltip formatter={(value) => moneyFormat(value)} labelFormatter={(label) => `Week of ${label}`} />
                                         <Bar dataKey="total" name="Cost" barSize={22} radius={[2, 2, 0, 0]}>

@@ -214,7 +214,7 @@ function Manager() {
                             <span className="avatar avatar-small">{initialsOf(record.userName)}</span>
                             <div>
                                 <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
-                                <div className="subtext">{record.userName} · {record.wasteReason} · {shortDate(record.wasteDate)}</div>
+                                <div className="subtext">{(record.userName || "").split(" ")[0]} · {record.wasteReason} · {shortDate(record.wasteDate)}</div>
                             </div>
                         </div>
                         <strong>{moneyFormat(recordCost(record))}</strong>
