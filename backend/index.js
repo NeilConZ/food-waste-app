@@ -76,6 +76,13 @@ function onlyRestaurant(req,res,next) {
     next();
 }
 
+// true if a date like 2026-12-07 is after today
+// you can not throw food away tomorrow
+function isFutureDate(date) {
+    const today = new Date().toISOString().slice(0, 10);
+    return String(date).slice(0, 10) > today;
+}
+
 // a quick check to see if the server is running
 app.get('/api/health', (req, res) => {
     res.json({ ok: true});
@@ -95,8 +102,12 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
     if (!Number.isFinite(Number(foodQuantity))) {
         return res.status(400).json({ error: 'Quantity entered must be a number'})
     }
-      
-   
+
+    if (isFutureDate(wasteDate)) {
+        return res.status(400).json({ error: 'The date can not be in the future.' });
+    }
+
+
     // the item must have been bought first, that is where the unit and price come from
     const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM foodItems WHERE foodItem = ? AND restaurantId = ?').get(foodItem, req.user.restaurantId);
 
@@ -165,6 +176,121 @@ app.get('/api/waste/mine', tokenCheck, onlyRestaurant, (req, res) => {
 });
 
 
+// the restaurant waste reasons, the same list as the record waste form
+const restaurantReasons = ['Preparation waste', 'Spoiled', 'Expired', 'Incorrect order', 'Overproduction', 'Customer leftovers'];
+
+// finds a waste record this person is allowed to change
+// managers can change any record in their restaurant, staff only their own from today or yesterday
+function recordYouCanEdit(req) {
+    const record = dataBase.prepare('SELECT * FROM wasteRecords WHERE id = ? AND restaurantId = ?').get(Number(req.params.id), req.user.restaurantId);
+    if (!record) return null;
+    if (req.user.userRole === 'manager') return record;
+
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (record.userId === req.user.id && record.wasteDate >= yesterday) return record;
+    return null;
+}
+
+// changes the amount or reason of a restaurant waste record
+// stock is worked out from purchases take away waste, so it updates by itself
+app.put('/api/waste/:id', tokenCheck, onlyRestaurant, (req, res) => {
+    const { foodQuantity, wasteUnit, wasteReason } = req.body;
+    const record = recordYouCanEdit(req);
+
+    if (!record) {
+        return res.status(404).json({ error: 'Record not found, or you can not change it any more.' });
+    }
+
+    if (!foodQuantity || !Number.isFinite(Number(foodQuantity)) || Number(foodQuantity) <= 0) {
+        return res.status(400).json({ error: 'Please enter a quantity above 0.' });
+    }
+
+    // old records can have a reason from before, but a change has to use the list
+    if (!restaurantReasons.includes(wasteReason)) {
+        return res.status(400).json({ error: 'Please choose a reason.' });
+    }
+
+    let newQuantity = Number(foodQuantity);
+    if (wasteUnit && wasteUnit !== record.foodUnit) {
+        if (wasteUnit === 'g' && record.foodUnit === 'kg') {
+            newQuantity = newQuantity / 1000;
+        } else if (wasteUnit === 'kg' && record.foodUnit === 'g') {
+            newQuantity = newQuantity * 1000;
+        } else {
+            return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
+        }
+    }
+    newQuantity = Math.round(newQuantity * 1000) / 1000;
+
+    // wasting more than before needs that much more in stock
+    const difference = newQuantity - record.foodQuantity;
+    if (difference > 0) {
+        const stock = dataBase.prepare(`
+            SELECT
+                (SELECT IFNULL(SUM(foodQuantity), 0) FROM foodPurchases WHERE foodItem = ? COLLATE NOCASE AND restaurantId = ?)
+              - (SELECT IFNULL(SUM(foodQuantity), 0) FROM wasteRecords WHERE foodItem = ? COLLATE NOCASE AND restaurantId = ?)
+                AS remainingStock
+        `).get(record.foodItem, req.user.restaurantId, record.foodItem, req.user.restaurantId);
+
+        if (difference > stock.remainingStock) {
+            return res.status(400).json({ error: `Only ${Math.round(stock.remainingStock * 1000) / 1000} ${record.foodUnit} more left in stock.` });
+        }
+    }
+
+    dataBase.prepare('UPDATE wasteRecords SET foodQuantity = ?, wasteReason = ? WHERE id = ?').run(newQuantity, wasteReason, record.id);
+    res.json({ ...record, foodQuantity: newQuantity, wasteReason });
+});
+
+// deletes a restaurant waste record, totals and trends update because they are worked out from the records
+app.delete('/api/waste/:id', tokenCheck, onlyRestaurant, (req, res) => {
+    const record = recordYouCanEdit(req);
+
+    if (!record) {
+        return res.status(404).json({ error: 'Record not found, or you can not change it any more.' });
+    }
+
+    dataBase.prepare('DELETE FROM wasteRecords WHERE id = ?').run(record.id);
+    res.json({ message: 'Record deleted.' });
+});
+
+// the team waste less goal, figma M17, a usual week is the average of the 4 weeks before this one
+app.get('/api/teamGoal', tokenCheck, onlyManager, (req, res) => {
+    const goal = dataBase.prepare('SELECT goalPercent FROM teamGoals WHERE restaurantId = ?').get(req.user.restaurantId);
+
+    const thisWeek = dataBase.prepare("SELECT date('now', '-6 days', 'weekday 1') AS monday").get().monday;
+    const fourWeeksBefore = dataBase.prepare("SELECT date(?, '-28 days') AS monday").get(thisWeek).monday;
+
+    const usual = dataBase.prepare(
+        'SELECT IFNULL(SUM(foodQuantity * unitPrice), 0) / 4 AS cost FROM wasteRecords WHERE restaurantId = ? AND wasteDate >= ? AND wasteDate < ?'
+    ).get(req.user.restaurantId, fourWeeksBefore, thisWeek).cost;
+
+    const soFar = dataBase.prepare(
+        'SELECT IFNULL(SUM(foodQuantity * unitPrice), 0) AS cost FROM wasteRecords WHERE restaurantId = ? AND wasteDate >= ?'
+    ).get(req.user.restaurantId, thisWeek).cost;
+
+    res.json({
+        goalPercent: goal ? goal.goalPercent : null,
+        usualWeek: Math.round(usual * 100) / 100,
+        thisWeek: Math.round(soFar * 100) / 100,
+        weekStart: thisWeek,
+    });
+});
+
+// restaurants pick 5, 10 or 20 percent, smaller steps than a household because the amounts are bigger
+app.put('/api/teamGoal', tokenCheck, onlyManager, (req, res) => {
+    const goalPercent = Number(req.body.goalPercent);
+
+    if (![5, 10, 20].includes(goalPercent)) {
+        return res.status(400).json({ error: 'Please pick 5%, 10% or 20%.' });
+    }
+
+    dataBase.prepare(
+        'INSERT INTO teamGoals (goalPercent, restaurantId) VALUES (?,?) ON CONFLICT(restaurantId) DO UPDATE SET goalPercent = excluded.goalPercent'
+    ).run(goalPercent, req.user.restaurantId);
+
+    res.json({ goalPercent });
+});
+
 // total waste cost for each week, used for the chart
 // the reason is optional, if it is empty every reason is counted
 app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
@@ -198,8 +324,15 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     if (!Number.isFinite(Number(foodQuantity))) {
         return res.status(400).json({ error: 'Quantity entered must be a number'})
     }
-      
-   
+
+    if (isFutureDate(wasteDate)) {
+        return res.status(400).json({ error: 'The date can not be in the future.' });
+    }
+
+    if (!houseReasons.includes(wasteReason)) {
+        return res.status(400).json({ error: 'Please choose a reason.' });
+    }
+
     const savedFoodItem = dataBase.prepare('SELECT foodUnit, unitPrice FROM houseFoodItems WHERE foodItem = ? AND userId = ?').get(foodItem, req.user.id);
 
     if (!savedFoodItem) {
@@ -232,13 +365,19 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
         'INSERT INTO houseWasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, userId) VALUES (?,?,?,?,?,?,?)'
     ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.id);
 
-    // take the wasted amount off the packs
-    // the pack the user picked goes first, then the pack with the soonest date
+    takeFromPacks(foodItem, req.user.id, quantityConverted, packId);
+
+    res.json({message: 'waste saved.'});
+});
+
+// takes an amount off the packs of a food
+// the pack the user picked goes first, then the pack with the soonest date
+function takeFromPacks(foodItem, userId, amount, packId) {
     const packs = dataBase.prepare(
         'SELECT id, quantityLeft FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ? AND quantityLeft > 0 ORDER BY id = ? DESC, useByDate'
-    ).all(foodItem, req.user.id, Number(packId) || 0);
+    ).all(foodItem, userId, Number(packId) || 0);
 
-    let amountToTake = quantityConverted;
+    let amountToTake = amount;
     for (const pack of packs) {
         if (amountToTake <= 0) break;
 
@@ -251,14 +390,98 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
 
         amountToTake = amountToTake - taken;
     }
+}
 
-    res.json({message: 'waste saved.'});
-});
+// puts an amount back in the packs, used when a waste record is deleted or made smaller
+// a pack never goes above what was bought
+function giveBackToPacks(foodItem, userId, amount) {
+    const packs = dataBase.prepare(
+        'SELECT id, foodQuantity, quantityLeft FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ? AND quantityLeft < foodQuantity ORDER BY useByDate DESC'
+    ).all(foodItem, userId);
+
+    let amountToGive = amount;
+    for (const pack of packs) {
+        if (amountToGive <= 0) break;
+
+        const room = pack.foodQuantity - pack.quantityLeft;
+        const given = Math.min(room, amountToGive);
+        const newAmount = Math.round((pack.quantityLeft + given) * 1000) / 1000;
+        dataBase.prepare('UPDATE houseFoodPurchases SET quantityLeft = ? WHERE id = ?').run(newAmount, pack.id);
+
+        amountToGive = amountToGive - given;
+    }
+}
 
 // the waste of this household, newest first
 app.get('/api/houseWaste',tokenCheck, onlyHousehold, (req, res) => {
-    const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE userId = ? ORDER BY wasteDate DESC').all(req.user.id);
+    const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE userId = ? ORDER BY wasteDate DESC, id DESC').all(req.user.id);
     res.json(record);
+});
+
+// changes the amount or reason of a waste record
+// the food is put back or taken off the packs so My Food stays right
+app.put('/api/houseWaste/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const { foodQuantity, wasteUnit, wasteReason } = req.body;
+    const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+
+    if (!record) {
+        return res.status(404).json({ error: 'Waste record not found.' });
+    }
+
+    if (!foodQuantity || !Number.isFinite(Number(foodQuantity)) || Number(foodQuantity) <= 0) {
+        return res.status(400).json({ error: 'Please enter a quantity above 0.' });
+    }
+
+    if (!houseReasons.includes(wasteReason)) {
+        return res.status(400).json({ error: 'Please choose a reason.' });
+    }
+
+    // same unit rules as recording waste, kg and g can swap
+    let newQuantity = Number(foodQuantity);
+    if (wasteUnit && wasteUnit !== record.foodUnit) {
+        if (wasteUnit === 'g' && record.foodUnit === 'kg') {
+            newQuantity = newQuantity / 1000;
+        } else if (wasteUnit === 'kg' && record.foodUnit === 'g') {
+            newQuantity = newQuantity * 1000;
+        } else {
+            return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
+        }
+    }
+    newQuantity = Math.round(newQuantity * 1000) / 1000;
+
+    const difference = newQuantity - record.foodQuantity;
+
+    // wasting more than before needs that much more food left
+    if (difference > 0) {
+        const stock = dataBase.prepare(
+            'SELECT IFNULL(SUM(quantityLeft), 0) AS remainingStock FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ?'
+        ).get(record.foodItem, req.user.id);
+
+        if (difference > stock.remainingStock) {
+            return res.status(400).json({ error: `Only ${stock.remainingStock} ${record.foodUnit} more left in stock.` });
+        }
+        takeFromPacks(record.foodItem, req.user.id, difference, 0);
+    } else if (difference < 0) {
+        giveBackToPacks(record.foodItem, req.user.id, -difference);
+    }
+
+    dataBase.prepare('UPDATE houseWasteRecords SET foodQuantity = ?, wasteReason = ? WHERE id = ?').run(newQuantity, wasteReason, record.id);
+
+    res.json({ ...record, foodQuantity: newQuantity, wasteReason });
+});
+
+// deletes a waste record that was a mistake and puts the food back in My Food
+app.delete('/api/houseWaste/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+
+    if (!record) {
+        return res.status(404).json({ error: 'Waste record not found.' });
+    }
+
+    giveBackToPacks(record.foodItem, req.user.id, record.foodQuantity);
+    dataBase.prepare('DELETE FROM houseWasteRecords WHERE id = ?').run(record.id);
+
+    res.json({ message: 'Waste record deleted.' });
 });
 
 // weekly waste cost for the household
@@ -281,6 +504,9 @@ app.get('/api/houseWaste/trends',tokenCheck, onlyHousehold, (req, res) => {
 
 // the food categories from Mouad's design, used by Add food and Edit
 const categories = ['Fruit & veg', 'Dairy & eggs', 'Meat & fish', 'Bakery', 'Cupboard', 'Frozen', 'Leftovers & ready meals', 'Drinks'];
+
+// the household waste reasons from the design, restaurants have their own list
+const houseReasons = ['Forgot about it', 'Cooked too much', 'Spoiled', 'Expired'];
 
 //HOUSEHLODPURCHASES
 // a household buys some food
@@ -413,11 +639,19 @@ app.put('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
 // deletes a pack that was added by mistake
 // waste already recorded from it stays, so the waste history is still right
 app.delete('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
+    const pack = dataBase.prepare('SELECT foodItem FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
     const result = dataBase.prepare('DELETE FROM houseFoodPurchases WHERE id = ? AND userId = ?').run(Number(req.params.id), req.user.id);
 
     // changes is 0 when there was no pack with that id for this user
     if (result.changes === 0) {
         return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    // if that was the last pack of this food, take it off the food list too
+    // otherwise it stays on Home as "None left" even though it was deleted
+    const packsLeft = dataBase.prepare('SELECT COUNT(*) AS total FROM houseFoodPurchases WHERE foodItem = ? COLLATE NOCASE AND userId = ?').get(pack.foodItem, req.user.id);
+    if (packsLeft.total === 0) {
+        dataBase.prepare('DELETE FROM houseFoodItems WHERE foodItem = ? COLLATE NOCASE AND userId = ?').run(pack.foodItem, req.user.id);
     }
 
     res.json({ message: 'Food deleted.' });
@@ -641,7 +875,7 @@ app.get('/api/restaurants/:inviteCode', (req, res) => {
 // uses the restaurant id from the token, so a manager can only ever see their own code
 app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
     const restaurant = dataBase.prepare(
-        'SELECT restaurantName, restaurantType, currency, inviteCode FROM restaurants WHERE id = ?'
+        "SELECT restaurantName, restaurantType, currency, inviteCode, IFNULL(restaurantMenus.menu, '') AS menu FROM restaurants LEFT JOIN restaurantMenus ON restaurantMenus.restaurantId = restaurants.id WHERE restaurants.id = ?"
     ).get(req.user.restaurantId);
 
     if (!restaurant) {
@@ -676,6 +910,8 @@ app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
 // the manager can change the restaurant name, type and currency
 app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
     const { restaurantName, restaurantType, currency } = req.body;
+    // what you serve is optional, it helps the recipe assistant
+    const menu = typeof req.body.menu === 'string' ? req.body.menu.trim() : '';
 
     if (!restaurantName || !restaurantName.trim() || !restaurantType || !currency) {
         return res.status(400).json({ error: 'Please fill in all of your restaurant details' });
@@ -683,6 +919,10 @@ app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
 
     if (restaurantName.trim().length > 60) {
         return res.status(400).json({ error: 'Restaurant name must be 60 characters or less' });
+    }
+
+    if (menu.length > 200) {
+        return res.status(400).json({ error: 'What you serve must be 200 characters or less' });
     }
 
     // only allow the same choices as the sign up page
@@ -696,7 +936,16 @@ app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
         'UPDATE restaurants SET restaurantName = ?, restaurantType = ?, currency = ? WHERE id = ?'
     ).run(restaurantName.trim(), restaurantType, currency, req.user.restaurantId);
 
-    res.json({ message: 'Restaurant details saved', restaurantName: restaurantName.trim(), currency });
+    // an empty box removes it, so the assistant goes back to working it out
+    if (menu) {
+        dataBase.prepare(
+            'INSERT INTO restaurantMenus (menu, restaurantId) VALUES (?,?) ON CONFLICT(restaurantId) DO UPDATE SET menu = excluded.menu'
+        ).run(menu, req.user.restaurantId);
+    } else {
+        dataBase.prepare('DELETE FROM restaurantMenus WHERE restaurantId = ?').run(req.user.restaurantId);
+    }
+
+    res.json({ message: 'Restaurant details saved', restaurantName: restaurantName.trim(), currency, menu });
 });
 
 // makes a new invite code so an old code stops working
@@ -728,6 +977,134 @@ app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
 });
 
 
+// changes the household name, people and the use-by reminder from Settings
+app.put('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
+    const { householdName, householdPeople, useByReminder } = req.body;
+
+    if (!householdName || !householdName.trim()) {
+        return res.status(400).json({ error: 'Please enter the name of your household' });
+    }
+
+    if (householdName.trim().length > 60) {
+        return res.status(400).json({ error: 'Household name must be 60 characters or less' });
+    }
+
+    const people = Number(householdPeople);
+    if (!Number.isInteger(people) || people < 1 || people > 5) {
+        return res.status(400).json({ error: 'Please choose how many people live in your household' });
+    }
+
+    dataBase.prepare(
+        'UPDATE households SET householdName = ?, householdPeople = ?, useByReminder = ? WHERE userId = ?'
+    ).run(householdName.trim(), people, useByReminder ? 1 : 0, req.user.id);
+
+    res.json({ householdName: householdName.trim(), householdPeople: people, useByReminder: useByReminder ? 1 : 0 });
+});
+
+//WASTE LESS GOAL
+// the goal is a percent less than a usual week, a usual week is the average of the last 4 full weeks
+app.get('/api/houseGoal', tokenCheck, onlyHousehold, (req, res) => {
+    const goal = dataBase.prepare('SELECT goalPercent FROM houseGoals WHERE userId = ?').get(req.user.id);
+
+    // monday of this week, like 2026-11-30
+    const thisWeek = dataBase.prepare("SELECT date('now', '-6 days', 'weekday 1') AS monday").get().monday;
+    const fourWeeksBefore = dataBase.prepare("SELECT date(?, '-28 days') AS monday").get(thisWeek).monday;
+
+    const usual = dataBase.prepare(
+        'SELECT IFNULL(SUM(foodQuantity * unitPrice), 0) / 4 AS cost FROM houseWasteRecords WHERE userId = ? AND wasteDate >= ? AND wasteDate < ?'
+    ).get(req.user.id, fourWeeksBefore, thisWeek).cost;
+
+    const soFar = dataBase.prepare(
+        'SELECT IFNULL(SUM(foodQuantity * unitPrice), 0) AS cost FROM houseWasteRecords WHERE userId = ? AND wasteDate >= ?'
+    ).get(req.user.id, thisWeek).cost;
+
+    res.json({
+        goalPercent: goal ? goal.goalPercent : null,
+        usualWeek: Math.round(usual * 100) / 100,
+        thisWeek: Math.round(soFar * 100) / 100,
+        weekStart: thisWeek,
+    });
+});
+
+// only the three choices from the design
+app.put('/api/houseGoal', tokenCheck, onlyHousehold, (req, res) => {
+    const goalPercent = Number(req.body.goalPercent);
+
+    if (![10, 25, 50].includes(goalPercent)) {
+        return res.status(400).json({ error: 'Please pick 10%, 25% or 50%.' });
+    }
+
+    dataBase.prepare(
+        'INSERT INTO houseGoals (goalPercent, userId) VALUES (?,?) ON CONFLICT(userId) DO UPDATE SET goalPercent = excluded.goalPercent'
+    ).run(goalPercent, req.user.id);
+
+    res.json({ goalPercent });
+});
+
+//ACCOUNT
+// the name and email of whoever is logged in, for the Settings page
+app.get('/api/me', tokenCheck, (req, res) => {
+    const user = dataBase.prepare('SELECT userName, userEmail, userRole FROM users WHERE id = ?').get(req.user.id);
+
+    if (!user) {
+        return res.status(404).json({ error: 'Account not found.' });
+    }
+
+    res.json(user);
+});
+
+// changes your name, the email stays the same because it is how you log in
+app.put('/api/me', tokenCheck, (req, res) => {
+    const userName = typeof req.body.userName === 'string' ? req.body.userName.trim() : '';
+
+    if (!userName) {
+        return res.status(400).json({ error: 'Please enter your name.' });
+    }
+    if (userName.length > 60) {
+        return res.status(400).json({ error: 'Name must be 60 characters or less.' });
+    }
+
+    dataBase.prepare('UPDATE users SET userName = ? WHERE id = ?').run(userName, req.user.id);
+    res.json({ userName });
+});
+
+// changes the password, you need the old one first
+app.put('/api/me/password', tokenCheck, (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const user = dataBase.prepare('SELECT hashPassword FROM users WHERE id = ?').get(req.user.id);
+
+    if (!user || !currentPassword || !bcrypt.compareSync(currentPassword, user.hashPassword)) {
+        return res.status(400).json({ error: 'Your current password is wrong.' });
+    }
+
+    if (!newPassword || newPassword.length < 8) {
+        return res.status(400).json({ error: 'Password must be atleast 8 characters.' });
+    }
+
+    dataBase.prepare('UPDATE users SET hashPassword = ? WHERE id = ?').run(bcrypt.hashSync(newPassword, 10), req.user.id);
+    res.json({ message: 'Password changed.' });
+});
+
+// deletes a household account and all of its food and waste
+// restaurants are not deleted here because staff would lose their records too
+app.delete('/api/me', tokenCheck, onlyHousehold, (req, res) => {
+    const user = dataBase.prepare('SELECT hashPassword FROM users WHERE id = ?').get(req.user.id);
+
+    if (!user || !req.body.password || !bcrypt.compareSync(req.body.password, user.hashPassword)) {
+        return res.status(400).json({ error: 'Your password is wrong.' });
+    }
+
+    const id = req.user.id;
+    dataBase.prepare('DELETE FROM houseWasteRecords WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM houseFoodPurchases WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM houseFoodItems WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM houseGoals WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM households WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM users WHERE id = ?').run(id);
+
+    res.json({ message: 'Account deleted.' });
+});
+
 //RECIPE ASSISTANT
 // households and managers only, staff don't have the assistant
 function onlyHouseholdOrManager(req, res, next) {
@@ -740,8 +1117,13 @@ function onlyHouseholdOrManager(req, res, next) {
 // the first message in the chat
 app.get('/api/recipes/start', tokenCheck, onlyHouseholdOrManager, (req, res) => {
     const food = foodInStock(req.user);
+
+    // the name in the token is old if it was changed in Settings, so get it again
+    const saved = dataBase.prepare('SELECT userName FROM users WHERE id = ?').get(req.user.id);
+    const user = { ...req.user, userName: saved ? saved.userName : req.user.userName };
+
     res.json({
-        message: startMessage(req.user, food),
+        message: startMessage(user, food),
         food: food.map((item) => item.foodItem),
     });
 });
@@ -783,6 +1165,9 @@ app.post('/api/recipes', tokenCheck, onlyHouseholdOrManager, async (req, res) =>
 });
 
 
+// wrong log in tries for each email, kept in memory so a restart clears them
+const failedLogins = new Map();
+
 //LOGIN
 // checks the email and password and if they are right, sends back a token
 // the frontend saves it and sends it with every request after this
@@ -793,12 +1178,27 @@ app.post('/api/login', (req,res) =>{
         return res.status(400).json({ error: 'Please enter your email and password'});
     }
 
+    // after 5 wrong tries the email is locked for 15 minutes so passwords can not be guessed
+    const emailKey = String(userEmail).trim().toLowerCase();
+    const tries = failedLogins.get(emailKey);
+    if (tries && tries.lockedUntil > Date.now()) {
+        const minutes = Math.ceil((tries.lockedUntil - Date.now()) / 60000);
+        return res.status(429).json({ error: `Too many wrong tries. Please wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} and try again.` });
+    }
+
     const user = dataBase.prepare('SELECT * FROM users WHERE userEmail = ?').get(userEmail)
 
     // the same message for a wrong email or a wrong password so people cannot guess which emails exist
     if (!user || !bcrypt.compareSync(userPassword, user.hashPassword)){
+        // a lock that has run out starts the count again
+        let count = tries && !tries.lockedUntil ? tries.count : 0;
+        count = count + 1;
+        failedLogins.set(emailKey, { count, lockedUntil: count >= 5 ? Date.now() + 15 * 60000 : 0 });
         return res.status(401).json({error: "email or password is incorrect"});
     }
+
+    // right password, so start counting again
+    failedLogins.delete(emailKey);
 
     //puts restaurant name and currency on top bar
     let restaurant = null;

@@ -1,33 +1,34 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
+import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, CircleAlert, CircleCheck, Plus } from "lucide-react";
-import { amountText, authorizationHeaders } from "./api";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
+import { amountText, authorizationHeaders, houseReasons } from "./api";
 import Layout from "./Layout";
 
 
 //staff page which allows users to input food waste through form   
 // the household version of the staff page, it logs food the household has thrown away
 function HouseRecordWaste() {
-    // the item page sends the food and the pack in the address, like ?item=Bananas&pack=62
-    // both are empty when the form is opened from the menu
+    // "Record as waste" on a food page puts the food and the pack in the address
     const [searchParams] = useSearchParams();
-    const itemFromLink = searchParams.get("item") || "";
     const packId = searchParams.get("pack");
+    const [pack, setPack] = useState(null);
 
     // will remember and update what is typed in the food item input box
-    // it starts with the food from the item page, if there is one
-    const [foodItem, setFoodItem] = useState(itemFromLink);
+    const [foodItem, setFoodItem] = useState(searchParams.get("item") || '');
     const [foodQuantity, setFoodQuantity] = useState('');
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [changingDate, setChangingDate] = useState(false);
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
     // what was just saved, so we can show the "Waste recorded" screen
     const [saved, setSaved] = useState(null);
 
-    const navigate = useNavigate();
+    // today, so the date box can not go past it
+    const today = new Date().toISOString().slice(0, 10);
 
     // gets the items this household has bought and how much is left, for the dropdown
     function loadFoodItems() {
@@ -41,16 +42,37 @@ function HouseRecordWaste() {
         loadFoodItems();
     }, []);
 
-    // came from the item page, so when the list arrives use the unit that food was bought in
+    // the pack from the food page, used for the All and Half buttons
     useEffect(() => {
-        const item = foodItems.find((i) => i.foodItem === itemFromLink);
-        if (item && foodItem === itemFromLink && wasteUnit === "") {
-            setWasteUnit(item.foodUnit);
+        if (!packId) return;
+        fetch(`http://localhost:3001/api/housePurchases/${packId}`, {headers: authorizationHeaders()})
+        .then((result) => result.ok ? result.json() : null)
+        .then((data) => setPack(data));
+    }, [packId]);
+
+    // when the food came from the address, set its unit once the items have loaded
+    useEffect(() => {
+        if (foodItem !== "" && wasteUnit === "") {
+            const item = foodItems.find((i) => i.foodItem === foodItem);
+            if (item) setWasteUnit(item.foodUnit);
         }
     }, [foodItems]);
 
+    // only food that still has some left can be thrown away
+    const foodLeft = foodItems.filter((item) => item.remainingStock > 0);
+
     // all the details of the item picked in the dropdown
     const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
+
+    // the All and Half buttons from the design use the pack if there is one, if not all of that food
+    const packFits = pack && selectedItem && pack.foodItem === selectedItem.foodItem;
+    const allAmount = selectedItem ? (packFits ? pack.quantityLeft : selectedItem.remainingStock) : 0;
+    const halfAmount = Math.round((allAmount / 2) * 1000) / 1000;
+
+    function pickAmount(amount) {
+        setFoodQuantity(String(amount));
+        setWasteUnit(selectedItem.foodUnit);
+    }
 
     // kg and g can be swapped, anything else like items or servings must use its own unit
     let unitOptions = [];
@@ -98,8 +120,7 @@ function HouseRecordWaste() {
         const result = await fetch ('http://localhost:3001/api/houseWaste', {
             method: 'POST',
             headers: authorizationHeaders(),
-            // the pack only counts if the food is still the one from the item page
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: foodItem === itemFromLink ? packId : null }),
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined }),
         
 
         });
@@ -156,8 +177,6 @@ function HouseRecordWaste() {
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
                     <Link to="/household" className="button button-outline">Back to Home</Link>
-                    {/* only when they came from a food's page */}
-                    {packId && <Link to="/household/myFood" className="button button-outline">Back to My Food</Link>}
                     <Link to="/household/houseWaste" className="text-button"><ArrowRight size={18} /> View waste log</Link>
                 </div>
             </Layout>
@@ -188,11 +207,25 @@ function HouseRecordWaste() {
                 }}>
                     <option value="">Pick an item</option>
                     {/* one option for every item the household has bought */}
-                    {foodItems.map((item) => (
+                    {foodLeft.map((item) => (
                         <option key ={item.id} value={item.foodItem}>{item.foodItem}</option>
                     ))}
                 </select>
             </div>
+
+            {/* quick amounts like figma H12, Other means typing it in */}
+            {selectedItem && allAmount > 0 && (
+                <div className="field">
+                    <span className="field-label">How much?</span>
+                    <div className="quick-buttons">
+                        <button type="button" className={Number(foodQuantity) === allAmount && wasteUnit === selectedItem.foodUnit ? "quick-button active" : "quick-button"} onClick={() => pickAmount(allAmount)}>All · {amountText(allAmount, selectedItem.foodUnit)}</button>
+                        {halfAmount > 0 && halfAmount !== allAmount && (
+                            <button type="button" className={Number(foodQuantity) === halfAmount && wasteUnit === selectedItem.foodUnit ? "quick-button active" : "quick-button"} onClick={() => pickAmount(halfAmount)}>Half · {amountText(halfAmount, selectedItem.foodUnit)}</button>
+                        )}
+                        <button type="button" className="quick-button" onClick={() => { setFoodQuantity(""); document.getElementById("waste-quantity").focus(); }}>Other</button>
+                    </div>
+                </div>
+            )}
 
             <div className="two-columns">
                 <div className="field">
@@ -219,29 +252,33 @@ function HouseRecordWaste() {
                 </div>
             </div>
 
-            {selectedItem && <p className="subtext remaining-stock">{amountText(selectedItem.remainingStock, selectedItem.foodUnit)} available</p>}
+            {selectedItem && <p className="subtext remaining-stock">{selectedItem.remainingStock} {selectedItem.foodUnit} available</p>}
 
             <div className="field">
                 <label htmlFor="waste-reason">Reason</label>
                 <select id="waste-reason" value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
                     <option value="">Choose a reason</option>
-                    <option value="Moldy">Moldy</option>
-                    <option value="Expired">Expired</option>
-                    <option value="Burnt">Burnt</option>
-                    <option value="Undercooked">Undercooked</option>
-                    <option value="Returned by customer">Returned by customer</option>
-                    <option value="Damaged">Damaged</option>
+                    {houseReasons.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
                 </select>
             </div>
 
-            <div className="field">
-                <label htmlFor="waste-cost">Estimated cost</label>
-                <input id="waste-cost" value={`£${costEstimated.toFixed(2)}`} readOnly />
-            </div>
+            {/* the date is today unless they press Change, same as the staff form */}
+            {changingDate ? (
+                <div className="field">
+                    <label htmlFor="waste-date">Date</label>
+                    <input id="waste-date" type="date" max={today} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+                </div>
+            ) : (
+                <div className="date-line">
+                    <span><Clock size={16} /> {wasteDate === today ? "Today" : wasteDate}</span>
+                    <button type="button" className="text-button" onClick={() => setChangingDate(true)}>Change</button>
+                </div>
+            )}
 
-            <div className="field">
-                <label htmlFor="waste-date">Date</label>
-                <input id="waste-date" type="date" value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+            {/* the cost works itself out while typing, so it is not a box you can type in */}
+            <div className="cost-row">
+                <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
+                <strong>£{costEstimated.toFixed(2)}</strong>
             </div>
 
             <button type="submit" className="button button-green">Record waste</button>

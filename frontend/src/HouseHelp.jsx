@@ -1,0 +1,32 @@
+import { Link } from "react-router-dom";
+import { CalendarClock, Lock, Wallet, Utensils } from "lucide-react";
+import Layout from "./Layout";
+
+// household help, figma H24, short answers to the common questions
+function HouseHelp() {
+    return (
+        <Layout title="Help">
+            <h1>Help</h1>
+            <div className="guide-grid">
+                <div className="card guide-card">
+                    <h3><CalendarClock size={20} /> Use-by or best-before?</h3>
+                    <p>Use-by is about safety: don't eat food after it. Best-before is about quality: check it first.</p>
+                </div>
+                <div className="card guide-card">
+                    <h3><Wallet size={20} /> How is cost worked out?</h3>
+                    <p>From the price you enter when you add food, split by the amount wasted.</p>
+                </div>
+                <div className="card guide-card">
+                    <h3><Lock size={20} /> Who can see my data?</h3>
+                    <p>Only people in your household.</p>
+                </div>
+                <div className="card guide-card">
+                    <h3><Utensils size={20} /> Food to use up?</h3>
+                    <p className="guide-text">The <Link to="/household/recipes">recipe assistant</Link> suggests meals with the food that needs eating first.</p>
+                </div>
+            </div>
+        </Layout>
+    );
+}
+
+export default HouseHelp;

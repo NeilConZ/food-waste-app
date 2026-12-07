@@ -130,5 +130,38 @@ dataBase.exec(`
     )
 `);
 
+// the waste less goal a household picks, like 25% less than a usual week
+// its own table so old databases get it without being deleted
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS houseGoals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    goalPercent INTEGER NOT NULL,
+    userId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (userId) REFERENCES users(id)
+    )
+`);
+
+
+// the restaurant waste less goal, the same idea as houseGoals but for the whole team
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS teamGoals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    goalPercent INTEGER NOT NULL,
+    restaurantId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (restaurantId) REFERENCES restaurants(id)
+    )
+`);
+
+// what a restaurant serves, like "Burgers, fries and milkshakes", typed in Settings
+// the recipe assistant uses it so its ideas fit the menu
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS restaurantMenus (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    menu TEXT NOT NULL,
+    restaurantId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (restaurantId) REFERENCES restaurants(id)
+    )
+`);
+
 
 export default dataBase;

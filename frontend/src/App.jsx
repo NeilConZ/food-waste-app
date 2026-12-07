@@ -23,6 +23,12 @@ import Settings from "./Settings";
 import Insights from "./Insights";
 import MyFood from "./MyFood";
 import FoodItem from "./FoodItem";
+import HouseSettings from "./HouseSettings";
+import HouseHelp from "./HouseHelp";
+import StaffSettings from "./StaffSettings";
+import More from "./More";
+import RecordDetails from "./RecordDetails";
+import NotFound from "./NotFound";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -98,23 +104,31 @@ function App() {
             <Route path="/household/houseRecordWaste" element={<PageProtected roles= {["household"]}><HouseRecordWaste /></PageProtected>} />
             <Route path="/household/houseAnalytics" element={<PageProtected roles= {["household"]}><HouseAnalytics /></PageProtected>} />
             <Route path="/household/recipes" element={<PageProtected roles= {["household"]}><Recipes /></PageProtected>} />
+            <Route path="/household/settings" element={<PageProtected roles= {["household"]}><HouseSettings /></PageProtected>} />
+            <Route path="/household/help" element={<PageProtected roles= {["household"]}><HouseHelp /></PageProtected>} />
+            <Route path="/household/more" element={<PageProtected roles= {["household"]}><More /></PageProtected>} />
             {/* old restaurant page link goes to the welcome page now, the rest need the right role */}
             <Route path="/restaurant" element={<Navigate to="/" replace />} />
             <Route path="/restaurant/staff" element={<PageProtected roles= {["staff", "manager"]}><Staff /></PageProtected>} />
             <Route path="/restaurant/staff/record" element={<PageProtected roles= {["staff", "manager"]}><RecordWaste /></PageProtected>} />
             <Route path="/restaurant/staff/records" element={<PageProtected roles= {["staff", "manager"]}><MyRecords /></PageProtected>} />
+            <Route path="/restaurant/staff/settings" element={<PageProtected roles= {["staff"]}><StaffSettings /></PageProtected>} />
             <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
             <Route path="/restaurant/manager/records" element={<PageProtected roles= {["manager"]}><Records/></PageProtected>} />
+            <Route path="/restaurant/manager/records/:id" element={<PageProtected roles= {["manager"]}><RecordDetails/></PageProtected>} />
             <Route path="/restaurant/manager/analytics" element={<PageProtected roles= {["manager"]}><Analytics/></PageProtected>} />
             <Route path="/restaurant/manager/insights" element={<PageProtected roles= {["manager"]}><Insights/></PageProtected>} />
             <Route path="/restaurant/manager/team" element={<PageProtected roles= {["manager"]}><Team/></PageProtected>} />
             <Route path="/restaurant/manager/settings" element={<PageProtected roles= {["manager"]}><Settings/></PageProtected>} />
             <Route path="/restaurant/manager/recipes" element={<PageProtected roles= {["manager"]}><Recipes /></PageProtected>} />
+            <Route path="/restaurant/manager/more" element={<PageProtected roles= {["manager"]}><More /></PageProtected>} />
             {/* sign up and log in are open to everyone */}
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />
             <Route path="/restaurant/help" element={<PageProtected roles= {["staff", "manager"]}><Help /></PageProtected>} />
+            {/* any other address */}
+            <Route path="*" element={<NotFound />} />
         </Routes>
     );
 }

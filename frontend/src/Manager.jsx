@@ -1,8 +1,17 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import WasteGoal from "./WasteGoal";
+
+// the period switch from figma M1, M1w and M1q
+const periods = [
+    { label: "Week", days: 7, text: "Last 7 days" },
+    { label: "Month", days: 28, text: "Last 4 weeks" },
+    { label: "Quarter", days: 91, text: "Last 3 months" },
+];
 
 
 
@@ -28,6 +37,8 @@ function Manager() {
     // the restaurant name and invite code, empty until it loads
     const [restaurant, setRestaurant] = useState(null);
     const [copied, setCopied] = useState(false);
+    const [days, setDays] = useState(28);
+    const period = periods.find((p) => p.days === days);
 
     // copy the invite code and change the button to say Copied
     function copyCode() {
@@ -52,11 +63,11 @@ function Manager() {
     }, []);
 
 
-    //gets the dates from 4 and 8 weeks ago
+    // the start of the chosen period and of the one before it, to compare with
     const fourWeekAgo = new Date();
-    fourWeekAgo.setDate(fourWeekAgo.getDate() - 28);
+    fourWeekAgo.setDate(fourWeekAgo.getDate() - days);
     const eightWeekAgo = new Date();
-    eightWeekAgo.setDate(eightWeekAgo.getDate() - 56);
+    eightWeekAgo.setDate(eightWeekAgo.getDate() - days * 2);
 
     //gets record from 4 and 8 weeks ago
     const lastFourWeeks = records.filter((record) => new Date(record.wasteDate) >= fourWeekAgo);
@@ -83,15 +94,20 @@ function Manager() {
     }
 
 
-    //total weight wasted
+    //total weight wasted, and how many items or portions for food that is counted not weighed
     let kgTotal = 0;
+    let countTotal = 0;
     for (const record of lastFourWeeks) {
         if (record.foodUnit === "kg") {
             kgTotal = kgTotal + record.foodQuantity;
         } else if (record.foodUnit === "g") {
             kgTotal = kgTotal + record.foodQuantity / 1000;
+        } else {
+            countTotal = countTotal + record.foodQuantity;
         }
     }
+    // a burger shop that only counts buns would show 0 kg, so show the count instead
+    const showCount = kgTotal === 0 && countTotal > 0;
 
     //how many different staff logged waste
     const staffCount = new Set(lastFourWeeks.map((record) => record.userId)).size;
@@ -121,25 +137,35 @@ function Manager() {
     return (
         <Layout title="Overview">
             <h1>Overview</h1>
-            <p className="subtext page-intro">Last 4 weeks · {shortDate(fourWeekAgo)} – {shortDate(new Date())}</p>
+            <p className="subtext page-intro">{period.text} · {shortDate(fourWeekAgo)} – {shortDate(new Date())}</p>
+
+            {/* changing the period changes every number on this page except the weekly chart */}
+            <div className="segmented" role="tablist" aria-label="Period">
+                {periods.map((p) => (
+                    <button type="button" role="tab" aria-selected={days === p.days} key={p.days} className={days === p.days ? "active" : ""} onClick={() => setDays(p.days)} data-tip={`Show the ${p.text.toLowerCase()} and compare with the ${p.days} days before`}>{p.label}</button>
+                ))}
+            </div>
 
             <div className="stats">
-                <div className="card stat-main">
+                {/* each box opens the page with more detail about that number */}
+                <Link to="/restaurant/manager/analytics" className="card stat-main" data-tip="Amount wasted × the price paid for it, added up for this period. Click for the full analytics.">
                     <div className="stat-label"><Wallet size={16} /> Estimated waste cost</div>
                     <div className="stat-number stat-red">{moneyFormat(totalCost)}</div>
                     <div className="subtext">{textChange}</div>
-                </div>
-                <div className="card">
+                </Link>
+                <Link to="/restaurant/manager/analytics" className="card" data-tip="Food weighed in kg and g is added up. Food counted in items or servings is shown on its own.">
                     <div className="stat-label"><Scale size={16} /> Total waste</div>
-                    <div className="stat-number">{kgTotal.toFixed(1)} kg</div>
-                    <div className="subtext">By weight</div>
-                </div>
-                <div className="card">
+                    <div className="stat-number">{showCount ? `${countTotal} items` : `${kgTotal.toFixed(1)} kg`}</div>
+                    <div className="subtext">{showCount ? "Counted, not weighed" : countTotal > 0 ? `By weight, plus ${countTotal} items` : "By weight"}</div>
+                </Link>
+                <Link to="/restaurant/manager/records" className="card" data-tip="Every time someone logged waste in this period. Click to see them all.">
                     <div className="stat-label"><ClipboardList size={16} /> Records</div>
                     <div className="stat-number">{lastFourWeeks.length}</div>
                     <div className="subtext">From {staffCount} {staffCount === 1 ? "person" : "people"}</div>
-                </div>
+                </Link>
             </div>
+
+            <WasteGoal team />
 
             <div className="overview-row">
                 {/*line chart of each week*/}
@@ -168,7 +194,7 @@ function Manager() {
                     {mostReasons.map(([reason, count]) => {
                         const percent = Math.round((count / lastFourWeeks.length) * 100);
                         return (
-                            <div key={reason} className="reason-row">
+                            <div key={reason} className="reason-row" data-tip={`${count} of ${lastFourWeeks.length} records were "${reason}"`}>
                                 <span>{reason}</span>
                                 <div className="reason-bar"><div style={{width: `${percent}%` }}></div></div>
                                 <strong>{percent}%</strong>
@@ -187,10 +213,10 @@ function Manager() {
                 {records.slice(0,5).map((record) => (
                     <div key={record.id} className="list-row">
                         <div className="row-left">
-                            <span className="avatar avatar-small">{initialsOf(record.userName)}</span>
+                            <span className="avatar avatar-small" data-tip={`Recorded by ${record.userName}`}>{initialsOf(record.userName)}</span>
                             <div>
                                 <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
-                                <div className="subtext">{record.userName} · {record.wasteReason} · {shortDate(record.wasteDate)}</div>
+                                <div className="subtext">{(record.userName || "").split(" ")[0]} · {record.wasteReason} · {shortDate(record.wasteDate)}</div>
                             </div>
                         </div>
                         <strong>{moneyFormat(recordCost(record))}</strong>
@@ -204,7 +230,7 @@ function Manager() {
                     <h3>Staff invite code</h3>
                     <p className="subtext">Share this with your staff so they can join {restaurant.restaurantName}.</p>
                     <div className="invite-card">
-                        <span className="invite-code">{restaurant.inviteCode}</span>
+                        <span className="invite-code" data-tip="New staff pick Staff when they sign up and type this code to join">{restaurant.inviteCode}</span>
                         <button type="button" className="button button-outline" onClick={copyCode}>{copied ? "Copied" : "Copy code"}
                         </button>
                     </div>

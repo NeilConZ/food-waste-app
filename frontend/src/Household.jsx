@@ -1,10 +1,13 @@
 //this page will show the household section
+import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, foodStatus, shortDate } from "./api";
+import { amountText, authorizationHeaders, foodStatus, shortDate, unitPriceText } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
+import PurchaseRows from "./PurchaseRows";
+import WasteGoal from "./WasteGoal";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
@@ -54,10 +57,22 @@ function Household(){
     const firstName = (localStorage.getItem("userName") || "").split(" ")[0];
     const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-    // what has been thrown away so far, from the waste records
-    const wasteCost = Array.isArray(wasteRecords)
-        ? wasteRecords.reduce((total, record) => total + record.foodQuantity * record.unitPrice, 0)
-        : 0;
+    // waste this month and last month, like the "Wasted this month" card in the design
+    const now = new Date();
+    const monthStart = now.toISOString().slice(0, 8) + "01";
+    const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+    const lastMonthStart = lastMonthDate.toISOString().slice(0, 8) + "01";
+    const lastMonthName = lastMonthDate.toLocaleDateString("en-GB", { month: "long" });
+    let wasteCost = 0;
+    let lastMonthCost = 0;
+    if (Array.isArray(wasteRecords)) {
+        for (const record of wasteRecords) {
+            const cost = record.foodQuantity * record.unitPrice;
+            if (record.wasteDate >= monthStart) wasteCost += cost;
+            else if (record.wasteDate >= lastMonthStart) lastMonthCost += cost;
+        }
+    }
+    const monthChange = wasteCost - lastMonthCost;
 
     // food to use soon
     const useSoon = purchases
@@ -76,8 +91,9 @@ function Household(){
                     <p className="subtext">
                         {today}
                         {/* the household details, if this account has them */}
-                        {household && ` · ${household.householdPeople} ${household.householdPeople === 1 ? "person" : "people"}`}
-                        {household && household.useByReminder === 1 && " · Use-by reminders on"}
+                        {/* phones only show the date, like figma H1, there is not room for the rest */}
+                        {household && <span className="phone-hide"> · {household.householdPeople} {household.householdPeople === 1 ? "person" : "people"}</span>}
+                        {household && household.useByReminder === 1 && <span className="phone-hide"> · Use-by reminders on</span>}
                     </p>
                 </div>
                 <div className="header-buttons">
@@ -86,42 +102,60 @@ function Household(){
                 </div>
             </div>
 
-            {/* the first 3 foods to use soon, only if reminders are on */}
-            {enableReminders && useSoon.length > 0 && (
-                <div className="list-card">
-                    <div className="list-card-header">
-                        <h3>Use soon</h3>
-                        <Link to="/household/myFood" className="text-button"><ArrowRight size={18} /> View all</Link>
-                    </div>
-                    {useSoon.slice(0, 3).map((pack) => <FoodRow key={pack.id} pack={pack} />)}
-                </div>
-            )}
-
+            {/* figma H1 order: use soon, then the goal and this month's waste next to it */}
             <div className="home-grid">
-                {/* stock list, or a message if nothing has been bought yet */}
+                <div>
+                    {/* the first 3 foods to use soon, only if reminders are on */}
+                    {enableReminders && (
+                        <div className="list-card">
+                            <div className="list-card-header">
+                                <h3>Use soon</h3>
+                                <Link to="/household/myFood" className="text-button"><ArrowRight size={18} /> View all</Link>
+                            </div>
+                            {useSoon.length === 0 && <p className="subtext list-empty">Nothing needs eating in the next 2 days.</p>}
+                            {useSoon.slice(0, 3).map((pack) => <FoodRow key={pack.id} pack={pack} />)}
+                        </div>
+                    )}
+                </div>
+
+                <div className="home-side">
+                    <WasteGoal />
+
+                    <div className="card">
+                        <small>Wasted this month</small>
+                        <p className="big-money">£{wasteCost.toFixed(2)}</p>
+                        {lastMonthCost > 0 && (
+                            <p className="subtext">
+                                {monthChange <= 0
+                                    ? `£${Math.abs(monthChange).toFixed(2)} less than ${lastMonthName}`
+                                    : `£${monthChange.toFixed(2)} more than ${lastMonthName}`}
+                            </p>
+                        )}
+                        <Link to="/household/houseAnalytics" className="text-button"><ArrowRight size={18} /> See insights</Link>
+                    </div>
+                </div>
+            </div>
+
+            {/* extra, not in the figma: every food and how much is left */}
+            <div>
                 <div className="list-card">
                     <div className="list-card-header">
                         <h3>Your food</h3>
                         <span className="count-tag">{foodItems.length}</span>
                     </div>
                     {foodItems.length === 0 && <p className="subtext list-empty">No items in stock</p>}
+                    {/* tap a food to find it in My Food, or to add it again if it has run out */}
                     {foodItems.map((item) => (
-                        <div key={item.id} className="list-row">
+                        <Link key={item.id} to={item.remainingStock <= 0 ? "/household/myFood?add=1" : `/household/myFood?search=${encodeURIComponent(item.foodItem)}`} className="list-row food-row">
                             <div>
                                 <strong>{item.foodItem}</strong>
-                                <div className="subtext">{item.remainingStock <= 0 ? "None left" : `${amountText(item.remainingStock, item.foodUnit)} left`}</div>
+                                <div className="subtext">{item.remainingStock <= 0 ? "None left · tap to buy again" : `${amountText(item.remainingStock, item.foodUnit)} left`}</div>
                             </div>
                             {item.remainingStock <= 0
-                                ? <span className="stock-tag stock-tag-red">Out of stock</span>
-                                : <span className="stock-tag stock-tag-green">In stock</span>}
-                        </div>
+                                ? <span className="stock-tag stock-tag-red" data-tip="All used or thrown away. Click to add it again.">Out of stock</span>
+                                : <span className="stock-tag stock-tag-green" data-tip={`${amountText(item.remainingStock, item.foodUnit)} left across all packs`}>In stock</span>}
+                        </Link>
                     ))}
-                </div>
-
-                <div className="card">
-                    <small>Wasted so far</small>
-                    <p className="big-money">£{wasteCost.toFixed(2)}</p>
-                    <Link to="/household/houseAnalytics" className="text-button"><ArrowRight size={18} /> See analytics</Link>
                 </div>
             </div>
 
@@ -134,30 +168,34 @@ function Household(){
                 {purchases.length === 0 ? (
                     <p className="subtext list-empty">Nothing bought yet</p>
                 ) : (
-                    <div className="table-scroll">
+                    <>
+                    <div className="table-scroll has-rows">
                         <table className="data-table">
                             <thead>
                                 <tr>
                                     <th>Food</th>
                                     <th>Quantity</th>
                                     <th>Date</th>
-                                    <th>Price per unit</th>
+                                    <th>Price per unit<InfoTip text="What you paid divided by the amount bought. Food bought in grams shows the price per kg. Waste costs use this price." /></th>
                                     <th>Total</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {purchases.map((purchase) => (
+                                {/* only the newest 5, View all opens the rest */}
+                                {purchases.slice(0, 5).map((purchase) => (
                                     <tr key={purchase.id}>
                                        <td>{purchase.foodItem}</td>
                                        <td>{amountText(purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
-                                       <td>£{(purchase.totalPrice / purchase.foodQuantity).toFixed(2)}</td>
+                                       <td>{unitPriceText(purchase.totalPrice, purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>£{purchase.totalPrice.toFixed(2)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
+                    <PurchaseRows purchases={purchases.slice(0, 5)} />
+                    </>
                 )}
             </div>
 

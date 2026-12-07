@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CircleCheck, Clock, Utensils } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ArrowRight, CircleCheck, Clock, Tag, TrendingDown, TriangleAlert, Users, Utensils } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, recipeTag } from "./api";
 import LogoIcon from "./logo-icon.png";
 
 // recipe assistant chat for households and managers, based on figma H15 to H23 and M12
@@ -18,6 +19,11 @@ function Recipes() {
     const [openRecipe, setOpenRecipe] = useState(null);
     const bottomRef = useRef(null);
 
+    // "Recipe ideas with spinach" on a food page puts the food in the address
+    // so the question is asked straight away, the ref stops it being asked twice
+    const [searchParams, setSearchParams] = useSearchParams();
+    const askedFromLink = useRef(false);
+
     // the first message comes from the backend so it can name the food the user has
     useEffect(() => {
         fetch("http://localhost:3001/api/recipes/start", { headers: authorizationHeaders() })
@@ -30,6 +36,16 @@ function Recipes() {
                 setMessages([{ from: "assistant", text: "Can't reach the server. Check your connection and try again.", failed: true }]);
             });
     }, []);
+
+    // once the first message is there, ask about the food from the link
+    useEffect(() => {
+        const food = searchParams.get("with");
+        if (!food || askedFromLink.current || messages.length !== 1 || messages[0].failed) return;
+        askedFromLink.current = true;
+        // take it out of the address so a refresh does not ask again
+        setSearchParams({}, { replace: true });
+        ask(`Recipe ideas with ${food.toLowerCase()}`);
+    }, [messages]);
 
     // keep the newest message in view
     useEffect(() => {
@@ -44,7 +60,7 @@ function Recipes() {
         }
         const names = food.slice(0, 2).map((name) => name.toLowerCase());
         const using = names.length ? ` using ${names.join(" and ")}` : "";
-        return [`Ideas for a special${using}`, "Staff meal ideas"];
+        return [`Ideas for a special${using}`, "Deals to sell stock faster", "Staff meal ideas"];
     }
 
     async function ask(text) {
@@ -95,6 +111,8 @@ function Recipes() {
             replyButtons = ["Try again"];
         } else if (last.recipes && isHousehold) {
             replyButtons = ["More ideas", "Something vegetarian"];
+        } else if (last.recipes) {
+            replyButtons = ["More ideas", "Deals to sell stock faster"];
         }
     }
 
@@ -118,7 +136,7 @@ function Recipes() {
                         {openRecipe.ingredients.map((part, index) => (
                             <div className="recipe-row" key={index}>
                                 <span>{part.amount ? `${part.name} · ${part.amount}` : part.name}</span>
-                                {part.inStock && <span className="food-tag food-tag-green"><CircleCheck size={14} /> In My Food</span>}
+                                {part.inStock && <FoodTag daysLeft={part.daysLeft} />}
                             </div>
                         ))}
                     </div>
@@ -140,7 +158,7 @@ function Recipes() {
     }
 
     return (
-        <Layout title="Recipe assistant">
+        <Layout title={isHousehold ? "Recipe assistant" : "Kitchen assistant"}>
             <div className="chat">
                 <div className="chat-messages">
                     {messages.map((message, index) => (
@@ -157,15 +175,17 @@ function Recipes() {
                                         <div className="recipe-card" key={number}>
                                             <div className="recipe-card-top">
                                                 <div>
+                                                    {/* restaurants get deals, specials, staff meals and prep tips, so say which one it is */}
+                                                    {!isHousehold && <span className={`idea-kind idea-kind-${recipe.kind.replace(" ", "-")}`} data-tip={kindTips[recipe.kind]}>{kindNames[recipe.kind] || "Idea"}</span>}
                                                     <strong>{recipe.name}</strong>
                                                     <div className="recipe-meta">{isHousehold ? recipeTime(recipe) : recipe.note}</div>
                                                 </div>
-                                                <Utensils size={18} />
+                                                {isHousehold ? <Utensils size={18} /> : kindIcons[recipe.kind] || <Utensils size={18} />}
                                             </div>
                                             {recipe.uses.length > 0 && (
                                                 <div className="food-tags">
-                                                    {recipe.uses.map((name) => (
-                                                        <span className="food-tag food-tag-green" key={name}><CircleCheck size={14} /> {name}</span>
+                                                    {recipe.uses.map((item) => (
+                                                        <FoodTag key={item.name} daysLeft={item.daysLeft} name={item.name} />
                                                     ))}
                                                 </div>
                                             )}
@@ -204,9 +224,9 @@ function Recipes() {
                     <input
                         value={typed}
                         onChange={(event) => setTyped(event.target.value)}
-                        placeholder="Ask for a recipe…"
+                        placeholder={isHousehold ? "Ask for a recipe…" : "Ask for deals, specials or staff meals…"}
                         maxLength={300}
-                        aria-label="Ask for a recipe"
+                        aria-label={isHousehold ? "Ask for a recipe" : "Ask the kitchen assistant"}
                     />
                     <button className="send-button" type="submit" disabled={thinking} aria-label="Send">
                         <ArrowRight size={20} />
@@ -215,6 +235,39 @@ function Recipes() {
             </div>
         </Layout>
     );
+}
+
+// what each kind of idea means, shown when you hover its label
+const kindTips = {
+    deal: "A deal to sell this stock faster before it goes to waste",
+    special: "A dish you could sell for a few days to use the stock",
+    "staff meal": "A meal for the team with stock that won't sell in time",
+    "prep less": "This keeps getting wasted, so make or order less of it",
+};
+
+// the label and icon on each restaurant idea
+const kindNames = { deal: "Deal", special: "Special", "staff meal": "Staff meal", "prep less": "Prep less" };
+const kindIcons = {
+    deal: <Tag size={18} />,
+    special: <Utensils size={18} />,
+    "staff meal": <Users size={18} />,
+    "prep less": <TrendingDown size={18} />,
+};
+
+// a tag for food the user has, amber if it needs using soon like figma H16 and H23
+// with a name it shows "Chicken thighs · use by today", without one just "Use by today"
+function FoodTag({ daysLeft, name }) {
+    const tag = recipeTag(daysLeft);
+    if (!tag.soon) {
+        return <span className="food-tag food-tag-green" data-tip={isHouseholdUser() ? "You already have this in My Food" : "You have this in stock"}><CircleCheck size={14} /> {name || tag.text}</span>;
+    }
+    const icon = daysLeft === 0 ? <TriangleAlert size={14} /> : <Clock size={14} />;
+    const classes = daysLeft === 0 ? "food-tag food-tag-amber food-tag-warning" : "food-tag food-tag-amber";
+    return <span className={classes} data-tip={daysLeft === 0 ? "This needs eating today, so the idea uses it first" : `Only ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left, so the idea uses it first`}>{icon} {name ? `${name} · ${tag.text.toLowerCase()}` : tag.text}</span>;
+}
+
+function isHouseholdUser() {
+    return localStorage.getItem("userRole") === "household";
 }
 
 // "30 min · serves 2"

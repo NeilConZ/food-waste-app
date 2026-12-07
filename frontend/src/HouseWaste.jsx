@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList } from "recharts";
-import { Check, Plus, Trash2 } from "lucide-react";
-import { authorizationHeaders, shortDate } from "./api";
+import { Link } from "react-router-dom";
+import { Check, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { amountText, authorizationHeaders, reasonMeanings, shortDate } from "./api";
 import Layout from "./Layout";
+import EditWaste from "./EditWaste";
 
 // household waste records with a reason filter, waste history and cost for each item
 function HouseWaste() {
@@ -12,25 +12,32 @@ function HouseWaste() {
     const [records, setRecords] = useState([]);
     const [recordFilter, setRecordFilter] = useState('');
     const [trends, setTrends] = useState([]);
+    // the record that is open in the Edit sheet
+    const [editing, setEditing] = useState(null);
+    const [message, setMessage] = useState("");
+    const [loaded, setLoaded] = useState(false);
 
-    const navigate = useNavigate();
-
-    // forget the login and go back to the log in page
-    function logOut() {
-        localStorage.removeItem("token");
-        localStorage.removeItem("userName");
-        localStorage.removeItem("userRole");
-        navigate("/login");
+    // gets every waste record for this household
+    function loadRecords() {
+        fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
+        .then((result) => result.json())
+        .then((data) => {
+            setRecords(Array.isArray(data) ? data : []);
+            setLoaded(true);
+        });
     }
-
-
 
     // load the waste records once when the page opens
     useEffect(() =>  {
-        fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
-        .then((result) => result.json())
-        .then((data) => setRecords(data));
+        loadRecords();
     }, []);
+
+    // the Edit sheet saved or deleted a record, so load the list again
+    function editDone(text) {
+        setEditing(null);
+        setMessage(text);
+        loadRecords();
+    }
 
     // load the weekly totals again whenever the reason filter changes
     useEffect(() =>  {
@@ -44,9 +51,24 @@ function HouseWaste() {
     const shownRecord = records.filter(
         (record) => recordFilter === "" || record.wasteReason === recordFilter);
 
-    // add up the cost of everything shown
-    const totalCost = shownRecord.reduce(
-        (total, record) => total + record.foodQuantity * record.unitPrice, 0);
+    // the cost box shows this month only, like the design
+    const monthStart = new Date().toISOString().slice(0, 8) + "01";
+    const totalCost = shownRecord
+        .filter((record) => record.wasteDate >= monthStart)
+        .reduce((total, record) => total + record.foodQuantity * record.unitPrice, 0);
+
+    // the records split up by month, newest month first, like "November"
+    const months = [];
+    shownRecord.forEach((record) => {
+        const name = new Date(record.wasteDate).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+        let month = months.find((m) => m.name === name);
+        if (!month) {
+            month = { name, records: [] };
+            months.push(month);
+        }
+        month.records.push(record);
+    });
+    const thisYear = String(new Date().getFullYear());
 
     // group the records by item so we can show a total for each one
     const totalCostPerItem = {};
@@ -92,12 +114,12 @@ function HouseWaste() {
         <Layout title="Waste">
             <div className="page-header">
                 <h1>Waste Log</h1>
-                <Link to="/household/houseRecordWaste" className="button button-green button-small"><Plus size={18} /> Record waste</Link>
+                <Link to="/household/houseRecordWaste" className="button button-green button-small header-end header-wide"><Plus size={18} /> Record waste</Link>
             </div>
 
             <div className="card stat-card">
                 <div>
-                    <small>Estimated cost</small>
+                    <small>This month</small>
                     <strong className="money-red">£{totalCost.toFixed(2)}</strong>
                 </div>
                 <div>
@@ -112,31 +134,50 @@ function HouseWaste() {
                     {recordFilter === "" && <Check size={14} />} All <span>{records.length}</span>
                 </button>
                 {Object.entries(reasonCounts).map(([reason, count]) => (
-                    <button type="button" key={reason} className={recordFilter === reason ? "filter-chip active" : "filter-chip"} onClick={() => setRecordFilter(reason)}>
+                    <button type="button" key={reason} className={recordFilter === reason ? "filter-chip active" : "filter-chip"} onClick={() => setRecordFilter(reason)} data-tip={reasonMeanings[reason] ? `${reasonMeanings[reason]}. Show only these.` : "Show only these"}>
                         {recordFilter === reason && <Check size={14} />} {reason} <span>{count}</span>
                     </button>
                 ))}
             </div>
 
-            {/* every waste record, newest first */}
-            <div className="list-card">
-                <div className="list-card-header">
-                    <h3>Waste history</h3>
+            {message && <div className="found-message"><Check size={18} /> {message}</div>}
+
+            {/* every waste record, newest first, tap one to edit or delete it */}
+            {loaded && records.length === 0 && (
+                <div className="card empty-card">
+                    <strong>Nothing thrown away yet</strong>
+                    <p className="subtext">When food goes in the bin, record it here to see what it costs you.</p>
+                    <Link to="/household/houseRecordWaste" className="button button-green button-small"><Plus size={18} /> Record waste</Link>
                 </div>
-                {shownRecord.length === 0 && <p className="subtext list-empty">No waste recorded yet</p>}
-                {shownRecord.map((record) => (
-                    <div key={record.id} className="list-row">
-                        <div className="row-main">
-                            <span className="lead-icon"><Trash2 size={18} /></span>
-                            <div>
-                                <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
-                                <div className="subtext">{shortDate(record.wasteDate)} · {record.wasteReason}</div>
-                            </div>
-                        </div>
-                        <strong>£{(record.foodQuantity * record.unitPrice).toFixed(2)}</strong>
+            )}
+            {loaded && records.length > 0 && shownRecord.length === 0 && (
+                <div className="list-card">
+                    <p className="subtext list-empty">No records with this reason</p>
+                </div>
+            )}
+            {months.map((month) => (
+                <div key={month.name} className="list-card">
+                    <div className="list-card-header">
+                        {/* only show the year if it is not this year */}
+                        <h3>{month.name.endsWith(thisYear) ? month.name.replace(` ${thisYear}`, "") : month.name}</h3>
                     </div>
-                ))}
-            </div>
+                    {month.records.map((record) => (
+                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }} data-tip={`${record.foodQuantity} ${record.foodUnit} × £${record.unitPrice.toFixed(2)} per ${record.foodUnit}. Click to edit or delete.`}>
+                            <div className="row-main">
+                                <span className="lead-icon"><Trash2 size={18} /></span>
+                                <div>
+                                    <strong>{record.foodItem} · {amountText(record.foodQuantity, record.foodUnit)}</strong>
+                                    <div className="subtext">{shortDate(record.wasteDate)} · {record.wasteReason}</div>
+                                </div>
+                            </div>
+                            <span className="row-end">
+                                <strong>£{(record.foodQuantity * record.unitPrice).toFixed(2)}</strong>
+                                <ChevronRight size={18} className="row-chevron" />
+                            </span>
+                        </button>
+                    ))}
+                </div>
+            ))}
 
             {/* the totals for each item */}
             <div className="list-card">
@@ -154,6 +195,7 @@ function HouseWaste() {
                     </div>
                 ))}
             </div>
+            {editing && <EditWaste record={editing} onClose={() => setEditing(null)} onDone={editDone} />}
         </Layout>
     );
 }

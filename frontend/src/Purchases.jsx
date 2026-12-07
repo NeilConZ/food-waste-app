@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import InfoTip from "./InfoTip";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert } from "lucide-react";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, unitPriceText } from "./api";
 import Layout from "./Layout";
+import PurchaseRows from "./PurchaseRows";
 
 // the manager records food the restaurant has bought and sees the purchase history
 function Purchases() {
@@ -129,7 +131,8 @@ function Purchases() {
                     </div>
                 </div>
 
-                <div className="two-columns">
+                {/* on a phone the date box was cut off next to the price, so these two stack */}
+                <div className="two-columns stack-on-phone">
                     <div className="field">
                         <label htmlFor="buy-price">Price paid ({currencySymbol})</label>
                         <input id="buy-price" type="number" step= {0.01} placeholder="0.00" value={totalPrice} onChange={(event) => setTotalPrice(event.target.value)} />
@@ -153,14 +156,15 @@ function Purchases() {
                 {purchases.length === 0 ? (
                     <p className="subtext list-empty">Nothing bought yet</p>
                 ) : (
-                    <div className="table-scroll">
+                    <>
+                    <div className="table-scroll has-rows">
                         <table className="data-table">
                             <thead>
                                 <tr>
                                     <th>Food</th>
                                     <th>Quantity</th>
                                     <th>Date</th>
-                                    <th>Price per unit</th>
+                                    <th>Price per unit<InfoTip text="What you paid divided by the amount bought. Food bought in grams shows the price per kg. Waste costs use this price." /></th>
                                     <th>Total</th>
                                 </tr>
                             </thead>
@@ -170,13 +174,15 @@ function Purchases() {
                                        <td>{purchase.foodItem}</td>
                                        <td>{purchase.foodQuantity} {purchase.foodUnit}</td>
                                        <td>{shortDate(purchase.purchaseDate)}</td>
-                                       <td>{moneyFormat(purchase.totalPrice / purchase.foodQuantity)}</td>
+                                       <td>{unitPriceText(purchase.totalPrice, purchase.foodQuantity, purchase.foodUnit)}</td>
                                        <td>{moneyFormat(purchase.totalPrice)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
+                    <PurchaseRows purchases={purchases} />
+                    </>
                 )}
             </div>
 

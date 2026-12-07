@@ -557,6 +557,8 @@ a {
   position: sticky;
   top: 0;
   height: 100vh;
+  /* above the page so the account menu from the initials is not hidden behind it */
+  z-index: 30;
 }
 
 .sidebar-logo {
@@ -599,6 +601,10 @@ a {
 .sidebar-avatar {
   margin-top: auto;
 }
+/* the More tab is only for the phone tab bar, the side menu has room for every link */
+.nav-link.phone-only {
+  display: none;
+}
 
 .app-main {
   flex: 1;
@@ -627,6 +633,9 @@ a {
 
 .user-area {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding-left: 16px;
   border-left: 1px solid var(--border);
 }
@@ -669,12 +678,47 @@ a {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  z-index: 20;
-  min-width: 160px;
+  z-index: 40;
+  min-width: 220px;
   padding: 6px;
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(19, 32, 27, 0.12);
+}
+.user-menu-head {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.user-menu-head .subtext {
+  font-size: 12px;
+}
+.user-menu .user-menu-signout {
+  color: var(--red);
+}
+/* the side menu initials are a button that opens the same menu, next to the side menu */
+.sidebar-account {
+  position: relative;
+  margin-top: auto;
+}
+button.sidebar-avatar {
+  margin-top: 0;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.user-menu.side-menu {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: calc(100% + 12px);
+  color: var(--text);
+  text-align: left;
 }
 
 .user-menu button {
@@ -1284,6 +1328,16 @@ a {
 .text-button:hover {
   background: var(--green-light);
 }
+/* text buttons that are real buttons lose the browser's grey box */
+button.text-button {
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.text-button:hover {
+  background: var(--green-light);
+}
 .guide-link {
   display: inline-flex;
   align-items: center;
@@ -1568,6 +1622,14 @@ a {
 .stock-tag-grey {
   background: var(--grey);
   color: var(--dark-subtext);
+}
+.stock-tag {
+  align-items: center;
+  gap: 4px;
+}
+/* today and past use-by get a border so they stand out more, like the design */
+.stock-tag-border {
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 /* red bin icon at the start of a waste row */
 .lead-icon {
@@ -2024,6 +2086,10 @@ a.food-row:focus-visible {
 
 /* the top bar lines up with the page content on big screens */
 .topbar {
+  /* stays at the top when the page scrolls, so the page name and account menu are always there */
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2045,9 +2111,22 @@ a.food-row:focus-visible {
   max-width: none;
   margin-bottom: 0;
 }
-@media (min-width: 900px) {
+/* the form and the table only sit side by side on a wide screen, on a tablet the table got squashed */
+@media (min-width: 1200px) {
   .purchase-layout {
     grid-template-columns: 360px minmax(0, 1fr);
+  }
+}
+/* phones get the purchase list, everything bigger keeps the table */
+.purchase-rows {
+  display: none;
+}
+@media (max-width: 768px) {
+  .table-scroll.has-rows {
+    display: none;
+  }
+  .purchase-rows {
+    display: block;
   }
 }
 
@@ -2155,7 +2234,8 @@ a.food-row:focus-visible {
   }
 
   .sidebar-logo,
-  .sidebar-avatar {
+  .sidebar-avatar,
+  .sidebar-account {
     display: none;
   }
 
@@ -2194,6 +2274,9 @@ a.food-row:focus-visible {
 
   .nav-link.hide-on-phone {
     display: none;
+  }
+  .nav-link.phone-only {
+    display: flex;
   }
   .crumbs .subtext {
     display: none;
@@ -2235,8 +2318,9 @@ a.food-row:focus-visible {
   .insight-grid {
     grid-template-columns: 1fr;
   }
+  /* cost on its own row, total waste and records side by side, like figma M1 */
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
   .topbar {
     padding: 0 16px;
@@ -2267,4 +2351,835 @@ a.food-row:focus-visible {
   .item-actions {
     grid-template-columns: 1fr;
   }
+}
+
+/* the label above the All / Half buttons and the goal chips */
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text);
+}
+.quick-button.active {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--white);
+}
+
+/* waste log rows open the edit sheet, so they are buttons that look like rows */
+.row-button {
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.row-button:first-of-type {
+  border-top: none;
+}
+.row-button:hover {
+  background: var(--grey);
+}
+.row-button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.row-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* three buttons in a sheet: delete on the left, cancel and save */
+.sheet-buttons-three {
+  grid-template-columns: auto 1fr 1fr;
+  align-items: center;
+}
+.sheet-header .subtext {
+  margin: 2px 0 0;
+}
+.confirm-sheet h3 {
+  margin: 0 0 8px;
+}
+.button-red {
+  width: 100%;
+  background: var(--red);
+  color: var(--white);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* home side column with the goal and the monthly waste */
+.home-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.goal-card h3 {
+  margin: 0;
+}
+.goal-card .button-small {
+  margin-top: 4px;
+}
+.goal-status {
+  margin: 8px 0 12px;
+  font-weight: 700;
+  color: var(--green-text);
+}
+.goal-status-amber {
+  color: #8a5300;
+}
+.goal-status-red {
+  color: var(--red);
+}
+.goal-status-grey {
+  color: var(--subtext);
+}
+.goal-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.goal-bar-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dark-subtext);
+}
+.goal-bar-row strong {
+  color: var(--text);
+}
+.goal-bars .bar-fill {
+  display: block;
+  background: var(--green);
+}
+.goal-bars .goal-fill-usual {
+  background: #8fa79b;
+}
+.error-text {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* settings */
+.settings-page {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.account-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.account-buttons .button-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* keeps a header button on the right, even on phones where the page title is hidden */
+.header-end {
+  margin-left: auto;
+}
+
+/* the small label on a restaurant idea: deal, special, staff meal or prep less */
+.idea-kind {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--green-light);
+  color: var(--green-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.idea-kind-deal {
+  background: #fff0d6;
+  color: #8a5300;
+}
+.idea-kind-prep-less {
+  background: var(--grey);
+  color: var(--dark-subtext);
+}
+.recipe-card-top strong {
+  display: block;
+}
+
+/* More page rows, figma H18 and M10 */
+.more-row {
+  width: 100%;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.more-row:hover {
+  background: var(--grey);
+}
+.more-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.more-row.more-signout {
+  color: var(--red);
+}
+
+/* food page, figma H9 */
+.item-page {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.item-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.item-top h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+}
+/* the 44px Back pill from the design */
+.back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+  flex: none;
+}
+.back-pill:hover {
+  border-color: var(--green);
+}
+.food-banner-amber {
+  border: 1px solid #f0c27a;
+  background: #fff0d6;
+  color: #8a5300;
+}
+.food-banner-amber p,
+.food-banner-red p,
+.food-banner-grey p {
+  color: var(--text);
+}
+.item-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.detail-list .list-row {
+  padding: 12px 16px;
+}
+/* the − and + buttons joined in one box, like the design */
+.small-stepper {
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.small-stepper button {
+  width: 44px;
+  height: 40px;
+  border: none;
+  border-radius: 0;
+}
+.small-stepper button + button {
+  border-left: 1px solid var(--input-border);
+}
+.item-page .item-actions {
+  grid-template-columns: 1fr;
+  margin-bottom: 12px;
+}
+.item-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.item-buttons .button,
+.item-buttons .delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+}
+.recipe-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+/* the grey Estimated cost row in the record waste sheet */
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--grey);
+  color: var(--dark-subtext);
+}
+.cost-row strong {
+  color: var(--text);
+}
+.sheet-subtitle {
+  margin: -8px 0 16px;
+}
+
+/* settings cards, figma H17 */
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.avatar-big {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+.settings-line {
+  margin: 8px 0 0;
+}
+/* long emails wrap instead of running off the card */
+.profile-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.account-stack .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+}
+.account-stack .delete-button {
+  justify-content: center;
+}
+.card h3 + .found-message,
+.card .found-message {
+  margin-top: 0;
+}
+
+/* green tip box on insights, figma H14 */
+.tip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--green-light);
+  color: var(--green-text);
+}
+.tip-card p {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+/* the wide green button under the page title on phones, like Record waste on the waste log */
+@media (max-width: 768px) {
+  /* Record waste and Add food share the row, like figma H1 */
+  .header-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .header-buttons .button-small {
+    height: 44px;
+  }
+  .page-header .header-wide {
+    width: 100%;
+    height: 48px;
+  }
+}
+
+/* the Week / Month / Quarter switch, figma M1 */
+.segmented {
+  display: flex;
+  max-width: 420px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--grey);
+}
+.segmented button {
+  flex: 1;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--dark-subtext);
+  cursor: pointer;
+}
+.segmented button.active {
+  background: var(--white);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(19, 32, 27, 0.12);
+}
+.goal-card {
+  margin-bottom: 20px;
+}
+
+/* records search and filter, figma M2 */
+.search-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.search-filter .search-box {
+  flex: 1;
+  margin-bottom: 0;
+}
+.filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: 44px;
+  padding: 0 16px;
+}
+.filter-button.active {
+  border-color: var(--green);
+  color: var(--green);
+}
+.row-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.reset-button {
+  margin: 0 0 12px;
+}
+.record-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+/* Trends and Breakdown tabs, figma M5 */
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--subtext);
+  cursor: pointer;
+}
+.tabs button.active {
+  border-bottom-color: var(--green);
+  color: var(--text);
+}
+.insight-grid-even {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 768px) {
+  .insight-grid-even {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* "Today, now · Change" on record waste, figma S2 */
+.date-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: var(--dark-subtext);
+}
+.date-line span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet-delete {
+  margin: 0 0 12px;
+  padding-left: 0;
+}
+
+/* things only for phones or only for bigger screens */
+.phone-only-text {
+  display: none;
+}
+@media (max-width: 768px) {
+  .phone-hide {
+    display: none;
+  }
+  .phone-only-text {
+    display: block;
+  }
+  .two-columns.stack-on-phone {
+    grid-template-columns: 1fr;
+  }
+}
+/* text in a guide card with a link in it, the normal card text is a flex row for its icon */
+.guide-card p.guide-text {
+  display: block;
+}
+
+/* a clear outline for people using the keyboard, it does not show for mouse clicks */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* HOVER AND PRESS
+   everything you can click changes a little when the mouse is on it, so it is clear it does something */
+.button,
+.filter-chip,
+.quick-button,
+.reply-button,
+.text-button,
+.nav-link,
+.list-row,
+.card,
+.list-card,
+.recipe-card,
+.back-pill,
+.user,
+.avatar,
+.segmented button,
+.tabs button,
+.delete-button,
+.guide-link,
+.icon-button {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.button-green:hover:not(:disabled) {
+  background: var(--green-hover);
+}
+.button-green:active:not(:disabled) {
+  background: var(--green-active);
+}
+.button-outline:hover:not(:disabled) {
+  border-color: var(--green);
+  background: #f3f7f4;
+}
+.button-white:hover {
+  background: var(--cream);
+}
+.button-red:hover {
+  background: #8a2f22;
+}
+.button-text:hover {
+  text-decoration: underline;
+}
+.delete-button:hover {
+  color: #7f2b20;
+  text-decoration: underline;
+}
+.filter-chip:hover {
+  border-color: var(--green);
+}
+.filter-chip.active:hover {
+  background: var(--green-hover);
+}
+.reply-button:hover,
+.quick-button:hover {
+  border-color: var(--green);
+  background: #f3f7f4;
+}
+.quick-button.active:hover {
+  background: var(--green-hover);
+}
+.segmented button:hover:not(.active) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.5);
+}
+.tabs button:hover:not(.active) {
+  color: var(--text);
+  border-bottom-color: var(--input-border);
+}
+.guide-link:hover {
+  text-decoration: underline;
+}
+/* table rows and list rows that open something */
+.data-table tbody tr:hover {
+  background: #fbfaf7;
+}
+a.list-row:hover,
+.row-button:hover,
+.more-row:hover {
+  background: #f6f5ef;
+}
+a.list-row:hover .row-chevron,
+.row-button:hover .row-chevron,
+.more-row:hover .row-chevron {
+  color: var(--green);
+  transform: translateX(2px);
+}
+/* cards that are links lift a little */
+a.card,
+.click-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+a.card:hover,
+.click-card:hover {
+  border-color: var(--pale-green);
+  box-shadow: 0 4px 14px rgba(19, 32, 27, 0.08);
+  transform: translateY(-1px);
+}
+.recipe-card:hover {
+  border-color: var(--pale-green);
+  background: var(--white);
+}
+.user:hover .avatar,
+button.avatar:hover {
+  box-shadow: 0 0 0 3px var(--green-light);
+}
+.user:hover .user-chevron {
+  color: var(--green);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* notifications bell, figma H25 / M16 / S14 */
+.notes {
+  position: relative;
+}
+.icon-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.icon-button:hover {
+  background: var(--grey);
+}
+.notes-count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.notes-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -8px;
+  z-index: 40;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(19, 32, 27, 0.12);
+}
+.notes-title {
+  display: block;
+  padding: 6px 8px 10px;
+}
+.notes-empty {
+  padding: 0 8px 8px;
+}
+.notes-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.notes-row:hover {
+  background: #f6f5ef;
+}
+.notes-icon {
+  flex: none;
+  display: flex;
+  margin-top: 1px;
+}
+.notes-red .notes-icon { color: var(--red); }
+.notes-amber .notes-icon { color: #b06d00; }
+.notes-green .notes-icon { color: var(--green-text); }
+.notes-grey .notes-icon { color: var(--subtext); }
+@media (max-width: 768px) {
+  .notes-panel {
+    position: fixed;
+    top: 64px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
+/* page not found */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 24px;
+  text-align: center;
+}
+.not-found h1 {
+  margin: 12px 0 0;
+}
+.not-found .subtext {
+  margin: 0 0 8px;
+}
+/* overview number boxes are links now */
+.stats a.card {
+  margin-bottom: 0;
+}
+
+/* empty pages say what to do next */
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 24px;
+}
+.empty-card .subtext {
+  margin: 0 0 8px;
+}
+.undo-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.undo-message span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.undo-message .text-button {
+  height: 32px;
+  padding: 0 10px;
+}
+
+/* tooltips: the small dark box that explains something when you hover it */
+.tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  box-shadow: 0 6px 18px rgba(19, 32, 27, 0.2);
+  pointer-events: none;
+  animation: tip-in 0.12s ease-out;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+/* the little i button next to a label */
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--subtext);
+  vertical-align: middle;
+  cursor: help;
+}
+.info-tip:hover {
+  color: var(--green);
+  background: var(--green-light);
+}
+/* things with a tip but no click show a help cursor */
+[data-tip]:not(a):not(button):not(input):not(select) {
+  cursor: help;
+}
+
+/* export sheet */
+.export-format {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 2px solid var(--green);
+  border-radius: 6px;
 }

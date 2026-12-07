@@ -1,21 +1,51 @@
 import { useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package} from "lucide-react"
+import { NavLink } from "react-router-dom";
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
+import AccountMenu from "./AccountMenu";
+import Notifications from "./Notifications";
+import Tooltips from "./Tooltips";
 
 
 
 //Layout for every page, the side menu and top bar follow the figma tablet screens
 //on a phone the side menu turns into the bottom tab bar
 function Layout ({ title, children}) {
-    const navigate = useNavigate()
-    const userName = localStorage.getItem("userName") || "";
+    const [userName, setUserName] = useState(localStorage.getItem("userName") || "");
     const userRole = localStorage.getItem("userRole");
     const restaurantName = localStorage.getItem("restaurantName");
     const workArea = localStorage.getItem("workArea");
     const [householdName, setHouseholdName] = useState(localStorage.getItem("householdName") || "");
-    const [menuOpen, setMenuOpen] = useState(false);
+    // menuOpen is "top" for the menu under your name, "side" for the one from the side menu initials
+    const [menuOpen, setMenuOpen] = useState("");
+
+    // the browser tab shows the page name, like "My Food · CashCrumb"
+    useEffect(() => {
+        document.title = `${title} · CashCrumb`;
+    }, [title]);
+
+    // Esc or a click on the dark area behind a sheet closes it, by pressing its close or Cancel button
+    useEffect(() => {
+        function closeSheet(sheet) {
+            const close = sheet.querySelector(".sheet-close") || [...sheet.querySelectorAll("button")].find((button) => button.textContent.trim() === "Cancel");
+            if (close) close.click();
+        }
+        function pressedKey(event) {
+            if (event.key !== "Escape") return;
+            const sheets = document.querySelectorAll(".sheet-backdrop");
+            if (sheets.length) closeSheet(sheets[sheets.length - 1]);
+        }
+        function clicked(event) {
+            if (event.target.classList && event.target.classList.contains("sheet-backdrop")) closeSheet(event.target);
+        }
+        document.addEventListener("keydown", pressedKey);
+        document.addEventListener("mousedown", clicked);
+        return () => {
+            document.removeEventListener("keydown", pressedKey);
+            document.removeEventListener("mousedown", clicked);
+        };
+    }, []);
 
     // households get their name from the backend once, then it is saved
     useEffect(() => {
@@ -31,54 +61,73 @@ function Layout ({ title, children}) {
             .catch(() => {});
     }, [userRole, householdName]);
 
+    // Settings sends this when the name is changed, so the top bar shows the new name straight away
+    useEffect(() => {
+        function nameChanged() {
+            setUserName(localStorage.getItem("userName") || "");
+        }
+        window.addEventListener("namechange", nameChanged);
+        return () => window.removeEventListener("namechange", nameChanged);
+    }, []);
+
     // displays initals in the top bar
     const initials = userName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
 
-    //forgets the login and goes back to login page
-    function logOut() {
-        localStorage.clear();
-        navigate("/login");
-    }
 
     // different links for each account type.
+    // hideOnPhone links go in the More page on a phone, phoneOnly links are only in the phone tab bar
+    // the phone tabs follow the figma tab bars: 5 tabs for each account type
     let links = [];
     let roleName = "";
 
     if (userRole === "manager") {
         roleName = "Manager";
         links = [
-            { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
-            { to: "/restaurant/manager/records", label: "Records", icon: <ClipboardList size={22} /> },
-            { to: "/restaurant/manager/analytics", label: "Analytics", icon: <ChartColumn size={22} /> },
-            { to: "/restaurant/manager/insights", label: "Insights", icon: <Lightbulb size={22} />, hideOnPhone: true },
-            { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
-            { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} /> },
-            { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} />, hideOnPhone: true },
-            { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} /> },
-            { to: "/restaurant/manager/team", label: "Team", icon: <Users size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager", label: "Overview", tip: "Waste cost, totals and the goal for this period", icon: <LayoutDashboard size={22} /> },
+            { to: "/restaurant/manager/records", label: "Records", tip: "Every waste record your team has made", icon: <ClipboardList size={22} /> },
+            { to: "/restaurant/manager/analytics", label: "Analytics", tip: "Weekly trends and what gets wasted most", icon: <ChartColumn size={22} /> },
+            { to: "/restaurant/manager/insights", label: "Insights", tip: "Patterns found in the last 4 weeks", icon: <Lightbulb size={22} /> },
+            { to: "/restaurant/manager/purchases", label: "Purchases", tip: "Record what the restaurant buys, this sets the prices", icon: <ShoppingCart size={22} />, hideOnPhone: true },
+            { to: "/restaurant/staff/record", label: "Log waste", tip: "Record food that was thrown away", icon: <Trash2 size={22} />, hideOnPhone: true },
+            { to: "/restaurant/help", label: "Guidance", tip: "How to record waste and pick a reason", icon: <BookOpen size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/recipes", label: "Recipes", tip: "Deals, specials and staff meals to use up stock", icon: <Utensils size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/team", label: "Team", tip: "Your staff and the invite code", icon: <Users size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/more", label: "More", icon: <Ellipsis size={22} />, phoneOnly: true },
         ];
     } else if (userRole === "staff") {
         roleName = "Staff";
         links = [
-            { to: "/restaurant/staff", label: "Home", icon: <House size={22} /> },
-            { to: "/restaurant/staff/record", label: "Record", icon: <Plus size={22} /> },
-            { to: "/restaurant/staff/records", label: "My records", icon: <ClipboardList size={22} /> },
-            { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
+            { to: "/restaurant/staff", label: "Home", tip: "Quick record and your latest records", icon: <House size={22} /> },
+            { to: "/restaurant/staff/record", label: "Record", tip: "Record food that was thrown away", icon: <Plus size={22} /> },
+            { to: "/restaurant/staff/records", label: "My records", tip: "Only the records you made", icon: <ClipboardList size={22} /> },
+            { to: "/restaurant/help", label: "Guidance", tip: "How to record waste and pick a reason", icon: <BookOpen size={22} /> },
+            { to: "/restaurant/staff/settings", label: "Settings", tip: "Your name, password and sign out", icon: <SlidersHorizontal size={22} /> },
         ];
     } else {
         roleName = "Household";
         links = [
-            { to: "/household", label: "Home", icon: <House size={22} /> },
-            { to: "/household/myFood", label: "My Food", icon: <Package size={22} /> },
-            { to: "/household/housePurchases", label: "Purchases", icon: <ShoppingCart size={22} /> },
-            { to: "/household/houseWaste", label: "Waste", icon: <Trash2 size={22} /> },
-            { to: "/household/houseAnalytics", label: "Analytics", icon: <ChartColumn size={22} /> },
-            { to: "/household/recipes", label: "Recipes", icon: <Utensils size={22} /> },
+            { to: "/household", label: "Home", tip: "What to eat first and this week's goal", icon: <House size={22} /> },
+            { to: "/household/myFood", label: "My Food", tip: "Everything you have, soonest dates first", icon: <Package size={22} /> },
+            { to: "/household/housePurchases", label: "Purchases", tip: "Everything you have bought", icon: <ShoppingCart size={22} />, hideOnPhone: true },
+            { to: "/household/houseWaste", label: "Waste", tip: "Food you threw away and what it cost", icon: <Trash2 size={22} /> },
+            { to: "/household/houseAnalytics", label: "Insights", tip: "Your waste by month and category", icon: <ChartColumn size={22} /> },
+            { to: "/household/recipes", label: "Recipes", tip: "Recipe ideas with food that needs eating first", icon: <Utensils size={22} />, hideOnPhone: true },
+            { to: "/household/more", label: "More", icon: <Ellipsis size={22} />, phoneOnly: true },
         ];
     }
 
+    // each account type has its own settings page
+    const settingsPage = userRole === "manager" ? "/restaurant/manager/settings" : userRole === "staff" ? "/restaurant/staff/settings" : "/household/settings";
+
+    // households get Help, staff and managers get the Guidance page
+    const helpPage = userRole === "household" ? "/household/help" : "/restaurant/help";
+    const helpLabel = userRole === "household" ? "Help" : "Guidance";
+
     // the grey part before the page name, like "Mouad's household / Home"
     const place = restaurantName || householdName || "CashCrumb";
+
+    // the line under your name in the account menu, like "Staff · Kitchen · The Green Fork"
+    const menuSubtitle = [workArea ? `${roleName} · ${workArea}` : roleName, place !== "CashCrumb" ? place : ""].filter(Boolean).join(" · ");
 
     return (
         <div className="app">
@@ -87,13 +136,19 @@ function Layout ({ title, children}) {
 
                 {/* one button for each link and gets higlighted if you are on that page */}
                 {links.map((link) => (
-                    <NavLink key={link.to} to={link.to} end className={link.hideOnPhone ? "nav-link hide-on-phone" : "nav-link"}>
+                    <NavLink key={link.to} to={link.to} end data-tip={link.tip} data-tip-side="right" className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>
                         <span className="nav-icon">{link.icon}</span>
                         <span>{link.label}</span>
                     </NavLink>
                 ))}
 
-                <span className="avatar sidebar-avatar">{initials}</span>
+                {/* your initials open the account menu, so they are not just a picture */}
+                <div className="sidebar-account">
+                    <button type="button" className="avatar sidebar-avatar" data-menu-button onClick={() => setMenuOpen(menuOpen === "side" ? "" : "side")} aria-expanded={menuOpen === "side"} aria-label={`Account menu for ${userName}`} data-tip={`${userName} · settings and sign out`} data-tip-side="right">{initials}</button>
+                    {menuOpen === "side" && (
+                        <AccountMenu userName={userName} subtitle={menuSubtitle} settingsPage={settingsPage} helpPage={helpPage} helpLabel={helpLabel} onClose={() => setMenuOpen("")} className="side-menu" />
+                    )}
+                </div>
             </nav>
 
             <div className="app-main">
@@ -105,7 +160,8 @@ function Layout ({ title, children}) {
                         <strong>{title}</strong>
                     </div>
                     <div className="user-area">
-                        <button className="user" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>
+                        <Notifications />
+                        <button className="user" data-menu-button onClick={() => setMenuOpen(menuOpen === "top" ? "" : "top")} aria-expanded={menuOpen === "top"}>
                             <span className="avatar">{initials}</span>
                             <span className="user-text">
                                 <strong>{userName}</strong>
@@ -114,21 +170,16 @@ function Layout ({ title, children}) {
                             <ChevronDown size={16} className="user-chevron" />
                         </button>
 
-                        {/* log out lives under your name now, like a normal account menu */}
-                        {menuOpen && (
-                            <div className="user-menu">
-                                {/* only managers have restaurant settings */}
-                                {userRole === "manager" && (
-                                    <button onClick={() => navigate("/restaurant/manager/settings")}><Cog size={18} /> Settings</button>
-                                )}
-                                <button onClick={logOut}><LogOut size={18} /> Log out</button>
-                            </div>
+                        {/* settings, help and sign out live under your name, like a normal account menu */}
+                        {menuOpen === "top" && (
+                            <AccountMenu userName={userName} subtitle={menuSubtitle} settingsPage={settingsPage} helpPage={helpPage} helpLabel={helpLabel} onClose={() => setMenuOpen("")} />
                         )}
                     </div>
                 </header>
 
                 {/* page goes here */}
                 <main className="page">{children}</main>
+                <Tooltips />
             </div>
         </div>
     );
