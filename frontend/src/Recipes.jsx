@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleCheck, Clock, Tag, TrendingDown, TriangleAlert, Users, Utensils } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, recipeTag } from "./api";
@@ -18,6 +19,11 @@ function Recipes() {
     const [openRecipe, setOpenRecipe] = useState(null);
     const bottomRef = useRef(null);
 
+    // "Recipe ideas with spinach" on a food page puts the food in the address
+    // so the question is asked straight away, the ref stops it being asked twice
+    const [searchParams, setSearchParams] = useSearchParams();
+    const askedFromLink = useRef(false);
+
     // the first message comes from the backend so it can name the food the user has
     useEffect(() => {
         fetch("http://localhost:3001/api/recipes/start", { headers: authorizationHeaders() })
@@ -30,6 +36,16 @@ function Recipes() {
                 setMessages([{ from: "assistant", text: "Can't reach the server. Check your connection and try again.", failed: true }]);
             });
     }, []);
+
+    // once the first message is there, ask about the food from the link
+    useEffect(() => {
+        const food = searchParams.get("with");
+        if (!food || askedFromLink.current || messages.length !== 1 || messages[0].failed) return;
+        askedFromLink.current = true;
+        // take it out of the address so a refresh does not ask again
+        setSearchParams({}, { replace: true });
+        ask(`Recipe ideas with ${food.toLowerCase()}`);
+    }, [messages]);
 
     // keep the newest message in view
     useEffect(() => {

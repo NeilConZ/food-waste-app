@@ -191,7 +191,7 @@ function FoodItem() {
 
                 {/* no recipe ideas for food that is past its use-by, it is not safe to eat */}
                 {!usedUp && !(days < 0 && isUseBy) && (
-                    <Link to="/household/recipes" className="text-button recipe-link"><Sparkles size={18} /> Recipe ideas with {pack.foodItem.toLowerCase()}</Link>
+                    <Link to={`/household/recipes?with=${encodeURIComponent(pack.foodItem)}`} className="text-button recipe-link"><Sparkles size={18} /> Recipe ideas with {pack.foodItem.toLowerCase()}</Link>
                 )}
             </div>
 
