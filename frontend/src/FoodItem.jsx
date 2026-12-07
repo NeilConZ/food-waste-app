@@ -71,9 +71,12 @@ function FoodItem() {
     }
 
     // the food was eaten, so nothing is left and we go back to the list
+    // the food was eaten, so nothing is left and we go back to the list
+    // My Food gets what it was before so it can show an Undo button
     async function markAsUsed() {
+        const before = pack.quantityLeft;
         const saved = await saveAmount(0);
-        if (saved) navigate("/household/myFood");
+        if (saved) navigate("/household/myFood", { state: { used: { id: pack.id, amount: before, name: pack.foodItem } } });
     }
 
     async function deleteFood(event) {

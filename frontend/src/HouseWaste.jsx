@@ -15,12 +15,16 @@ function HouseWaste() {
     // the record that is open in the Edit sheet
     const [editing, setEditing] = useState(null);
     const [message, setMessage] = useState("");
+    const [loaded, setLoaded] = useState(false);
 
     // gets every waste record for this household
     function loadRecords() {
         fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setRecords(data));
+        .then((data) => {
+            setRecords(Array.isArray(data) ? data : []);
+            setLoaded(true);
+        });
     }
 
     // load the waste records once when the page opens
@@ -139,9 +143,16 @@ function HouseWaste() {
             {message && <div className="found-message"><Check size={18} /> {message}</div>}
 
             {/* every waste record, newest first, tap one to edit or delete it */}
-            {shownRecord.length === 0 && (
+            {loaded && records.length === 0 && (
+                <div className="card empty-card">
+                    <strong>Nothing thrown away yet</strong>
+                    <p className="subtext">When food goes in the bin, record it here to see what it costs you.</p>
+                    <Link to="/household/houseRecordWaste" className="button button-green button-small"><Plus size={18} /> Record waste</Link>
+                </div>
+            )}
+            {loaded && records.length > 0 && shownRecord.length === 0 && (
                 <div className="list-card">
-                    <p className="subtext list-empty">No waste recorded yet</p>
+                    <p className="subtext list-empty">No records with this reason</p>
                 </div>
             )}
             {months.map((month) => (

@@ -28,6 +28,7 @@ import HouseHelp from "./HouseHelp";
 import StaffSettings from "./StaffSettings";
 import More from "./More";
 import RecordDetails from "./RecordDetails";
+import NotFound from "./NotFound";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -126,6 +127,8 @@ function App() {
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />
             <Route path="/restaurant/help" element={<PageProtected roles= {["staff", "manager"]}><Help /></PageProtected>} />
+            {/* any other address */}
+            <Route path="*" element={<NotFound />} />
         </Routes>
     );
 }

@@ -143,16 +143,17 @@ function Household(){
                         <span className="count-tag">{foodItems.length}</span>
                     </div>
                     {foodItems.length === 0 && <p className="subtext list-empty">No items in stock</p>}
+                    {/* tap a food to find it in My Food, or to add it again if it has run out */}
                     {foodItems.map((item) => (
-                        <div key={item.id} className="list-row">
+                        <Link key={item.id} to={item.remainingStock <= 0 ? "/household/myFood?add=1" : `/household/myFood?search=${encodeURIComponent(item.foodItem)}`} className="list-row food-row">
                             <div>
                                 <strong>{item.foodItem}</strong>
-                                <div className="subtext">{item.remainingStock <= 0 ? "None left" : `${amountText(item.remainingStock, item.foodUnit)} left`}</div>
+                                <div className="subtext">{item.remainingStock <= 0 ? "None left · tap to buy again" : `${amountText(item.remainingStock, item.foodUnit)} left`}</div>
                             </div>
                             {item.remainingStock <= 0
                                 ? <span className="stock-tag stock-tag-red">Out of stock</span>
                                 : <span className="stock-tag stock-tag-green">In stock</span>}
-                        </div>
+                        </Link>
                     ))}
                 </div>
             </div>

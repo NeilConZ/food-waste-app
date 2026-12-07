@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, foodStatus, categories } from "./api";
@@ -9,7 +9,8 @@ import FoodRow from "./FoodRow";
 //the household's food, packs to use soon first, then packs that are still in date
 function MyFood() {
     const [packs, setPacks] = useState([]);
-    const [search, setSearch] = useState("");
+    // Home's food list links here with ?search= so that food is already searched for
+    const [search, setSearch] = useState(new URLSearchParams(window.location.search).get("search") || "");
     const [show, setShow] = useState("all");
 
     // the Add food form constants
@@ -25,6 +26,16 @@ function MyFood() {
     const [totalPrice, setTotalPrice] = useState("");
     const [response, setResponse] = useState("");
     const [savedMessage, setSavedMessage] = useState("");
+    // stops "No food added yet" showing for a moment while the list is still loading
+    const [loaded, setLoaded] = useState(false);
+    // Mark as used on a food page sends what it was, so it can be undone here
+    const location = useLocation();
+    const [used, setUsed] = useState(location.state?.used || null);
+
+    // forget it in the browser history so a refresh does not show Undo again
+    useEffect(() => {
+        if (location.state?.used) window.history.replaceState({}, "");
+    }, []);
 
     // today as text like 2026-11-30
     const today = new Date().toISOString().slice(0, 10);
@@ -33,7 +44,22 @@ function MyFood() {
     function loadPacks() {
         fetch("http://localhost:3001/api/housePurchases", { headers: authorizationHeaders() })
         .then((result) => result.json())
-        .then((data) => setPacks(data));
+        .then((data) => {
+            setPacks(Array.isArray(data) ? data : []);
+            setLoaded(true);
+        });
+    }
+
+    // put the amount back if Mark as used was pressed by mistake
+    async function undoUsed() {
+        await fetch(`http://localhost:3001/api/housePurchases/${used.id}/quantityLeft`, {
+            method: "PUT",
+            headers: authorizationHeaders(),
+            body: JSON.stringify({ quantityLeft: used.amount }),
+        });
+        setUsed(null);
+        setSavedMessage(`${used.name} is back in My Food`);
+        loadPacks();
     }
 
     useEffect(() => {
@@ -133,6 +159,12 @@ function MyFood() {
 
              <button type="button" className="button button-green add-food-button" onClick={() => setAdding(true)}><Plus size={18} /> Add food</button>
             {savedMessage && <div className="found-message"><Check size={18} /> {savedMessage}</div>}
+            {used && (
+                <div className="found-message undo-message">
+                    <span><Check size={18} /> {used.name} marked as used</span>
+                    <button type="button" className="text-button" onClick={undoUsed}>Undo</button>
+                </div>
+            )}
 
             {adding && (
                 <div className="sheet-backdrop">
@@ -220,7 +252,15 @@ function MyFood() {
                 ))}
             </div>
 
-            {foodLeft.length === 0 && <div className="card"><p className="subtext">No food added yet.</p></div>}
+            {/* an empty list says what to do next instead of just being empty */}
+            {loaded && foodLeft.length === 0 && (
+                <div className="card empty-card">
+                    <strong>No food in My Food yet</strong>
+                    <p className="subtext">Add what you buy and CashCrumb will tell you what to eat first.</p>
+                    <button type="button" className="button button-green button-small" onClick={() => setAdding(true)}><Plus size={18} /> Add your first food</button>
+                </div>
+            )}
+            {!loaded && <p className="subtext">Loading your food...</p>}
             {foodLeft.length > 0 && foodFound.length === 0 && <div className="card"><p className="subtext">No food matches "{search}".</p></div>}
 
             {show !== "inDate" && useSoon.length > 0 && (

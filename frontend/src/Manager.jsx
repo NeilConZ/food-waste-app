@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
@@ -146,21 +147,22 @@ function Manager() {
             </div>
 
             <div className="stats">
-                <div className="card stat-main">
+                {/* each box opens the page with more detail about that number */}
+                <Link to="/restaurant/manager/analytics" className="card stat-main" title="See analytics">
                     <div className="stat-label"><Wallet size={16} /> Estimated waste cost</div>
                     <div className="stat-number stat-red">{moneyFormat(totalCost)}</div>
                     <div className="subtext">{textChange}</div>
-                </div>
-                <div className="card">
+                </Link>
+                <Link to="/restaurant/manager/analytics" className="card" title="See analytics">
                     <div className="stat-label"><Scale size={16} /> Total waste</div>
                     <div className="stat-number">{showCount ? `${countTotal} items` : `${kgTotal.toFixed(1)} kg`}</div>
                     <div className="subtext">{showCount ? "Counted, not weighed" : countTotal > 0 ? `By weight, plus ${countTotal} items` : "By weight"}</div>
-                </div>
-                <div className="card">
+                </Link>
+                <Link to="/restaurant/manager/records" className="card" title="See all records">
                     <div className="stat-label"><ClipboardList size={16} /> Records</div>
                     <div className="stat-number">{lastFourWeeks.length}</div>
                     <div className="subtext">From {staffCount} {staffCount === 1 ? "person" : "people"}</div>
-                </div>
+                </Link>
             </div>
 
             <WasteGoal team />

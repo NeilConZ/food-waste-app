@@ -1,21 +1,50 @@
 import { useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, LogOut, Plus, ClipboardList, Utensils, ChevronDown, Users, Cog, Lightbulb, Package, CircleHelp, Ellipsis, SlidersHorizontal} from "lucide-react"
+import { NavLink } from "react-router-dom";
+import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
+import AccountMenu from "./AccountMenu";
+import Notifications from "./Notifications";
 
 
 
 //Layout for every page, the side menu and top bar follow the figma tablet screens
 //on a phone the side menu turns into the bottom tab bar
 function Layout ({ title, children}) {
-    const navigate = useNavigate()
     const [userName, setUserName] = useState(localStorage.getItem("userName") || "");
     const userRole = localStorage.getItem("userRole");
     const restaurantName = localStorage.getItem("restaurantName");
     const workArea = localStorage.getItem("workArea");
     const [householdName, setHouseholdName] = useState(localStorage.getItem("householdName") || "");
-    const [menuOpen, setMenuOpen] = useState(false);
+    // menuOpen is "top" for the menu under your name, "side" for the one from the side menu initials
+    const [menuOpen, setMenuOpen] = useState("");
+
+    // the browser tab shows the page name, like "My Food · CashCrumb"
+    useEffect(() => {
+        document.title = `${title} · CashCrumb`;
+    }, [title]);
+
+    // Esc or a click on the dark area behind a sheet closes it, by pressing its close or Cancel button
+    useEffect(() => {
+        function closeSheet(sheet) {
+            const close = sheet.querySelector(".sheet-close") || [...sheet.querySelectorAll("button")].find((button) => button.textContent.trim() === "Cancel");
+            if (close) close.click();
+        }
+        function pressedKey(event) {
+            if (event.key !== "Escape") return;
+            const sheets = document.querySelectorAll(".sheet-backdrop");
+            if (sheets.length) closeSheet(sheets[sheets.length - 1]);
+        }
+        function clicked(event) {
+            if (event.target.classList && event.target.classList.contains("sheet-backdrop")) closeSheet(event.target);
+        }
+        document.addEventListener("keydown", pressedKey);
+        document.addEventListener("mousedown", clicked);
+        return () => {
+            document.removeEventListener("keydown", pressedKey);
+            document.removeEventListener("mousedown", clicked);
+        };
+    }, []);
 
     // households get their name from the backend once, then it is saved
     useEffect(() => {
@@ -43,11 +72,6 @@ function Layout ({ title, children}) {
     // displays initals in the top bar
     const initials = userName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
 
-    //forgets the login and goes back to login page
-    function logOut() {
-        localStorage.clear();
-        navigate("/login");
-    }
 
     // different links for each account type.
     // hideOnPhone links go in the More page on a phone, phoneOnly links are only in the phone tab bar
@@ -94,8 +118,15 @@ function Layout ({ title, children}) {
     // each account type has its own settings page
     const settingsPage = userRole === "manager" ? "/restaurant/manager/settings" : userRole === "staff" ? "/restaurant/staff/settings" : "/household/settings";
 
+    // households get Help, staff and managers get the Guidance page
+    const helpPage = userRole === "household" ? "/household/help" : "/restaurant/help";
+    const helpLabel = userRole === "household" ? "Help" : "Guidance";
+
     // the grey part before the page name, like "Mouad's household / Home"
     const place = restaurantName || householdName || "CashCrumb";
+
+    // the line under your name in the account menu, like "Staff · Kitchen · The Green Fork"
+    const menuSubtitle = [workArea ? `${roleName} · ${workArea}` : roleName, place !== "CashCrumb" ? place : ""].filter(Boolean).join(" · ");
 
     return (
         <div className="app">
@@ -110,7 +141,13 @@ function Layout ({ title, children}) {
                     </NavLink>
                 ))}
 
-                <span className="avatar sidebar-avatar">{initials}</span>
+                {/* your initials open the account menu, so they are not just a picture */}
+                <div className="sidebar-account">
+                    <button type="button" className="avatar sidebar-avatar" data-menu-button onClick={() => setMenuOpen(menuOpen === "side" ? "" : "side")} aria-expanded={menuOpen === "side"} aria-label={`Account menu for ${userName}`} title={userName}>{initials}</button>
+                    {menuOpen === "side" && (
+                        <AccountMenu userName={userName} subtitle={menuSubtitle} settingsPage={settingsPage} helpPage={helpPage} helpLabel={helpLabel} onClose={() => setMenuOpen("")} className="side-menu" />
+                    )}
+                </div>
             </nav>
 
             <div className="app-main">
@@ -122,7 +159,8 @@ function Layout ({ title, children}) {
                         <strong>{title}</strong>
                     </div>
                     <div className="user-area">
-                        <button className="user" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>
+                        <Notifications />
+                        <button className="user" data-menu-button onClick={() => setMenuOpen(menuOpen === "top" ? "" : "top")} aria-expanded={menuOpen === "top"}>
                             <span className="avatar">{initials}</span>
                             <span className="user-text">
                                 <strong>{userName}</strong>
@@ -131,16 +169,9 @@ function Layout ({ title, children}) {
                             <ChevronDown size={16} className="user-chevron" />
                         </button>
 
-                        {/* log out lives under your name now, like a normal account menu */}
-                        {menuOpen && (
-                            <div className="user-menu">
-                                {/* settings for everyone, help for households, staff and managers have Guidance in the menu */}
-                                <button onClick={() => navigate(settingsPage)}><Cog size={18} /> Settings</button>
-                                {userRole === "household" && (
-                                    <button onClick={() => navigate("/household/help")}><CircleHelp size={18} /> Help</button>
-                                )}
-                                <button onClick={logOut}><LogOut size={18} /> Log out</button>
-                            </div>
+                        {/* settings, help and sign out live under your name, like a normal account menu */}
+                        {menuOpen === "top" && (
+                            <AccountMenu userName={userName} subtitle={menuSubtitle} settingsPage={settingsPage} helpPage={helpPage} helpLabel={helpLabel} onClose={() => setMenuOpen("")} />
                         )}
                     </div>
                 </header>
