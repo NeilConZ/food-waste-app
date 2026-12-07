@@ -1,16 +1,23 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Plus } from "lucide-react";
-import { authorizationHeaders } from "./api";
+import { amountText, authorizationHeaders } from "./api";
 import Layout from "./Layout";
 
 
 //staff page which allows users to input food waste through form   
 // the household version of the staff page, it logs food the household has thrown away
 function HouseRecordWaste() {
+    // the item page sends the food and the pack in the address, like ?item=Bananas&pack=62
+    // both are empty when the form is opened from the menu
+    const [searchParams] = useSearchParams();
+    const itemFromLink = searchParams.get("item") || "";
+    const packId = searchParams.get("pack");
+
     // will remember and update what is typed in the food item input box
-    const [foodItem, setFoodItem] = useState('');
+    // it starts with the food from the item page, if there is one
+    const [foodItem, setFoodItem] = useState(itemFromLink);
     const [foodQuantity, setFoodQuantity] = useState('');
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
@@ -33,6 +40,14 @@ function HouseRecordWaste() {
     useEffect(() => {
         loadFoodItems();
     }, []);
+
+    // came from the item page, so when the list arrives use the unit that food was bought in
+    useEffect(() => {
+        const item = foodItems.find((i) => i.foodItem === itemFromLink);
+        if (item && foodItem === itemFromLink && wasteUnit === "") {
+            setWasteUnit(item.foodUnit);
+        }
+    }, [foodItems]);
 
     // all the details of the item picked in the dropdown
     const selectedItem = foodItems.find((item) => item.foodItem === foodItem);
@@ -83,7 +98,8 @@ function HouseRecordWaste() {
         const result = await fetch ('http://localhost:3001/api/houseWaste', {
             method: 'POST',
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
+            // the pack only counts if the food is still the one from the item page
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: foodItem === itemFromLink ? packId : null }),
         
 
         });
@@ -140,6 +156,8 @@ function HouseRecordWaste() {
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
                     <Link to="/household" className="button button-outline">Back to Home</Link>
+                    {/* only when they came from a food's page */}
+                    {packId && <Link to="/household/myFood" className="button button-outline">Back to My Food</Link>}
                     <Link to="/household/houseWaste" className="text-button"><ArrowRight size={18} /> View waste log</Link>
                 </div>
             </Layout>
@@ -201,7 +219,7 @@ function HouseRecordWaste() {
                 </div>
             </div>
 
-            {selectedItem && <p className="subtext remaining-stock">{selectedItem.remainingStock} {selectedItem.foodUnit} available</p>}
+            {selectedItem && <p className="subtext remaining-stock">{amountText(selectedItem.remainingStock, selectedItem.foodUnit)} available</p>}
 
             <div className="field">
                 <label htmlFor="waste-reason">Reason</label>
