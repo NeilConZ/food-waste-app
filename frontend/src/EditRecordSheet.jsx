@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InfoTip from "./InfoTip";
 import { Sheet } from "./AccountParts";
 import { authorizationHeaders, moneyFormat, shortDate } from "./api";
 
@@ -65,7 +66,7 @@ export function EditRecordSheet({ record, onClose, onSaved, onDelete }) {
                 </select>
             </div>
             <div className="cost-row">
-                <span>Estimated cost</span>
+                <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                 <strong>{moneyFormat(quantity * record.unitPrice)}</strong>
             </div>
             {/* staff delete from inside the edit sheet, managers have a Delete button on the record page */}

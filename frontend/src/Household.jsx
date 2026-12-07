@@ -1,4 +1,5 @@
 //this page will show the household section
+import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
@@ -151,8 +152,8 @@ function Household(){
                                 <div className="subtext">{item.remainingStock <= 0 ? "None left · tap to buy again" : `${amountText(item.remainingStock, item.foodUnit)} left`}</div>
                             </div>
                             {item.remainingStock <= 0
-                                ? <span className="stock-tag stock-tag-red">Out of stock</span>
-                                : <span className="stock-tag stock-tag-green">In stock</span>}
+                                ? <span className="stock-tag stock-tag-red" data-tip="All used or thrown away. Click to add it again.">Out of stock</span>
+                                : <span className="stock-tag stock-tag-green" data-tip={`${amountText(item.remainingStock, item.foodUnit)} left across all packs`}>In stock</span>}
                         </Link>
                     ))}
                 </div>
@@ -175,7 +176,7 @@ function Household(){
                                     <th>Food</th>
                                     <th>Quantity</th>
                                     <th>Date</th>
-                                    <th>Price per unit</th>
+                                    <th>Price per unit<InfoTip text="What you paid divided by the amount bought. Food bought in grams shows the price per kg. Waste costs use this price." /></th>
                                     <th>Total</th>
                                 </tr>
                             </thead>

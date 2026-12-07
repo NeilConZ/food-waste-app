@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InfoTip from "./InfoTip";
 import { Check } from "lucide-react";
 import { Sheet } from "./AccountParts";
 import { amountText, authorizationHeaders, houseReasons } from "./api";
@@ -103,7 +104,7 @@ function RecordWasteSheet({ pack, onClose, onSaved }) {
             </div>
 
             <div className="cost-row">
-                <span>Estimated cost</span>
+                <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                 <strong>£{cost.toFixed(2)}</strong>
             </div>
         </Sheet>

@@ -10,7 +10,7 @@ const icons = {
 
 // the coloured date tag on food, with its icon like the design: warning for today, clock for days left
 function StatusTag({ status }) {
-    return <span className={`stock-tag ${status.tagClass}`}>{icons[status.icon]} {status.text}</span>;
+    return <span className={`stock-tag ${status.tagClass}`} data-tip={status.tip}>{icons[status.icon]} {status.text}</span>;
 }
 
 export default StatusTag;

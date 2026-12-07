@@ -1,4 +1,5 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
+import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
@@ -276,7 +277,7 @@ function HouseRecordWaste() {
 
             {/* the cost works itself out while typing, so it is not a box you can type in */}
             <div className="cost-row">
-                <span>Estimated cost</span>
+                <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                 <strong>£{costEstimated.toFixed(2)}</strong>
             </div>
 

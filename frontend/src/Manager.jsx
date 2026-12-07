@@ -142,23 +142,23 @@ function Manager() {
             {/* changing the period changes every number on this page except the weekly chart */}
             <div className="segmented" role="tablist" aria-label="Period">
                 {periods.map((p) => (
-                    <button type="button" role="tab" aria-selected={days === p.days} key={p.days} className={days === p.days ? "active" : ""} onClick={() => setDays(p.days)}>{p.label}</button>
+                    <button type="button" role="tab" aria-selected={days === p.days} key={p.days} className={days === p.days ? "active" : ""} onClick={() => setDays(p.days)} data-tip={`Show the ${p.text.toLowerCase()} and compare with the ${p.days} days before`}>{p.label}</button>
                 ))}
             </div>
 
             <div className="stats">
                 {/* each box opens the page with more detail about that number */}
-                <Link to="/restaurant/manager/analytics" className="card stat-main" title="See analytics">
+                <Link to="/restaurant/manager/analytics" className="card stat-main" data-tip="Amount wasted × the price paid for it, added up for this period. Click for the full analytics.">
                     <div className="stat-label"><Wallet size={16} /> Estimated waste cost</div>
                     <div className="stat-number stat-red">{moneyFormat(totalCost)}</div>
                     <div className="subtext">{textChange}</div>
                 </Link>
-                <Link to="/restaurant/manager/analytics" className="card" title="See analytics">
+                <Link to="/restaurant/manager/analytics" className="card" data-tip="Food weighed in kg and g is added up. Food counted in items or servings is shown on its own.">
                     <div className="stat-label"><Scale size={16} /> Total waste</div>
                     <div className="stat-number">{showCount ? `${countTotal} items` : `${kgTotal.toFixed(1)} kg`}</div>
                     <div className="subtext">{showCount ? "Counted, not weighed" : countTotal > 0 ? `By weight, plus ${countTotal} items` : "By weight"}</div>
                 </Link>
-                <Link to="/restaurant/manager/records" className="card" title="See all records">
+                <Link to="/restaurant/manager/records" className="card" data-tip="Every time someone logged waste in this period. Click to see them all.">
                     <div className="stat-label"><ClipboardList size={16} /> Records</div>
                     <div className="stat-number">{lastFourWeeks.length}</div>
                     <div className="subtext">From {staffCount} {staffCount === 1 ? "person" : "people"}</div>
@@ -194,7 +194,7 @@ function Manager() {
                     {mostReasons.map(([reason, count]) => {
                         const percent = Math.round((count / lastFourWeeks.length) * 100);
                         return (
-                            <div key={reason} className="reason-row">
+                            <div key={reason} className="reason-row" data-tip={`${count} of ${lastFourWeeks.length} records were "${reason}"`}>
                                 <span>{reason}</span>
                                 <div className="reason-bar"><div style={{width: `${percent}%` }}></div></div>
                                 <strong>{percent}%</strong>
@@ -213,7 +213,7 @@ function Manager() {
                 {records.slice(0,5).map((record) => (
                     <div key={record.id} className="list-row">
                         <div className="row-left">
-                            <span className="avatar avatar-small">{initialsOf(record.userName)}</span>
+                            <span className="avatar avatar-small" data-tip={`Recorded by ${record.userName}`}>{initialsOf(record.userName)}</span>
                             <div>
                                 <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
                                 <div className="subtext">{(record.userName || "").split(" ")[0]} · {record.wasteReason} · {shortDate(record.wasteDate)}</div>
@@ -230,7 +230,7 @@ function Manager() {
                     <h3>Staff invite code</h3>
                     <p className="subtext">Share this with your staff so they can join {restaurant.restaurantName}.</p>
                     <div className="invite-card">
-                        <span className="invite-code">{restaurant.inviteCode}</span>
+                        <span className="invite-code" data-tip="New staff pick Staff when they sign up and type this code to join">{restaurant.inviteCode}</span>
                         <button type="button" className="button button-outline" onClick={copyCode}>{copied ? "Copied" : "Copy code"}
                         </button>
                     </div>

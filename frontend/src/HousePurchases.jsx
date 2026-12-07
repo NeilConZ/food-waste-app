@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import InfoTip from "./InfoTip";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert, Plus } from "lucide-react";
 import { authorizationHeaders, shortDate, unitPriceText } from "./api";
@@ -119,7 +120,7 @@ function HousePurchases() {
                                     <th>Quantity</th>
                                     <th>Date</th>
                                      <th>Use by</th>
-                                    <th>Price per unit</th>
+                                    <th>Price per unit<InfoTip text="What you paid divided by the amount bought. Food bought in grams shows the price per kg. Waste costs use this price." /></th>
                                     <th>Total</th>
                                 </tr>
                             </thead>

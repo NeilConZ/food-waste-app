@@ -139,7 +139,7 @@ function HouseAnalytics() {
                     {topCategories.length === 0 && <p className="subtext">No waste recorded yet.</p>}
                     <div className="bar-list">
                         {topCategories.map(([category, total]) => (
-                            <div key={category} className="bar-row">
+                            <div key={category} className="bar-row" data-tip={`${money(total)} of ${category.toLowerCase()} wasted in total, ${totalWaste > 0 ? Math.round((total / totalWaste) * 100) : 0}% of all your waste`}>
                                 <span>{category}</span>
                                 <span className="bar-track"><span className="bar-fill" style={{ display: "block", width: `${(total / biggestCategory) * 100}%` }}></span></span>
                                 <strong>{money(total)}</strong>

@@ -5,6 +5,7 @@ import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
 import AccountMenu from "./AccountMenu";
 import Notifications from "./Notifications";
+import Tooltips from "./Tooltips";
 
 
 
@@ -82,35 +83,35 @@ function Layout ({ title, children}) {
     if (userRole === "manager") {
         roleName = "Manager";
         links = [
-            { to: "/restaurant/manager", label: "Overview", icon: <LayoutDashboard size={22} /> },
-            { to: "/restaurant/manager/records", label: "Records", icon: <ClipboardList size={22} /> },
-            { to: "/restaurant/manager/analytics", label: "Analytics", icon: <ChartColumn size={22} /> },
-            { to: "/restaurant/manager/insights", label: "Insights", icon: <Lightbulb size={22} /> },
-            { to: "/restaurant/manager/purchases", label: "Purchases", icon: <ShoppingCart size={22} />, hideOnPhone: true },
-            { to: "/restaurant/staff/record", label: "Log waste", icon: <Trash2 size={22} />, hideOnPhone: true },
-            { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} />, hideOnPhone: true },
-            { to: "/restaurant/manager/recipes", label: "Recipes", icon: <Utensils size={22} />, hideOnPhone: true },
-            { to: "/restaurant/manager/team", label: "Team", icon: <Users size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager", label: "Overview", tip: "Waste cost, totals and the goal for this period", icon: <LayoutDashboard size={22} /> },
+            { to: "/restaurant/manager/records", label: "Records", tip: "Every waste record your team has made", icon: <ClipboardList size={22} /> },
+            { to: "/restaurant/manager/analytics", label: "Analytics", tip: "Weekly trends and what gets wasted most", icon: <ChartColumn size={22} /> },
+            { to: "/restaurant/manager/insights", label: "Insights", tip: "Patterns found in the last 4 weeks", icon: <Lightbulb size={22} /> },
+            { to: "/restaurant/manager/purchases", label: "Purchases", tip: "Record what the restaurant buys, this sets the prices", icon: <ShoppingCart size={22} />, hideOnPhone: true },
+            { to: "/restaurant/staff/record", label: "Log waste", tip: "Record food that was thrown away", icon: <Trash2 size={22} />, hideOnPhone: true },
+            { to: "/restaurant/help", label: "Guidance", tip: "How to record waste and pick a reason", icon: <BookOpen size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/recipes", label: "Recipes", tip: "Deals, specials and staff meals to use up stock", icon: <Utensils size={22} />, hideOnPhone: true },
+            { to: "/restaurant/manager/team", label: "Team", tip: "Your staff and the invite code", icon: <Users size={22} />, hideOnPhone: true },
             { to: "/restaurant/manager/more", label: "More", icon: <Ellipsis size={22} />, phoneOnly: true },
         ];
     } else if (userRole === "staff") {
         roleName = "Staff";
         links = [
-            { to: "/restaurant/staff", label: "Home", icon: <House size={22} /> },
-            { to: "/restaurant/staff/record", label: "Record", icon: <Plus size={22} /> },
-            { to: "/restaurant/staff/records", label: "My records", icon: <ClipboardList size={22} /> },
-            { to: "/restaurant/help", label: "Guidance", icon: <BookOpen size={22} /> },
-            { to: "/restaurant/staff/settings", label: "Settings", icon: <SlidersHorizontal size={22} /> },
+            { to: "/restaurant/staff", label: "Home", tip: "Quick record and your latest records", icon: <House size={22} /> },
+            { to: "/restaurant/staff/record", label: "Record", tip: "Record food that was thrown away", icon: <Plus size={22} /> },
+            { to: "/restaurant/staff/records", label: "My records", tip: "Only the records you made", icon: <ClipboardList size={22} /> },
+            { to: "/restaurant/help", label: "Guidance", tip: "How to record waste and pick a reason", icon: <BookOpen size={22} /> },
+            { to: "/restaurant/staff/settings", label: "Settings", tip: "Your name, password and sign out", icon: <SlidersHorizontal size={22} /> },
         ];
     } else {
         roleName = "Household";
         links = [
-            { to: "/household", label: "Home", icon: <House size={22} /> },
-            { to: "/household/myFood", label: "My Food", icon: <Package size={22} /> },
-            { to: "/household/housePurchases", label: "Purchases", icon: <ShoppingCart size={22} />, hideOnPhone: true },
-            { to: "/household/houseWaste", label: "Waste", icon: <Trash2 size={22} /> },
-            { to: "/household/houseAnalytics", label: "Insights", icon: <ChartColumn size={22} /> },
-            { to: "/household/recipes", label: "Recipes", icon: <Utensils size={22} />, hideOnPhone: true },
+            { to: "/household", label: "Home", tip: "What to eat first and this week's goal", icon: <House size={22} /> },
+            { to: "/household/myFood", label: "My Food", tip: "Everything you have, soonest dates first", icon: <Package size={22} /> },
+            { to: "/household/housePurchases", label: "Purchases", tip: "Everything you have bought", icon: <ShoppingCart size={22} />, hideOnPhone: true },
+            { to: "/household/houseWaste", label: "Waste", tip: "Food you threw away and what it cost", icon: <Trash2 size={22} /> },
+            { to: "/household/houseAnalytics", label: "Insights", tip: "Your waste by month and category", icon: <ChartColumn size={22} /> },
+            { to: "/household/recipes", label: "Recipes", tip: "Recipe ideas with food that needs eating first", icon: <Utensils size={22} />, hideOnPhone: true },
             { to: "/household/more", label: "More", icon: <Ellipsis size={22} />, phoneOnly: true },
         ];
     }
@@ -135,7 +136,7 @@ function Layout ({ title, children}) {
 
                 {/* one button for each link and gets higlighted if you are on that page */}
                 {links.map((link) => (
-                    <NavLink key={link.to} to={link.to} end className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>
+                    <NavLink key={link.to} to={link.to} end data-tip={link.tip} data-tip-side="right" className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>
                         <span className="nav-icon">{link.icon}</span>
                         <span>{link.label}</span>
                     </NavLink>
@@ -143,7 +144,7 @@ function Layout ({ title, children}) {
 
                 {/* your initials open the account menu, so they are not just a picture */}
                 <div className="sidebar-account">
-                    <button type="button" className="avatar sidebar-avatar" data-menu-button onClick={() => setMenuOpen(menuOpen === "side" ? "" : "side")} aria-expanded={menuOpen === "side"} aria-label={`Account menu for ${userName}`} title={userName}>{initials}</button>
+                    <button type="button" className="avatar sidebar-avatar" data-menu-button onClick={() => setMenuOpen(menuOpen === "side" ? "" : "side")} aria-expanded={menuOpen === "side"} aria-label={`Account menu for ${userName}`} data-tip={`${userName} · settings and sign out`} data-tip-side="right">{initials}</button>
                     {menuOpen === "side" && (
                         <AccountMenu userName={userName} subtitle={menuSubtitle} settingsPage={settingsPage} helpPage={helpPage} helpLabel={helpLabel} onClose={() => setMenuOpen("")} className="side-menu" />
                     )}
@@ -178,6 +179,7 @@ function Layout ({ title, children}) {
 
                 {/* page goes here */}
                 <main className="page">{children}</main>
+                <Tooltips />
             </div>
         </div>
     );

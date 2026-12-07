@@ -3127,6 +3127,53 @@ button.avatar:hover {
   padding: 0 10px;
 }
 
+/* tooltips: the small dark box that explains something when you hover it */
+.tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  box-shadow: 0 6px 18px rgba(19, 32, 27, 0.2);
+  pointer-events: none;
+  animation: tip-in 0.12s ease-out;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+/* the little i button next to a label */
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--subtext);
+  vertical-align: middle;
+  cursor: help;
+}
+.info-tip:hover {
+  color: var(--green);
+  background: var(--green-light);
+}
+/* things with a tip but no click show a help cursor */
+[data-tip]:not(a):not(button):not(input):not(select) {
+  cursor: help;
+}
+
 /* export sheet */
 .export-format {
   display: flex;

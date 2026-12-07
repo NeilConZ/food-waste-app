@@ -47,7 +47,7 @@ function Team() {
                 {team.map((person) => (
                     <div key={person.id} className="list-row">
                         <div className="row-left">
-                            <span className="avatar avatar-small">{initialsOf(person.userName)}</span>
+                            <span className="avatar avatar-small" data-tip={person.userRole === "manager" ? "Manager, can see everything and record purchases" : `Staff in ${person.workArea}, can record waste and see their own records`}>{initialsOf(person.userName)}</span>
                             <div>
                                 <strong>{person.userName}</strong>
                                 {/* managers have no work area, so only staff show one */}
@@ -67,7 +67,7 @@ function Team() {
                     <h3>Add staff</h3>
                     <p className="subtext">Share this code with new staff. They pick Staff when they sign up and type it in to join {restaurant.restaurantName}.</p>
                     <div className="invite-card">
-                        <span className="invite-code">{restaurant.inviteCode}</span>
+                        <span className="invite-code" data-tip="New staff pick Staff when they sign up and type this code to join">{restaurant.inviteCode}</span>
                         <button type="button" className="button button-outline" onClick={copyCode}>{copied ? "Copied" : "Copy code"}</button>
                     </div>
                 </div>

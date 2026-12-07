@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, shortDate } from "./api";
+import { amountText, authorizationHeaders, reasonMeanings, shortDate } from "./api";
 import Layout from "./Layout";
 import EditWaste from "./EditWaste";
 
@@ -134,7 +134,7 @@ function HouseWaste() {
                     {recordFilter === "" && <Check size={14} />} All <span>{records.length}</span>
                 </button>
                 {Object.entries(reasonCounts).map(([reason, count]) => (
-                    <button type="button" key={reason} className={recordFilter === reason ? "filter-chip active" : "filter-chip"} onClick={() => setRecordFilter(reason)}>
+                    <button type="button" key={reason} className={recordFilter === reason ? "filter-chip active" : "filter-chip"} onClick={() => setRecordFilter(reason)} data-tip={reasonMeanings[reason] ? `${reasonMeanings[reason]}. Show only these.` : "Show only these"}>
                         {recordFilter === reason && <Check size={14} />} {reason} <span>{count}</span>
                     </button>
                 ))}
@@ -162,7 +162,7 @@ function HouseWaste() {
                         <h3>{month.name.endsWith(thisYear) ? month.name.replace(` ${thisYear}`, "") : month.name}</h3>
                     </div>
                     {month.records.map((record) => (
-                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }}>
+                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }} data-tip={`${record.foodQuantity} ${record.foodUnit} × £${record.unitPrice.toFixed(2)} per ${record.foodUnit}. Click to edit or delete.`}>
                             <div className="row-main">
                                 <span className="lead-icon"><Trash2 size={18} /></span>
                                 <div>

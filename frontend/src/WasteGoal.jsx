@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import InfoTip from "./InfoTip";
 import { Check, Pencil, X } from "lucide-react";
 import { authorizationHeaders, moneyFormat } from "./api";
 
@@ -79,19 +80,19 @@ function WasteGoal({ team }) {
     return (
         <div className="card goal-card">
             <div className="details-header">
-                <h3>Waste less goal</h3>
+                <h3>Waste less goal<InfoTip text="Your goal is a percent less waste than a usual week. A usual week is the average of the 4 full weeks before this one." /></h3>
                 <button type="button" className="text-button" onClick={() => setEditing(true)}><Pencil size={16} /> Edit</button>
             </div>
             <p className={statusClass}>{status}</p>
 
             <div className="goal-bars">
                 <div className="goal-bar-row">
-                    <span>Usual week (last 4 weeks)</span>
+                    <span data-tip="Average waste cost of the 4 full weeks before this one">Usual week (last 4 weeks)</span>
                     <strong>{money(goal.usualWeek)}</strong>
                 </div>
                 <span className="bar-track"><span className="bar-fill goal-fill-usual" style={{ width: `${(goal.usualWeek / biggest) * 100}%` }}></span></span>
                 <div className="goal-bar-row">
-                    <span>This week so far</span>
+                    <span data-tip="Waste recorded since Monday">This week so far</span>
                     <strong>{money(goal.thisWeek)}</strong>
                 </div>
                 <span className="bar-track"><span className="bar-fill" style={{ width: `${(goal.thisWeek / biggest) * 100}%` }}></span></span>
@@ -148,7 +149,7 @@ function GoalSheet({ goal, endpoint, choices, onClose, onSaved }) {
                     <span className="field-label">Waste less by</span>
                     <div className="filter-chips">
                         {choices.map((choice) => (
-                            <button type="button" key={choice} className={percent === choice ? "filter-chip active" : "filter-chip"} onClick={() => setPercent(choice)}>
+                            <button type="button" key={choice} className={percent === choice ? "filter-chip active" : "filter-chip"} onClick={() => setPercent(choice)} data-tip={goal.usualWeek > 0 ? `${money(goal.usualWeek * (1 - choice / 100))} or less a week` : `Waste ${choice}% less than a usual week`}>
                                 {percent === choice && <Check size={14} />} {choice}%
                             </button>
                         ))}

@@ -4,7 +4,7 @@ import { Check, ChevronRight, Download, Search, SlidersHorizontal, X } from "luc
 import Layout from "./Layout";
 import ExportRecords from "./ExportRecords";
 import { Sheet } from "./AccountParts";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate } from "./api";
 
 // shows the first letters of the users name
 function initialsOf(name) {
@@ -55,7 +55,7 @@ function Records() {
                     <h1>Records</h1>
                     <p className="subtext">{recordsShown.length} {recordsShown.length === 1 ? "record" : "records"} · {moneyFormat(totalCost)}</p>
                 </div>
-                <button type="button" className="button button-outline button-small header-end" onClick={() => { setMessage(""); setExporting(true); }} disabled={recordsShown.length === 0}><Download size={18} /> Export</button>
+                <button type="button" className="button button-outline button-small header-end" onClick={() => { setMessage(""); setExporting(true); }} disabled={recordsShown.length === 0} data-tip={recordsShown.length === 0 ? "No records to export yet" : "Download the records shown as a spreadsheet"}><Download size={18} /> Export</button>
             </div>
 
             {message && <div className="found-message"><Check size={18} /> {message}</div>}
@@ -65,7 +65,7 @@ function Records() {
                     <Search size={18} />
                     <input type="search" placeholder="Search records" aria-label="Search records" value={search} onChange={(event) => setSearch(event.target.value)} />
                 </div>
-                <button type="button" className={filterCount ? "button button-outline filter-button active" : "button button-outline filter-button"} onClick={() => setFiltering(true)}>
+                <button type="button" className={filterCount ? "button button-outline filter-button active" : "button button-outline filter-button"} onClick={() => setFiltering(true)} data-tip="Show only one reason or one person">
                     <SlidersHorizontal size={18} /> Filter{filterCount ? ` · ${filterCount}` : ""}
                 </button>
             </div>
@@ -84,10 +84,10 @@ function Records() {
                 {recordsShown.map((record) => (
                     <Link key={record.id} to={`/restaurant/manager/records/${record.id}`} className="list-row food-row">
                         <div className="row-left">
-                            <span className="avatar avatar-small">{initialsOf(record.userName)}</span>
+                            <span className="avatar avatar-small" data-tip={`Recorded by ${record.userName}`}>{initialsOf(record.userName)}</span>
                             <div>
                                 <strong>{record.foodItem} · {record.foodQuantity} {record.foodUnit}</strong>
-                                <div className="subtext">{record.wasteReason} · {shortDate(record.wasteDate)}</div>
+                                <div className="subtext"><span data-tip={reasonMeanings[record.wasteReason]}>{record.wasteReason}</span> · {shortDate(record.wasteDate)}</div>
                             </div>
                         </div>
                         <span className="row-end">
@@ -134,8 +134,8 @@ function FilterSheet({ reasons, people, reasonFilter, personFilter, onClose, onA
         onApply(reason, person);
     }
 
-    const chip = (value, current, set, label) => (
-        <button type="button" key={label} className={current === value ? "filter-chip active" : "filter-chip"} onClick={() => set(value)}>
+    const chip = (value, current, set, label, tip) => (
+        <button type="button" key={label} className={current === value ? "filter-chip active" : "filter-chip"} onClick={() => set(value)} data-tip={tip}>
             {current === value && <Check size={14} />} {label}
         </button>
     );
@@ -146,7 +146,7 @@ function FilterSheet({ reasons, people, reasonFilter, personFilter, onClose, onA
                 <span className="field-label">Reason</span>
                 <div className="filter-chips">
                     {chip("", reason, setReason, "All reasons")}
-                    {reasons.map((name) => chip(name, reason, setReason, name))}
+                    {reasons.map((name) => chip(name, reason, setReason, name, reasonMeanings[name]))}
                 </div>
             </div>
             <div className="field">

@@ -176,7 +176,7 @@ function Recipes() {
                                             <div className="recipe-card-top">
                                                 <div>
                                                     {/* restaurants get deals, specials, staff meals and prep tips, so say which one it is */}
-                                                    {!isHousehold && <span className={`idea-kind idea-kind-${recipe.kind.replace(" ", "-")}`}>{kindNames[recipe.kind] || "Idea"}</span>}
+                                                    {!isHousehold && <span className={`idea-kind idea-kind-${recipe.kind.replace(" ", "-")}`} data-tip={kindTips[recipe.kind]}>{kindNames[recipe.kind] || "Idea"}</span>}
                                                     <strong>{recipe.name}</strong>
                                                     <div className="recipe-meta">{isHousehold ? recipeTime(recipe) : recipe.note}</div>
                                                 </div>
@@ -237,6 +237,14 @@ function Recipes() {
     );
 }
 
+// what each kind of idea means, shown when you hover its label
+const kindTips = {
+    deal: "A deal to sell this stock faster before it goes to waste",
+    special: "A dish you could sell for a few days to use the stock",
+    "staff meal": "A meal for the team with stock that won't sell in time",
+    "prep less": "This keeps getting wasted, so make or order less of it",
+};
+
 // the label and icon on each restaurant idea
 const kindNames = { deal: "Deal", special: "Special", "staff meal": "Staff meal", "prep less": "Prep less" };
 const kindIcons = {
@@ -251,11 +259,15 @@ const kindIcons = {
 function FoodTag({ daysLeft, name }) {
     const tag = recipeTag(daysLeft);
     if (!tag.soon) {
-        return <span className="food-tag food-tag-green"><CircleCheck size={14} /> {name || tag.text}</span>;
+        return <span className="food-tag food-tag-green" data-tip={isHouseholdUser() ? "You already have this in My Food" : "You have this in stock"}><CircleCheck size={14} /> {name || tag.text}</span>;
     }
     const icon = daysLeft === 0 ? <TriangleAlert size={14} /> : <Clock size={14} />;
     const classes = daysLeft === 0 ? "food-tag food-tag-amber food-tag-warning" : "food-tag food-tag-amber";
-    return <span className={classes}>{icon} {name ? `${name} · ${tag.text.toLowerCase()}` : tag.text}</span>;
+    return <span className={classes} data-tip={daysLeft === 0 ? "This needs eating today, so the idea uses it first" : `Only ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left, so the idea uses it first`}>{icon} {name ? `${name} · ${tag.text.toLowerCase()}` : tag.text}</span>;
+}
+
+function isHouseholdUser() {
+    return localStorage.getItem("userRole") === "household";
 }
 
 // "30 min · serves 2"

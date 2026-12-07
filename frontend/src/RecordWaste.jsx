@@ -1,4 +1,5 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
+import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, CircleHelp, Clock, Plus } from "lucide-react";
@@ -183,7 +184,7 @@ function RecordWaste() {
                 {/* buttons for the first 6 items, clicking one picks it in the form */}
                 <div className="quick-buttons">
                     {foodItems.slice(0, 6).map((item) => (
-                        <button key ={item.id} type="button" className="quick-button" onClick={() => itemChosen(item.foodItem)}>{item.foodItem}</button>
+                        <button key ={item.id} type="button" className="quick-button" onClick={() => itemChosen(item.foodItem)} data-tip={`${item.remainingStock} ${item.foodUnit} left`}>{item.foodItem}</button>
                     ))}
                 </div>
 
@@ -241,7 +242,7 @@ function RecordWaste() {
 
                     {/* cost updates itself while typing, so it is not a box you can type in */}
                     <div className="cost-row">
-                        <span>Estimated cost</span>
+                        <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                         <strong>{moneyFormat(costEstimated)}</strong>
                     </div>
 

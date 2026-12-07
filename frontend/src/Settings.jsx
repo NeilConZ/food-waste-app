@@ -127,7 +127,7 @@ function Settings() {
                 <p className="subtext">If the code has been shared with the wrong people, make a new one. Staff who have already joined stay in your team.</p>
                 {codeMessage && <div className="found-message"><Check size={18} /> {codeMessage}</div>}
                 <div className="invite-card">
-                    <span className="invite-code">{inviteCode}</span>
+                    <span className="invite-code" data-tip="New staff type this code when they sign up. Making a new one stops the old one working.">{inviteCode}</span>
                     <button type="button" className="button button-outline" onClick={newCode}>Make new code</button>
                 </div>
             </div>

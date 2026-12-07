@@ -118,7 +118,7 @@ function Notifications() {
 
     return (
         <div className="notes" ref={boxRef}>
-            <button type="button" className="icon-button" onClick={toggle} aria-expanded={open} aria-label={unseen ? `Notifications, ${unseen} new` : "Notifications"}>
+            <button type="button" className="icon-button" onClick={toggle} aria-expanded={open} aria-label={unseen ? `Notifications, ${unseen} new` : "Notifications"} data-tip={open ? undefined : unseen ? `${unseen} new ${unseen === 1 ? "notification" : "notifications"}` : "Notifications"}>
                 <Bell size={20} />
                 {unseen > 0 && <span className="notes-count">{unseen}</span>}
             </button>

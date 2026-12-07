@@ -141,9 +141,9 @@ function MyFood() {
 
     // the three chips, each with how many packs it shows
     const chips = [
-        { value: "all", label: "All", count: foodFound.length },
-        { value: "soon", label: "Use soon", count: useSoon.length },
-        { value: "inDate", label: "In date", count: inDate.length },
+        { value: "all", label: "All", count: foodFound.length, tip: "All your food that still has some left" },
+        { value: "soon", label: "Use soon", count: useSoon.length, tip: "2 days or less left, or already past its date" },
+        { value: "inDate", label: "In date", count: inDate.length, tip: "More than 2 days left" },
     ];
 
     
@@ -246,7 +246,7 @@ function MyFood() {
 
             <div className="filter-chips">
                 {chips.map((chip) => (
-                    <button type="button" key={chip.value} className={show === chip.value ? "filter-chip active" : "filter-chip"} onClick={() => setShow(chip.value)}>
+                    <button type="button" key={chip.value} className={show === chip.value ? "filter-chip active" : "filter-chip"} onClick={() => setShow(chip.value)} data-tip={chip.tip}>
                         {show === chip.value && <Check size={14} />} {chip.label} <span>{chip.count}</span>
                     </button>
                 ))}

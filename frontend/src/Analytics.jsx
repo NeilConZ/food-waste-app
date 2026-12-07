@@ -177,7 +177,7 @@ function Analytics() {
                             {reasonList.length === 0 && <p className="subtext">No waste recorded in this time.</p>}
                             <div className="bar-list">
                                 {reasonList.map(([reason, totals]) => (
-                                    <div key={reason} className="bar-row">
+                                    <div key={reason} className="bar-row" data-tip={`${totals.count} ${totals.count === 1 ? "record" : "records"} · ${moneyFormat(totals.cost)} wasted`}>
                                         <span>{reason}</span>
                                         <span className="bar-track"><span className="bar-fill" style={{ display: "block", width: `${(totals.cost / biggestReason) * 100}%` }}></span></span>
                                         <strong>{totals.count}</strong>

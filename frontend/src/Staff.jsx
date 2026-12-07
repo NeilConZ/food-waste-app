@@ -52,7 +52,7 @@ function Staff() {
                 <h3>Quick record</h3>
                 <div className="quick-buttons">
                     {foodItems.slice(0, 6).map((item) => (
-                        <Link key ={item.id} to={`/restaurant/staff/record?item=${encodeURIComponent(item.foodItem)}`} className="quick-button">{item.foodItem}</Link>
+                        <Link key ={item.id} to={`/restaurant/staff/record?item=${encodeURIComponent(item.foodItem)}`} className="quick-button" data-tip={`${item.remainingStock} ${item.foodUnit} left · tap to record waste`}>{item.foodItem}</Link>
                     ))}
                 </div>   
             </div>

@@ -173,8 +173,8 @@ function FoodItem() {
                             <div className="subtext">You bought {amountText(pack.foodQuantity, pack.foodUnit)}</div>
                         </div>
                         <div className="amount-stepper small-stepper">
-                            <button type="button" aria-label="Less" onClick={() => changeAmount(-1)} disabled={pack.quantityLeft <= 0}><Minus size={18} /></button>
-                            <button type="button" aria-label="More" onClick={() => changeAmount(1)} disabled={pack.quantityLeft >= pack.foodQuantity}><Plus size={18} /></button>
+                            <button type="button" aria-label="Less" onClick={() => changeAmount(-1)} disabled={pack.quantityLeft <= 0} data-tip={`Take off ${amountText(steps[pack.foodUnit] || 1, pack.foodUnit)}`}><Minus size={18} /></button>
+                            <button type="button" aria-label="More" onClick={() => changeAmount(1)} disabled={pack.quantityLeft >= pack.foodQuantity} data-tip={`Put back ${amountText(steps[pack.foodUnit] || 1, pack.foodUnit)}`}><Plus size={18} /></button>
                         </div>
                     </div>
                 </div>
