@@ -1288,6 +1288,16 @@ a {
 .text-button:hover {
   background: var(--green-light);
 }
+/* text buttons that are real buttons lose the browser's grey box */
+button.text-button {
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.text-button:hover {
+  background: var(--green-light);
+}
 .guide-link {
   display: inline-flex;
   align-items: center;
@@ -2250,8 +2260,9 @@ a.food-row:focus-visible {
   .insight-grid {
     grid-template-columns: 1fr;
   }
+  /* cost on its own row, total waste and records side by side, like figma M1 */
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
   .topbar {
     padding: 0 16px;
@@ -2660,6 +2671,119 @@ a.food-row:focus-visible {
     width: 100%;
     height: 48px;
   }
+}
+
+/* the Week / Month / Quarter switch, figma M1 */
+.segmented {
+  display: flex;
+  max-width: 420px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--grey);
+}
+.segmented button {
+  flex: 1;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--dark-subtext);
+  cursor: pointer;
+}
+.segmented button.active {
+  background: var(--white);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(19, 32, 27, 0.12);
+}
+.goal-card {
+  margin-bottom: 20px;
+}
+
+/* records search and filter, figma M2 */
+.search-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.search-filter .search-box {
+  flex: 1;
+  margin-bottom: 0;
+}
+.filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: 44px;
+  padding: 0 16px;
+}
+.filter-button.active {
+  border-color: var(--green);
+  color: var(--green);
+}
+.row-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.reset-button {
+  margin: 0 0 12px;
+}
+.record-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+/* Trends and Breakdown tabs, figma M5 */
+.tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--subtext);
+  cursor: pointer;
+}
+.tabs button.active {
+  border-bottom-color: var(--green);
+  color: var(--text);
+}
+.insight-grid-even {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 768px) {
+  .insight-grid-even {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* "Today, now · Change" on record waste, figma S2 */
+.date-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: var(--dark-subtext);
+}
+.date-line span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet-delete {
+  margin: 0 0 12px;
+  padding-left: 0;
 }
 
 /* export sheet */

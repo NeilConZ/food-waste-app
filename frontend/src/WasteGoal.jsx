@@ -1,22 +1,25 @@
 import { useEffect, useState } from "react";
 import { Check, Pencil, X } from "lucide-react";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, moneyFormat } from "./api";
 
-// the three goals from the design
-const goalChoices = [10, 25, 50];
+// households pick 10, 25 or 50 percent (figma H27), restaurants 5, 10 or 20 (figma M17)
+const householdChoices = [10, 25, 50];
+const teamChoices = [5, 10, 20];
 
 function money(amount) {
-    return `£${amount.toFixed(2)}`;
+    return moneyFormat(amount);
 }
 
-// the Waste less goal card on the household home page, figma H1
+// the Waste less goal card, figma H1 for households and M1 for restaurants
 // a usual week is the average of the last 4 full weeks, the goal is a percent less than that
-function WasteGoal() {
+function WasteGoal({ team }) {
+    const endpoint = team ? "teamGoal" : "houseGoal";
+    const goalChoices = team ? teamChoices : householdChoices;
     const [goal, setGoal] = useState(null);
     const [editing, setEditing] = useState(false);
 
     function loadGoal() {
-        fetch("http://localhost:3001/api/houseGoal", { headers: authorizationHeaders() })
+        fetch(`http://localhost:3001/api/${endpoint}`, { headers: authorizationHeaders() })
         .then((result) => result.ok ? result.json() : null)
         .then((data) => setGoal(data));
     }
@@ -45,7 +48,7 @@ function WasteGoal() {
                         : "Pick a goal and we'll show how this week compares with your usual week."}
                 </p>
                 <button type="button" className="button button-green button-small" onClick={() => setEditing(true)}>Set goal</button>
-                {editing && <GoalSheet goal={goal} onClose={() => setEditing(false)} onSaved={saved} />}
+                {editing && <GoalSheet goal={goal} endpoint={endpoint} choices={goalChoices} onClose={() => setEditing(false)} onSaved={saved} />}
             </div>
         );
     }
@@ -97,14 +100,14 @@ function WasteGoal() {
             {goal.usualWeek === 0
                 ? <p className="subtext">Keep recording waste and your {goal.goalPercent}% goal will start from your usual week.</p>
                 : <p className="subtext">Goal: {money(target)} or less this week · {left} · week ends Sunday</p>}
-            {editing && <GoalSheet goal={goal} onClose={() => setEditing(false)} onSaved={saved} />}
+            {editing && <GoalSheet goal={goal} endpoint={endpoint} choices={goalChoices} onClose={() => setEditing(false)} onSaved={saved} />}
         </div>
     );
 }
 
 // the sheet to pick or change the goal, figma H27
-function GoalSheet({ goal, onClose, onSaved }) {
-    const [percent, setPercent] = useState(goal.goalPercent || 25);
+function GoalSheet({ goal, endpoint, choices, onClose, onSaved }) {
+    const [percent, setPercent] = useState(goal.goalPercent || choices[1]);
     const [response, setResponse] = useState("");
 
     const target = goal.usualWeek * (1 - percent / 100);
@@ -112,7 +115,7 @@ function GoalSheet({ goal, onClose, onSaved }) {
     const yearSaved = Math.round(goal.usualWeek * (percent / 100) * 52);
 
     async function save() {
-        const result = await fetch("http://localhost:3001/api/houseGoal", {
+        const result = await fetch(`http://localhost:3001/api/${endpoint}`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ goalPercent: percent }),
@@ -144,7 +147,7 @@ function GoalSheet({ goal, onClose, onSaved }) {
                 <div className="field">
                     <span className="field-label">Waste less by</span>
                     <div className="filter-chips">
-                        {goalChoices.map((choice) => (
+                        {choices.map((choice) => (
                             <button type="button" key={choice} className={percent === choice ? "filter-chip active" : "filter-chip"} onClick={() => setPercent(choice)}>
                                 {percent === choice && <Check size={14} />} {choice}%
                             </button>
@@ -153,7 +156,7 @@ function GoalSheet({ goal, onClose, onSaved }) {
                 </div>
 
                 {goal.usualWeek > 0 && (
-                    <p className="subtext">That's {money(target)} or less a week — about £{yearSaved} saved a year.</p>
+                    <p className="subtext">That's {money(target)} or less a week — about {moneyFormat(yearSaved).replace(/\.00$/, "")} saved a year.</p>
                 )}
 
                 <div className="sheet-buttons">

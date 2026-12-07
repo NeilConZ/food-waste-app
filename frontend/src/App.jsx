@@ -27,6 +27,7 @@ import HouseSettings from "./HouseSettings";
 import HouseHelp from "./HouseHelp";
 import StaffSettings from "./StaffSettings";
 import More from "./More";
+import RecordDetails from "./RecordDetails";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -114,6 +115,7 @@ function App() {
             <Route path="/restaurant/manager" element={<PageProtected roles= {["manager"]}><Manager/></PageProtected>} />
             <Route path="/restaurant/manager/purchases" element={<PageProtected roles= {["manager"]}><Purchases/></PageProtected>} />
             <Route path="/restaurant/manager/records" element={<PageProtected roles= {["manager"]}><Records/></PageProtected>} />
+            <Route path="/restaurant/manager/records/:id" element={<PageProtected roles= {["manager"]}><RecordDetails/></PageProtected>} />
             <Route path="/restaurant/manager/analytics" element={<PageProtected roles= {["manager"]}><Analytics/></PageProtected>} />
             <Route path="/restaurant/manager/insights" element={<PageProtected roles= {["manager"]}><Insights/></PageProtected>} />
             <Route path="/restaurant/manager/team" element={<PageProtected roles= {["manager"]}><Team/></PageProtected>} />

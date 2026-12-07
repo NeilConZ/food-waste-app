@@ -142,6 +142,16 @@ dataBase.exec(`
 `);
 
 
+// the restaurant waste less goal, the same idea as houseGoals but for the whole team
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS teamGoals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    goalPercent INTEGER NOT NULL,
+    restaurantId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (restaurantId) REFERENCES restaurants(id)
+    )
+`);
+
 // what a restaurant serves, like "Burgers, fries and milkshakes", typed in Settings
 // the recipe assistant uses it so its ideas fit the menu
 dataBase.exec(`

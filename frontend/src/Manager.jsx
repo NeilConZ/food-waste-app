@@ -3,6 +3,14 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContai
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import WasteGoal from "./WasteGoal";
+
+// the period switch from figma M1, M1w and M1q
+const periods = [
+    { label: "Week", days: 7, text: "Last 7 days" },
+    { label: "Month", days: 28, text: "Last 4 weeks" },
+    { label: "Quarter", days: 91, text: "Last 3 months" },
+];
 
 
 
@@ -28,6 +36,8 @@ function Manager() {
     // the restaurant name and invite code, empty until it loads
     const [restaurant, setRestaurant] = useState(null);
     const [copied, setCopied] = useState(false);
+    const [days, setDays] = useState(28);
+    const period = periods.find((p) => p.days === days);
 
     // copy the invite code and change the button to say Copied
     function copyCode() {
@@ -52,11 +62,11 @@ function Manager() {
     }, []);
 
 
-    //gets the dates from 4 and 8 weeks ago
+    // the start of the chosen period and of the one before it, to compare with
     const fourWeekAgo = new Date();
-    fourWeekAgo.setDate(fourWeekAgo.getDate() - 28);
+    fourWeekAgo.setDate(fourWeekAgo.getDate() - days);
     const eightWeekAgo = new Date();
-    eightWeekAgo.setDate(eightWeekAgo.getDate() - 56);
+    eightWeekAgo.setDate(eightWeekAgo.getDate() - days * 2);
 
     //gets record from 4 and 8 weeks ago
     const lastFourWeeks = records.filter((record) => new Date(record.wasteDate) >= fourWeekAgo);
@@ -83,15 +93,20 @@ function Manager() {
     }
 
 
-    //total weight wasted
+    //total weight wasted, and how many items or portions for food that is counted not weighed
     let kgTotal = 0;
+    let countTotal = 0;
     for (const record of lastFourWeeks) {
         if (record.foodUnit === "kg") {
             kgTotal = kgTotal + record.foodQuantity;
         } else if (record.foodUnit === "g") {
             kgTotal = kgTotal + record.foodQuantity / 1000;
+        } else {
+            countTotal = countTotal + record.foodQuantity;
         }
     }
+    // a burger shop that only counts buns would show 0 kg, so show the count instead
+    const showCount = kgTotal === 0 && countTotal > 0;
 
     //how many different staff logged waste
     const staffCount = new Set(lastFourWeeks.map((record) => record.userId)).size;
@@ -121,7 +136,14 @@ function Manager() {
     return (
         <Layout title="Overview">
             <h1>Overview</h1>
-            <p className="subtext page-intro">Last 4 weeks · {shortDate(fourWeekAgo)} – {shortDate(new Date())}</p>
+            <p className="subtext page-intro">{period.text} · {shortDate(fourWeekAgo)} – {shortDate(new Date())}</p>
+
+            {/* changing the period changes every number on this page except the weekly chart */}
+            <div className="segmented" role="tablist" aria-label="Period">
+                {periods.map((p) => (
+                    <button type="button" role="tab" aria-selected={days === p.days} key={p.days} className={days === p.days ? "active" : ""} onClick={() => setDays(p.days)}>{p.label}</button>
+                ))}
+            </div>
 
             <div className="stats">
                 <div className="card stat-main">
@@ -131,8 +153,8 @@ function Manager() {
                 </div>
                 <div className="card">
                     <div className="stat-label"><Scale size={16} /> Total waste</div>
-                    <div className="stat-number">{kgTotal.toFixed(1)} kg</div>
-                    <div className="subtext">By weight</div>
+                    <div className="stat-number">{showCount ? `${countTotal} items` : `${kgTotal.toFixed(1)} kg`}</div>
+                    <div className="subtext">{showCount ? "Counted, not weighed" : countTotal > 0 ? `By weight, plus ${countTotal} items` : "By weight"}</div>
                 </div>
                 <div className="card">
                     <div className="stat-label"><ClipboardList size={16} /> Records</div>
@@ -140,6 +162,8 @@ function Manager() {
                     <div className="subtext">From {staffCount} {staffCount === 1 ? "person" : "people"}</div>
                 </div>
             </div>
+
+            <WasteGoal team />
 
             <div className="overview-row">
                 {/*line chart of each week*/}

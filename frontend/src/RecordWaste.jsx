@@ -1,7 +1,7 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, CircleAlert, CircleCheck, CircleHelp, Plus } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, CircleHelp, Clock, Plus } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat } from "./api";
 
@@ -16,6 +16,8 @@ function RecordWaste() {
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    // the date is today unless they press Change, like figma S2 and S13
+    const [changingDate, setChangingDate] = useState(false);
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
     // what was just saved, so we can show the "Waste recorded" screen
@@ -243,10 +245,17 @@ function RecordWaste() {
                         <input value={moneyFormat(costEstimated)} readOnly />
                     </div>
 
-                    <div className="field">
-                        <label>Date</label>
-                        <input type="date" max={new Date().toISOString().slice(0, 10)} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
-                    </div>
+                    {changingDate ? (
+                        <div className="field">
+                            <label htmlFor="record-date">Date</label>
+                            <input id="record-date" type="date" max={new Date().toISOString().slice(0, 10)} value={wasteDate} onChange={(event) => setWasteDate(event.target.value)}/>
+                        </div>
+                    ) : (
+                        <div className="date-line">
+                            <span><Clock size={16} /> {wasteDate === new Date().toISOString().slice(0, 10) ? "Today, now" : wasteDate}</span>
+                            <button type="button" className="text-button" onClick={() => setChangingDate(true)}>Change</button>
+                        </div>
+                    )}
 
                     <button type="submit" className="button button-green">Submit</button>
                 </form>

@@ -176,6 +176,121 @@ app.get('/api/waste/mine', tokenCheck, onlyRestaurant, (req, res) => {
 });
 
 
+// the restaurant waste reasons, the same list as the record waste form
+const restaurantReasons = ['Preparation waste', 'Spoiled', 'Expired', 'Incorrect order', 'Overproduction', 'Customer leftovers'];
+
+// finds a waste record this person is allowed to change
+// managers can change any record in their restaurant, staff only their own from today or yesterday
+function recordYouCanEdit(req) {
+    const record = dataBase.prepare('SELECT * FROM wasteRecords WHERE id = ? AND restaurantId = ?').get(Number(req.params.id), req.user.restaurantId);
+    if (!record) return null;
+    if (req.user.userRole === 'manager') return record;
+
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    if (record.userId === req.user.id && record.wasteDate >= yesterday) return record;
+    return null;
+}
+
+// changes the amount or reason of a restaurant waste record
+// stock is worked out from purchases take away waste, so it updates by itself
+app.put('/api/waste/:id', tokenCheck, onlyRestaurant, (req, res) => {
+    const { foodQuantity, wasteUnit, wasteReason } = req.body;
+    const record = recordYouCanEdit(req);
+
+    if (!record) {
+        return res.status(404).json({ error: 'Record not found, or you can not change it any more.' });
+    }
+
+    if (!foodQuantity || !Number.isFinite(Number(foodQuantity)) || Number(foodQuantity) <= 0) {
+        return res.status(400).json({ error: 'Please enter a quantity above 0.' });
+    }
+
+    // old records can have a reason from before, but a change has to use the list
+    if (!restaurantReasons.includes(wasteReason)) {
+        return res.status(400).json({ error: 'Please choose a reason.' });
+    }
+
+    let newQuantity = Number(foodQuantity);
+    if (wasteUnit && wasteUnit !== record.foodUnit) {
+        if (wasteUnit === 'g' && record.foodUnit === 'kg') {
+            newQuantity = newQuantity / 1000;
+        } else if (wasteUnit === 'kg' && record.foodUnit === 'g') {
+            newQuantity = newQuantity * 1000;
+        } else {
+            return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
+        }
+    }
+    newQuantity = Math.round(newQuantity * 1000) / 1000;
+
+    // wasting more than before needs that much more in stock
+    const difference = newQuantity - record.foodQuantity;
+    if (difference > 0) {
+        const stock = dataBase.prepare(`
+            SELECT
+                (SELECT IFNULL(SUM(foodQuantity), 0) FROM foodPurchases WHERE foodItem = ? COLLATE NOCASE AND restaurantId = ?)
+              - (SELECT IFNULL(SUM(foodQuantity), 0) FROM wasteRecords WHERE foodItem = ? COLLATE NOCASE AND restaurantId = ?)
+                AS remainingStock
+        `).get(record.foodItem, req.user.restaurantId, record.foodItem, req.user.restaurantId);
+
+        if (difference > stock.remainingStock) {
+            return res.status(400).json({ error: `Only ${Math.round(stock.remainingStock * 1000) / 1000} ${record.foodUnit} more left in stock.` });
+        }
+    }
+
+    dataBase.prepare('UPDATE wasteRecords SET foodQuantity = ?, wasteReason = ? WHERE id = ?').run(newQuantity, wasteReason, record.id);
+    res.json({ ...record, foodQuantity: newQuantity, wasteReason });
+});
+
+// deletes a restaurant waste record, totals and trends update because they are worked out from the records
+app.delete('/api/waste/:id', tokenCheck, onlyRestaurant, (req, res) => {
+    const record = recordYouCanEdit(req);
+
+    if (!record) {
+        return res.status(404).json({ error: 'Record not found, or you can not change it any more.' });
+    }
+
+    dataBase.prepare('DELETE FROM wasteRecords WHERE id = ?').run(record.id);
+    res.json({ message: 'Record deleted.' });
+});
+
+// the team waste less goal, figma M17, a usual week is the average of the 4 weeks before this one
+app.get('/api/teamGoal', tokenCheck, onlyManager, (req, res) => {
+    const goal = dataBase.prepare('SELECT goalPercent FROM teamGoals WHERE restaurantId = ?').get(req.user.restaurantId);
+
+    const thisWeek = dataBase.prepare("SELECT date('now', '-6 days', 'weekday 1') AS monday").get().monday;
+    const fourWeeksBefore = dataBase.prepare("SELECT date(?, '-28 days') AS monday").get(thisWeek).monday;
+
+    const usual = dataBase.prepare(
+        'SELECT IFNULL(SUM(foodQuantity * unitPrice), 0) / 4 AS cost FROM wasteRecords WHERE restaurantId = ? AND wasteDate >= ? AND wasteDate < ?'
+    ).get(req.user.restaurantId, fourWeeksBefore, thisWeek).cost;
+
+    const soFar = dataBase.prepare(
+        'SELECT IFNULL(SUM(foodQuantity * unitPrice), 0) AS cost FROM wasteRecords WHERE restaurantId = ? AND wasteDate >= ?'
+    ).get(req.user.restaurantId, thisWeek).cost;
+
+    res.json({
+        goalPercent: goal ? goal.goalPercent : null,
+        usualWeek: Math.round(usual * 100) / 100,
+        thisWeek: Math.round(soFar * 100) / 100,
+        weekStart: thisWeek,
+    });
+});
+
+// restaurants pick 5, 10 or 20 percent, smaller steps than a household because the amounts are bigger
+app.put('/api/teamGoal', tokenCheck, onlyManager, (req, res) => {
+    const goalPercent = Number(req.body.goalPercent);
+
+    if (![5, 10, 20].includes(goalPercent)) {
+        return res.status(400).json({ error: 'Please pick 5%, 10% or 20%.' });
+    }
+
+    dataBase.prepare(
+        'INSERT INTO teamGoals (goalPercent, restaurantId) VALUES (?,?) ON CONFLICT(restaurantId) DO UPDATE SET goalPercent = excluded.goalPercent'
+    ).run(goalPercent, req.user.restaurantId);
+
+    res.json({ goalPercent });
+});
+
 // total waste cost for each week, used for the chart
 // the reason is optional, if it is empty every reason is counted
 app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
