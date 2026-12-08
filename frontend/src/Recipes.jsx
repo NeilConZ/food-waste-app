@@ -259,7 +259,7 @@ const kindIcons = {
 function FoodTag({ daysLeft, name }) {
     const tag = recipeTag(daysLeft);
     if (!tag.soon) {
-        return <span className="food-tag food-tag-green" data-tip={isHouseholdUser() ? "You already have this in My Food" : "You have this in stock"}><CircleCheck size={14} /> {name || tag.text}</span>;
+        return <span className="food-tag food-tag-green" data-tip={isHouseholdUser() ? "You already have this in My Food" : "You have this in stock"}><CircleCheck size={14} /> {name && daysLeft > 2 ? `${name} · ${tag.text.toLowerCase()}` : name || tag.text}</span>;
     }
     const icon = daysLeft === 0 ? <TriangleAlert size={14} /> : <Clock size={14} />;
     const classes = daysLeft === 0 ? "food-tag food-tag-amber food-tag-warning" : "food-tag food-tag-amber";

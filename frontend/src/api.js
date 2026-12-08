@@ -96,10 +96,12 @@ export const reasonMeanings = {
 // the household waste reasons from the design, the same list as the backend
 export const houseReasons = ["Forgot about it", "Cooked too much", "Spoiled", "Expired"];
 
-// the tag for food in a recipe, like "Use by today" or "2 days left"
+// the tag for food in a recipe, like "Use by today", "2 days left" or "6 days left"
 // null days means we do not know the date, so it just shows it is in My Food
 export function recipeTag(daysLeft) {
     if (daysLeft === 0) return { text: "Use by today", soon: true };
     if (daysLeft === 1 || daysLeft === 2) return { text: `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`, soon: true };
+    // food that is not close to its date still says how long it has
+    if (daysLeft > 2) return { text: `${daysLeft} days left`, soon: false };
     return { text: "In My Food", soon: false };
 }
