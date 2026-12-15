@@ -89,11 +89,17 @@ const houseWaste = [
     [-12, 'Milk', 1, 'items', 'Expired'],
     [-10, 'Bananas', 2, 'items', 'Forgot about it'],
     [-8, 'Chicken breast', 0.3, 'kg', 'Cooked too much'],
-    [-3, 'Bread', 1, 'items', 'Forgot about it'],
+    [-3, 'Bread', 1, 'items', 'Forgot about it', 'Found it at the back of the cupboard'],
     [-1, 'Spinach', 0.15, 'kg', 'Spoiled'],
 ];
-for (const [days, foodItem, foodQuantity, wasteUnit, wasteReason] of houseWaste) {
-    await mustWork('houseWaste', 'POST', { foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate: day(days) }, house);
+for (const [days, foodItem, foodQuantity, wasteUnit, wasteReason, note] of houseWaste) {
+    await mustWork('houseWaste', 'POST', { foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate: day(days), note }, house);
+}
+
+// the rest of the older food was eaten, so it is marked as used up
+const oldPacks = await mustWork('housePurchases', 'GET', null, house);
+for (const pack of oldPacks.filter((p) => p.quantityLeft > 0)) {
+    await mustWork(`housePurchases/${pack.id}/quantityLeft`, 'PUT', { quantityLeft: 0 }, house);
 }
 
 // food bought yesterday with dates coming up, for Use soon, the bell and the recipe assistant
@@ -109,6 +115,11 @@ for (const [foodItem, foodQuantity, foodUnit, totalPrice, category, days, dateTy
     await mustWork('housePurchases', 'POST', { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate: day(-1), useByDate: day(days), dateType, category }, house);
 }
 await mustWork('houseGoal', 'PUT', { goalPercent: 25 }, house);
+
+// one food already in the freezer, so the Frozen tag shows
+const packs = await mustWork('housePurchases', 'GET', null, house);
+const cheddar = packs.find((pack) => pack.foodItem === 'Cheddar');
+if (cheddar) await mustWork(`housePurchases/${cheddar.id}/freeze`, 'PUT', { frozen: true }, house);
 
 // RESTAURANT
 const restaurant = await mustWork('signup', 'POST', {

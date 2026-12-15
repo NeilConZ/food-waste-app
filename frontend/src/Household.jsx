@@ -9,6 +9,7 @@ import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
 import WasteGoal from "./WasteGoal";
 import { SetupChecklist, Tip } from "./GettingStarted";
+import WeeklySummary from "./WeeklySummary";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
@@ -105,6 +106,7 @@ function Household(){
             </div>
 
             <SetupChecklist />
+            <WeeklySummary />
             <Tip id="home">Food that's close to its date shows under Use soon. Threw something away? Use Record waste at the top.</Tip>
 
             {/* figma H1 order: use soon, then the goal and this month's waste next to it */}

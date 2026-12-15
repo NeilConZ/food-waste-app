@@ -2,6 +2,7 @@
 import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import NoteField from "./NoteField";
+import BinTip from "./BinTip";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
 import { amountText, authorizationHeaders, houseReasons, apiUrl } from "./api";
@@ -137,7 +138,8 @@ function HouseRecordWaste() {
 
         // show what was saved, then clear the form and update the stock
         setResponse("");
-        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated });
+        const answer = await result.json();
+        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated, category: answer.category });
 
         setFoodItem("");
         setFoodQuantity("");
@@ -176,6 +178,8 @@ function HouseRecordWaste() {
                             </div>
                         </div>
                     </div>
+
+                    <BinTip category={saved.category} />
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
                     <Link to="/household" className="button button-outline">Back to Home</Link>

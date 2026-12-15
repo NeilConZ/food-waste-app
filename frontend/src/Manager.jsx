@@ -6,6 +6,7 @@ import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
 import WasteGoal from "./WasteGoal";
 import { SetupChecklist, Tip } from "./GettingStarted";
+import WeeklySummary from "./WeeklySummary";
 
 // the period switch from figma M1, M1w and M1q
 const periods = [
@@ -148,6 +149,7 @@ function Manager() {
             </div>
 
             <SetupChecklist />
+            <WeeklySummary />
             <Tip id="overview">Click any of these boxes to see the details behind the number. The period switch changes every figure on the page.</Tip>
 
             <div className="stats">

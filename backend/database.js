@@ -211,4 +211,18 @@ dataBase.exec(`
     )
 `);
 
+// food the household put in the freezer, with the date it had before so it is not lost
+// while it is frozen the pack gets a new best-before 3 months away
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS frozenPacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    frozenOn TEXT NOT NULL,
+    oldUseByDate TEXT,
+    oldDateType TEXT,
+    packId INTEGER NOT NULL UNIQUE,
+    userId INTEGER NOT NULL,
+    FOREIGN KEY (packId) REFERENCES houseFoodPurchases(id)
+    )
+`);
+
 export default dataBase;

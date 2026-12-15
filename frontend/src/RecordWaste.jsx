@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, CircleHelp, Clock, Plus } from "lucide-react";
 import Layout from "./Layout";
+import BinTip from "./BinTip";
 import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 
 // page where staff record thrown food
@@ -159,6 +160,8 @@ function RecordWaste() {
                             </div>
                         </div>
                     </div>
+
+                    <BinTip restaurant />
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
                     <Link to={homePage} className="button button-outline">Back to Home</Link>

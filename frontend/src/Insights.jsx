@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { TriangleAlert, CalendarDays, TrendingDown, TrendingUp, ArrowRight } from "lucide-react";
+import { TriangleAlert, CalendarDays, TrendingDown, TrendingUp, ArrowRight, Leaf, ShoppingBasket } from "lucide-react";
+import { restaurantTips, weighedKg, gramsPerMeal } from "./wasteTips";
 import Layout from "./Layout";
 import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 
@@ -52,6 +53,10 @@ function Insights() {
         items[record.foodItem].reasons[record.wasteReason] = (items[record.foodItem].reasons[record.wasteReason] || 0) + 1;
         dayCost[new Date(record.wasteDate).getUTCDay()] += cost;
     }
+
+    // tips and meals for the cards at the bottom
+    const tipsToShow = restaurantTips(records);
+    const recentMeals = Math.round((weighedKg(recent) * 1000) / gramsPerMeal);
 
     // first insight, the item that cost the most and its most common reason
     const topItem = Object.entries(items).sort((a, b) => b[1].cost - a[1].cost)[0];
@@ -113,6 +118,24 @@ function Insights() {
                     </div>
                 )}
             </div>
+
+            {/* extra: tips from the records, what to prep or order less of */}
+            {tipsToShow.length > 0 && (
+                <div className="card">
+                    <h3><ShoppingBasket size={20} /> Ways to waste less</h3>
+                    <ul className="buy-less-list">
+                        {tipsToShow.map((item) => <li key={item.food}>{item.text}</li>)}
+                    </ul>
+                </div>
+            )}
+
+            {/* extra: the waste in meals, WRAP counts 420 g as one meal */}
+            {recentMeals > 0 && (
+                <div className="card impact-card">
+                    <h3><Leaf size={20} /> In meals</h3>
+                    <p className="subtext">The food weighed in kg or g that was thrown away in the last 4 weeks is about <strong>{recentMeals} meals</strong> (WRAP counts 420 g as one meal). Food counted in items isn't included.</p>
+                </div>
+            )}
         </Layout>
     );
 }

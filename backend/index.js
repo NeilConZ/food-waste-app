@@ -391,7 +391,10 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
 
     takeFromPacks(foodItem, req.user.id, quantityConverted, packId);
 
-    res.json({message: 'waste saved.'});
+    // the category of the newest pack, so the app can say which bin it goes in
+    const newest = dataBase.prepare('SELECT category FROM houseFoodPurchases WHERE foodItem = ? AND userId = ? ORDER BY id DESC LIMIT 1').get(foodItem, req.user.id);
+
+    res.json({message: 'waste saved.', category: newest ? newest.category : null});
 });
 
 // takes an amount off the packs of a food
@@ -620,13 +623,14 @@ app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
 
 // the purchase history of this household, newest first
 app.get('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
-    const purchases = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE userId = ? ORDER BY purchaseDate DESC').all(req.user.id);
+    // frozenOn is only filled in for food that is in the freezer
+    const purchases = dataBase.prepare('SELECT houseFoodPurchases.*, frozenPacks.frozenOn FROM houseFoodPurchases LEFT JOIN frozenPacks ON frozenPacks.packId = houseFoodPurchases.id WHERE houseFoodPurchases.userId = ? ORDER BY purchaseDate DESC').all(req.user.id);
     res.json(purchases);
 });
 
 // one pack of food, used by the item page
 app.get('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
-    const pack = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+    const pack = packWithFreezer(Number(req.params.id), req.user.id);
 
     if (!pack) {
         return res.status(404).json({ error: 'Food not found.' });
@@ -635,10 +639,53 @@ app.get('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
     res.json(pack);
 });
 
+// one pack with frozenOn if it is in the freezer
+function packWithFreezer(id, userId) {
+    return dataBase.prepare('SELECT houseFoodPurchases.*, frozenPacks.frozenOn FROM houseFoodPurchases LEFT JOIN frozenPacks ON frozenPacks.packId = houseFoodPurchases.id WHERE houseFoodPurchases.id = ? AND houseFoodPurchases.userId = ?').get(id, userId);
+}
+
+// FREEZER
+// putting food in the freezer before its date saves it, taking it out gives it one day
+// the 3 months and 24 hours follow the usual food safety advice for home freezing
+app.put('/api/housePurchases/:id/freeze', tokenCheck, onlyHousehold, (req, res) => {
+    const pack = packWithFreezer(Number(req.params.id), req.user.id);
+
+    if (!pack) {
+        return res.status(404).json({ error: 'Food not found.' });
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const dayFrom = (days) => dataBase.prepare("SELECT date('now', ?) AS day").get(`+${days} days`).day;
+
+    if (req.body.frozen) {
+        if (pack.frozenOn) {
+            return res.status(400).json({ error: 'This is already in the freezer.' });
+        }
+        if (pack.quantityLeft <= 0) {
+            return res.status(400).json({ error: 'There is none of this left to freeze.' });
+        }
+        if (pack.dateType === 'Use-by' && pack.useByDate < today) {
+            return res.status(400).json({ error: "It is past its use-by date, so it can't be frozen now. Record it as waste." });
+        }
+
+        dataBase.prepare('INSERT INTO frozenPacks (frozenOn, oldUseByDate, oldDateType, packId, userId) VALUES (?,?,?,?,?)').run(today, pack.useByDate, pack.dateType, pack.id, req.user.id);
+        dataBase.prepare("UPDATE houseFoodPurchases SET useByDate = ?, dateType = 'Best-before' WHERE id = ?").run(dayFrom(90), pack.id);
+    } else {
+        if (!pack.frozenOn) {
+            return res.status(400).json({ error: 'This is not in the freezer.' });
+        }
+
+        dataBase.prepare('DELETE FROM frozenPacks WHERE packId = ?').run(pack.id);
+        dataBase.prepare("UPDATE houseFoodPurchases SET useByDate = ?, dateType = 'Use-by' WHERE id = ?").run(dayFrom(1), pack.id);
+    }
+
+    res.json(packWithFreezer(pack.id, req.user.id));
+});
+
 // changes how much is left in a pack, used by the minus and plus buttons and Mark as used
 app.put('/api/housePurchases/:id/quantityLeft', tokenCheck, onlyHousehold, (req, res) => {
     const { quantityLeft } = req.body;
-    const pack = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+    const pack = packWithFreezer(Number(req.params.id), req.user.id);
 
     if (!pack) {
         return res.status(404).json({ error: 'Food not found.' });
@@ -664,7 +711,7 @@ app.put('/api/housePurchases/:id/quantityLeft', tokenCheck, onlyHousehold, (req,
 // the name, amount and price stay the same because waste costs are worked out from them
 app.put('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
     const { category, dateType, useByDate } = req.body;
-    const pack = dataBase.prepare('SELECT * FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+    const pack = packWithFreezer(Number(req.params.id), req.user.id);
 
     if (!pack) {
         return res.status(404).json({ error: 'Food not found.' });
@@ -692,6 +739,7 @@ app.put('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
 // waste already recorded from it stays, so the waste history is still right
 app.delete('/api/housePurchases/:id', tokenCheck, onlyHousehold, (req, res) => {
     const pack = dataBase.prepare('SELECT foodItem FROM houseFoodPurchases WHERE id = ? AND userId = ?').get(Number(req.params.id), req.user.id);
+    dataBase.prepare('DELETE FROM frozenPacks WHERE packId = ? AND userId = ?').run(Number(req.params.id), req.user.id);
     const result = dataBase.prepare('DELETE FROM houseFoodPurchases WHERE id = ? AND userId = ?').run(Number(req.params.id), req.user.id);
 
     // changes is 0 when there was no pack with that id for this user
@@ -1120,6 +1168,70 @@ app.put('/api/houseGoal', tokenCheck, onlyHousehold, (req, res) => {
     res.json({ goalPercent });
 });
 
+//WEEKLY SUMMARY
+// last week compared with a usual week (the 4 weeks before it), the food that cost the most
+// and how many weeks in a row the waste was at or under the goal
+app.get('/api/weeklySummary', tokenCheck, (req, res) => {
+    let table, owner, ownerId, goalRow;
+    if (req.user.userRole === 'household') {
+        table = 'houseWasteRecords';
+        owner = 'userId';
+        ownerId = req.user.id;
+        goalRow = dataBase.prepare('SELECT goalPercent FROM houseGoals WHERE userId = ?').get(ownerId);
+    } else if (req.user.userRole === 'manager') {
+        table = 'wasteRecords';
+        owner = 'restaurantId';
+        ownerId = req.user.restaurantId;
+        goalRow = dataBase.prepare('SELECT goalPercent FROM teamGoals WHERE restaurantId = ?').get(ownerId);
+    } else {
+        return res.status(403).json({ error: 'this feature is only for households and managers.' });
+    }
+
+    const goalPercent = goalRow ? goalRow.goalPercent : null;
+    const thisMonday = dataBase.prepare("SELECT date('now', '-6 days', 'weekday 1') AS monday").get().monday;
+    const mondayBefore = (monday, weeks) => dataBase.prepare('SELECT date(?, ?) AS monday').get(monday, `-${weeks * 7} days`).monday;
+
+    // the cost of every week for the last 13 weeks, a week with nothing is 0
+    const start = mondayBefore(thisMonday, 13);
+    const rows = dataBase.prepare(
+        `SELECT date(wasteDate, '-6 days', 'weekday 1') AS week, SUM(foodQuantity * unitPrice) AS cost, COUNT(*) AS records FROM ${table} WHERE ${owner} = ? AND wasteDate >= ? AND wasteDate < ? GROUP BY week`
+    ).all(ownerId, start, thisMonday);
+    const weekCost = (monday) => (rows.find((row) => row.week === monday) || { cost: 0 }).cost;
+    const usualBefore = (monday) => [1, 2, 3, 4].reduce((sum, back) => sum + weekCost(mondayBefore(monday, back)), 0) / 4;
+
+    const lastMonday = mondayBefore(thisMonday, 1);
+    const lastWeek = weekCost(lastMonday);
+    const usualWeek = usualBefore(lastMonday);
+    const lastRow = rows.find((row) => row.week === lastMonday);
+
+    const top = dataBase.prepare(
+        `SELECT foodItem, SUM(foodQuantity * unitPrice) AS cost FROM ${table} WHERE ${owner} = ? AND wasteDate >= ? AND wasteDate < ? GROUP BY foodItem COLLATE NOCASE ORDER BY cost DESC LIMIT 1`
+    ).get(ownerId, lastMonday, thisMonday);
+
+    // counts back from last week while each week was at or under its target
+    let streak = 0;
+    for (let back = 1; back <= 8; back++) {
+        const monday = mondayBefore(thisMonday, back);
+        const usual = usualBefore(monday);
+        if (usual <= 0) break;
+        if (weekCost(monday) > usual * (1 - (goalPercent || 0) / 100)) break;
+        streak = streak + 1;
+    }
+
+    const round = (amount) => Math.round(amount * 100) / 100;
+    res.json({
+        weekStart: lastMonday,
+        lastWeek: round(lastWeek),
+        usualWeek: round(usualWeek),
+        records: lastRow ? lastRow.records : 0,
+        topFood: top ? { foodItem: top.foodItem, cost: round(top.cost) } : null,
+        goalPercent,
+        metGoal: usualWeek > 0 ? lastWeek <= usualWeek * (1 - (goalPercent || 0) / 100) : null,
+        streak,
+        hasData: rows.length > 0,
+    });
+});
+
 //GETTING STARTED
 // the tips and checklist this person has already closed
 app.get('/api/tips', tokenCheck, (req, res) => {
@@ -1131,7 +1243,7 @@ app.get('/api/tips', tokenCheck, (req, res) => {
 app.post('/api/tips', tokenCheck, (req, res) => {
     const tip = typeof req.body.tip === 'string' ? req.body.tip.trim() : '';
 
-    if (!/^[a-z-]{1,40}$/.test(tip)) {
+    if (!/^[a-z0-9-]{1,40}$/.test(tip)) {
         return res.status(400).json({ error: 'Not a tip.' });
     }
 
@@ -1228,6 +1340,7 @@ app.delete('/api/me', tokenCheck, (req, res) => {
     }
 
     dataBase.prepare('DELETE FROM houseWasteNotes WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM frozenPacks WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM houseWasteRecords WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM reminderSettings WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM passwordResets WHERE userId = ?').run(id);

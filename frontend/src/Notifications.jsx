@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, CircleAlert, Clock, PackageX, Target, TriangleAlert, ClipboardList, Plus } from "lucide-react";
+import { Bell, CalendarCheck, CircleAlert, Clock, PackageX, Target, TriangleAlert, ClipboardList, Plus } from "lucide-react";
 import { authorizationHeaders, daysLeft, moneyFormat, apiUrl } from "./api";
 
 // gets a list from the backend, or an empty list if it fails
@@ -78,6 +78,14 @@ async function loadNotes(role) {
             notes.push({ id: `done-${today}-${todays.length}`, tone: "green", icon: <ClipboardList size={18} />, text: `You've recorded ${todays.length} ${todays.length === 1 ? "item" : "items"} today. Thanks!`, to: "/restaurant/staff/records" });
         }
     }
+    // the weekly summary is ready on Home or Overview
+    if (role === "household" || role === "manager") {
+        const summary = await getList("weeklySummary");
+        if (summary && summary.hasData) {
+            notes.push({ id: `summary-${summary.weekStart}`, tone: "grey", icon: <CalendarCheck size={18} />, text: `Your weekly summary is ready: ${moneyFormat(summary.lastWeek)} wasted last week`, to: role === "household" ? "/household" : "/restaurant/manager" });
+        }
+    }
+
     // the most urgent first: red, then amber, then the rest
     const order = { red: 0, amber: 1, grey: 2, green: 3 };
     return notes.sort((a, b) => order[a.tone] - order[b.tone]);

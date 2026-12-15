@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, Cell } from "recharts";
-import { Lightbulb, TrendingDown, TrendingUp } from "lucide-react";
+import { Leaf, Lightbulb, ShoppingBasket, TrendingDown, TrendingUp } from "lucide-react";
+import { householdTips, weighedKg, gramsPerMeal, ukKgPerPersonWeek } from "./wasteTips";
 import { authorizationHeaders, apiUrl } from "./api";
 import Layout from "./Layout";
 
@@ -33,6 +34,7 @@ function HouseAnalytics() {
     const [records, setRecords] = useState([]);
     const [purchases, setPurchases] = useState([]);
     const [foodItems, setFoodItems] = useState([]);
+    const [people, setPeople] = useState(0);
 
     // load everything the charts need once when the page opens
     useEffect(() => {
@@ -42,6 +44,9 @@ function HouseAnalytics() {
         get("houseWaste", setRecords);
         get("housePurchases", setPurchases);
         get("houseItems", setFoodItems);
+        fetch(`${apiUrl}/api/myHousehold`, { headers: authorizationHeaders() })
+            .then((result) => result.ok ? result.json() : null)
+            .then((data) => setPeople(data ? data.householdPeople : 0));
     }, []);
 
     const cost = (record) => record.foodQuantity * record.unitPrice;
@@ -91,6 +96,18 @@ function HouseAnalytics() {
     // how much of the food bought ends up in the bin
     const totalWaste = records.reduce((total, record) => total + cost(record), 0);
     const totalSpent = purchases.reduce((total, pack) => total + pack.totalPrice, 0);
+
+    // IMPACT, extra: the food eaten instead of binned, meals wasted and the UK average
+    // used is everything taken out of the packs, eaten or wasted, so eaten is used minus waste
+    const usedValue = purchases.reduce((total, pack) => total + (pack.totalPrice * (pack.foodQuantity - pack.quantityLeft)) / pack.foodQuantity, 0);
+    const eatenValue = Math.max(usedValue - totalWaste, 0);
+    const eatenShare = usedValue > 0 ? Math.round((eatenValue / usedValue) * 100) : 0;
+    const fourWeeksAgo = new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10);
+    const kgPerWeek = weighedKg(records.filter((record) => record.wasteDate >= fourWeeksAgo)) / 4;
+    const mealsPerWeek = Math.round((kgPerWeek * 1000) / gramsPerMeal * 10) / 10;
+    const ukAverage = people * ukKgPerPersonWeek;
+    const inFreezer = purchases.filter((pack) => pack.frozenOn && pack.quantityLeft > 0).length;
+    const buyLessTips = householdTips(records);
 
     // stock left, one chart for each unit because kg and items can not share a scale
     const stockData = foodItems.filter((item) => item.remainingStock > 0).map((item) => ({ name: item.foodItem, unit: item.foodUnit, remainingStock: item.remainingStock }));
@@ -153,6 +170,46 @@ function HouseAnalytics() {
                 <div className="tip-card">
                     <Lightbulb size={20} />
                     <p>{tip}</p>
+                </div>
+            )}
+
+            {/* extra, not in the figma: what your waste means and how much you saved */}
+            {usedValue > 0 && (
+                <div className="card impact-card">
+                    <h3><Leaf size={20} /> Your impact</h3>
+                    <div className="impact-grid">
+                        {eatenValue > 0 && (
+                            <div data-tip="Food you took out of your packs that wasn't recorded as waste">
+                                <span className="impact-number">£{eatenValue.toFixed(2)}</span>
+                                <span className="subtext">of food eaten, not binned ({eatenShare}% of what you used)</span>
+                            </div>
+                        )}
+                        <div data-tip="WRAP counts 420 g of food as one meal. Only food weighed in kg or g is counted.">
+                            <span className="impact-number">{mealsPerWeek}</span>
+                            <span className="subtext">meals' worth of food binned a week (last 4 weeks)</span>
+                        </div>
+                        {inFreezer > 0 && (
+                            <div>
+                                <span className="impact-number">{inFreezer}</span>
+                                <span className="subtext">{inFreezer === 1 ? "food" : "foods"} saved in the freezer</span>
+                            </div>
+                        )}
+                    </div>
+                    {ukAverage > 0 && (
+                        <p className="subtext impact-note">
+                            You bin about {kgPerWeek.toFixed(1)} kg of weighed food a week. The UK average for a home of {people} is about {ukAverage.toFixed(1)} kg a week (WRAP, 2021/22). Food counted in items isn't included.
+                        </p>
+                    )}
+                </div>
+            )}
+
+            {/* extra: tips from your own records, the food that keeps getting thrown away */}
+            {buyLessTips.length > 0 && (
+                <div className="card">
+                    <h3><ShoppingBasket size={20} /> Ways to waste less</h3>
+                    <ul className="buy-less-list">
+                        {buyLessTips.map((item) => <li key={item.food}>{item.text}</li>)}
+                    </ul>
                 </div>
             )}
 

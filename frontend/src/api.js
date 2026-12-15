@@ -41,6 +41,12 @@ export function packDateText(food) {
 export function foodStatus(food) {
     const days = daysLeft(food.useByDate);
 
+    // food in the freezer is safe, so no reminders while it is in there
+    if (food.frozenOn) {
+        return { text: "Frozen", tagClass: "stock-tag-blue", soon: false, icon: "snowflake",
+            tip: `In the freezer since ${shortDate(food.frozenOn)}. Best eaten within 3 months. Once it's out, eat it within 24 hours.` };
+    }
+
     // icon is the name of the icon StatusTag shows, like in the design
     // tip is the longer explanation you see when you hover the tag
     const date = food.useByDate ? new Date(food.useByDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "";
@@ -109,3 +115,22 @@ export function recipeTag(daysLeft) {
     if (daysLeft > 2) return { text: `${daysLeft} days left`, soon: false };
     return { text: "In My Food", soon: false };
 }
+// HOW TO BIN IT
+// where each kind of food goes when it is thrown away, and what to do with the packaging
+// it follows the usual UK council rules, but every council is a bit different so we say to check
+export const binGuide = {
+    "Fruit & veg": { bin: "Food waste caddy or home compost", tip: "Raw peelings and cores can go on a home compost heap." },
+    "Dairy & eggs": { bin: "Food waste caddy", tip: "Not home compost. Rinse milk bottles and yoghurt pots and recycle them. Eggshells can be composted." },
+    "Meat & fish": { bin: "Food waste caddy", tip: "Bones too. Never home compost, it attracts pests. The plastic tray goes in recycling if your council takes it." },
+    "Bakery": { bin: "Food waste caddy", tip: "Bread bags can go to the carrier bag recycling at big supermarkets." },
+    "Cupboard": { bin: "Food waste caddy", tip: "Rinse tins and jars and recycle them. Cardboard boxes go in recycling." },
+    "Frozen": { bin: "Food waste caddy", tip: "Let it defrost first. Most frozen food bags are not recycled at home." },
+    "Leftovers & ready meals": { bin: "Food waste caddy", tip: "Scrape plates into the caddy. Rinse trays and recycle them if your council takes them." },
+    "Drinks": { bin: "Pour it down the sink", tip: "Then rinse the bottle or can and recycle it." },
+};
+
+// restaurants have a commercial food waste bin instead of a caddy
+export const restaurantBin = {
+    bin: "Food waste bin",
+    tip: "Keep food waste out of general waste. Businesses in England must separate it for collection. Rinse tins, bottles and tubs and put them in dry recycling.",
+};

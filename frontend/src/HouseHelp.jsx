@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { CalendarClock, Lock, Wallet, Utensils } from "lucide-react";
+import { CalendarClock, Lock, Recycle, Wallet, Utensils } from "lucide-react";
+import { binGuide } from "./api";
 import Layout from "./Layout";
 import { ReplayCard } from "./GettingStarted";
 
@@ -26,6 +27,21 @@ function HouseHelp() {
                     <p className="guide-text">The <Link to="/household/recipes">recipe assistant</Link> suggests meals with the food that needs eating first.</p>
                 </div>
                 <ReplayCard />
+            </div>
+
+            {/* extra: which bin each kind of food goes in */}
+            <div className="card bin-guide">
+                <h3><Recycle size={20} /> Where does it go?</h3>
+                <p className="subtext">Food waste should go in your council's food caddy, not the general bin. It gets turned into energy and fertiliser. Rules differ a bit between councils, so check yours.</p>
+                <div className="bin-rows">
+                    {Object.entries(binGuide).map(([category, guide]) => (
+                        <div key={category} className="bin-row">
+                            <strong>{category}</strong>
+                            <span>{guide.bin}</span>
+                            <span className="subtext">{guide.tip}</span>
+                        </div>
+                    ))}
+                </div>
             </div>
         </Layout>
     );

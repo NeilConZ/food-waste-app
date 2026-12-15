@@ -3327,3 +3327,136 @@ button.export-format {
 .waste-note {
   font-style: italic;
 }
+
+/* freezer, the blue tag, banner and button */
+.stock-tag-blue {
+  background: #e3eef8;
+  color: #1d4f7a;
+}
+.food-banner-blue {
+  border: 1px solid #b9d3ea;
+  background: #e3eef8;
+  color: #1d4f7a;
+}
+.food-banner-blue p {
+  color: var(--text);
+}
+.freeze-button {
+  grid-column: 1 / -1;
+}
+
+/* where it goes after it is recorded as waste */
+.bin-tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--pale-green);
+  border-radius: 6px;
+  background: var(--green-light);
+  text-align: left;
+}
+.bin-tip p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--dark-subtext);
+}
+.bin-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--green-text);
+}
+
+/* the bin guide in household help */
+.bin-guide h3,
+.impact-card h3,
+.summary-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bin-rows {
+  display: grid;
+  margin-top: 8px;
+}
+.bin-row {
+  display: grid;
+  grid-template-columns: 180px 220px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.bin-row:last-child {
+  border-bottom: none;
+}
+@media (max-width: 700px) {
+  .bin-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* your impact and the waste less tips on insights */
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+.impact-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.impact-number {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--green);
+}
+.impact-note {
+  margin: 14px 0 0;
+}
+.buy-less-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.buy-less-list li {
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+
+/* weekly summary on home and overview */
+.summary-card {
+  border-left: 4px solid var(--green);
+}
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.summary-headline {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.summary-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--dark-subtext);
+  font-size: 14px;
+}
+.summary-streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-weight: 600;
+  color: #8a5300;
+}
+
+/* banner icons keep their size when the text is long */
+.food-banner > svg {
+  flex-shrink: 0;
+}
