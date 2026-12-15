@@ -199,4 +199,16 @@ dataBase.exec(`
     )
 `);
 
+// an optional note on a household waste record, like "Bag was open too long" (figma H12b)
+// its own table so the waste table does not change for everyone else
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS houseWasteNotes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    note TEXT NOT NULL,
+    wasteId INTEGER NOT NULL UNIQUE,
+    userId INTEGER NOT NULL,
+    FOREIGN KEY (wasteId) REFERENCES houseWasteRecords(id)
+    )
+`);
+
 export default dataBase;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NoteField from "./NoteField";
 import { CircleAlert, X } from "lucide-react";
 import { authorizationHeaders, houseReasons, shortDate, apiUrl } from "./api";
 
@@ -9,6 +10,7 @@ function EditWaste({ record, onClose, onDone }) {
     const [wasteUnit, setWasteUnit] = useState(record.foodUnit);
     // old records can have a reason from before the household list, so they pick again
     const [wasteReason, setWasteReason] = useState(houseReasons.includes(record.wasteReason) ? record.wasteReason : "");
+    const [note, setNote] = useState(record.note || "");
     const [response, setResponse] = useState("");
     const [deleting, setDeleting] = useState(false);
 
@@ -37,7 +39,7 @@ function EditWaste({ record, onClose, onDone }) {
         const result = await fetch(`${apiUrl}/api/houseWaste/${record.id}`, {
             method: "PUT",
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodQuantity, wasteUnit, wasteReason }),
+            body: JSON.stringify({ foodQuantity, wasteUnit, wasteReason, note }),
         });
         const data = await result.json();
 
@@ -127,6 +129,8 @@ function EditWaste({ record, onClose, onDone }) {
                     <label htmlFor="edit-waste-cost">Estimated cost</label>
                     <input id="edit-waste-cost" value={`£${cost.toFixed(2)}`} readOnly />
                 </div>
+
+                <NoteField id="edit-waste-note" note={note} setNote={setNote} />
 
                 <div className="sheet-buttons sheet-buttons-three">
                     <button type="button" className="delete-button" onClick={() => setDeleting(true)}>Delete</button>

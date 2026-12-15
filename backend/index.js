@@ -378,9 +378,16 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     }
 
 
-    dataBase.prepare(
+    const note = cleanNote(req.body.note);
+    if (note === false) {
+        return res.status(400).json({ error: 'The note must be 120 characters or less.' });
+    }
+
+    const newWaste = dataBase.prepare(
         'INSERT INTO houseWasteRecords (foodItem, foodQuantity, foodUnit, wasteReason, wasteDate, unitPrice, userId) VALUES (?,?,?,?,?,?,?)'
     ).run(foodItem, quantityConverted, savedFoodItem.foodUnit, wasteReason, wasteDate, savedFoodItem.unitPrice, req.user.id);
+
+    saveNote(Number(newWaste.lastInsertRowid), req.user.id, note);
 
     takeFromPacks(foodItem, req.user.id, quantityConverted, packId);
 
@@ -430,8 +437,25 @@ function giveBackToPacks(foodItem, userId, amount) {
 }
 
 // the waste of this household, newest first
+// the note is optional, empty means no note, false means it is too long
+function cleanNote(note) {
+    const text = typeof note === 'string' ? note.trim() : '';
+    return text.length > 120 ? false : text;
+}
+
+// saves, changes or removes the note on a waste record
+function saveNote(wasteId, userId, note) {
+    if (note) {
+        dataBase.prepare(
+            'INSERT INTO houseWasteNotes (note, wasteId, userId) VALUES (?,?,?) ON CONFLICT(wasteId) DO UPDATE SET note = excluded.note'
+        ).run(note, wasteId, userId);
+    } else {
+        dataBase.prepare('DELETE FROM houseWasteNotes WHERE wasteId = ?').run(wasteId);
+    }
+}
+
 app.get('/api/houseWaste',tokenCheck, onlyHousehold, (req, res) => {
-    const record = dataBase.prepare('SELECT * FROM houseWasteRecords WHERE userId = ? ORDER BY wasteDate DESC, id DESC').all(req.user.id);
+    const record = dataBase.prepare("SELECT houseWasteRecords.*, IFNULL(houseWasteNotes.note, '') AS note FROM houseWasteRecords LEFT JOIN houseWasteNotes ON houseWasteNotes.wasteId = houseWasteRecords.id WHERE houseWasteRecords.userId = ? ORDER BY wasteDate DESC, houseWasteRecords.id DESC").all(req.user.id);
     res.json(record);
 });
 
@@ -484,7 +508,17 @@ app.put('/api/houseWaste/:id', tokenCheck, onlyHousehold, (req, res) => {
 
     dataBase.prepare('UPDATE houseWasteRecords SET foodQuantity = ?, wasteReason = ? WHERE id = ?').run(newQuantity, wasteReason, record.id);
 
-    res.json({ ...record, foodQuantity: newQuantity, wasteReason });
+    // older pages do not send a note, so only change it when one is sent
+    let note = dataBase.prepare('SELECT note FROM houseWasteNotes WHERE wasteId = ?').get(record.id)?.note || '';
+    if (req.body.note !== undefined) {
+        const newNote = cleanNote(req.body.note);
+        if (newNote !== false) {
+            saveNote(record.id, req.user.id, newNote);
+            note = newNote;
+        }
+    }
+
+    res.json({ ...record, foodQuantity: newQuantity, wasteReason, note });
 });
 
 // deletes a waste record that was a mistake and puts the food back in My Food
@@ -496,6 +530,7 @@ app.delete('/api/houseWaste/:id', tokenCheck, onlyHousehold, (req, res) => {
     }
 
     giveBackToPacks(record.foodItem, req.user.id, record.foodQuantity);
+    dataBase.prepare('DELETE FROM houseWasteNotes WHERE wasteId = ?').run(record.id);
     dataBase.prepare('DELETE FROM houseWasteRecords WHERE id = ?').run(record.id);
 
     res.json({ message: 'Waste record deleted.' });
@@ -1192,6 +1227,7 @@ app.delete('/api/me', tokenCheck, (req, res) => {
         return res.json({ message: 'Account deleted.' });
     }
 
+    dataBase.prepare('DELETE FROM houseWasteNotes WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM houseWasteRecords WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM reminderSettings WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM passwordResets WHERE userId = ?').run(id);

@@ -1,6 +1,7 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
+import NoteField from "./NoteField";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
 import { amountText, authorizationHeaders, houseReasons, apiUrl } from "./api";
@@ -21,6 +22,7 @@ function HouseRecordWaste() {
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [note, setNote] = useState("");
     const [changingDate, setChangingDate] = useState(false);
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
@@ -120,7 +122,7 @@ function HouseRecordWaste() {
         const result = await fetch (`${apiUrl}/api/houseWaste`, {
             method: 'POST',
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined }),
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined, note }),
         
 
         });
@@ -280,6 +282,8 @@ function HouseRecordWaste() {
                 <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                 <strong>£{costEstimated.toFixed(2)}</strong>
             </div>
+
+            <NoteField id="waste-note" note={note} setNote={setNote} />
 
             <button type="submit" className="button button-green">Record waste</button>
             </form>

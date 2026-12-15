@@ -3318,3 +3318,12 @@ button.export-format {
   top: 8px;
   right: 8px;
 }
+
+/* the optional note on household waste, figma H12b */
+.add-note {
+  align-self: flex-start;
+  margin: 4px 0 12px;
+}
+.waste-note {
+  font-style: italic;
+}

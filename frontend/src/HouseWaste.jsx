@@ -168,6 +168,7 @@ function HouseWaste() {
                                 <div>
                                     <strong>{record.foodItem} · {amountText(record.foodQuantity, record.foodUnit)}</strong>
                                     <div className="subtext">{shortDate(record.wasteDate)} · {record.wasteReason}</div>
+                                    {record.note && <div className="subtext waste-note">“{record.note}”</div>}
                                 </div>
                             </div>
                             <span className="row-end">

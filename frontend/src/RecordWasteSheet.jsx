@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NoteField from "./NoteField";
 import InfoTip from "./InfoTip";
 import { Check } from "lucide-react";
 import { Sheet } from "./AccountParts";
@@ -15,6 +16,7 @@ function RecordWasteSheet({ pack, onClose, onSaved }) {
     const [wasteReason, setWasteReason] = useState("");
     const today = new Date().toISOString().slice(0, 10);
     const [wasteDate, setWasteDate] = useState(today);
+    const [note, setNote] = useState("");
     const [response, setResponse] = useState("");
 
     // what is being thrown away, in the unit picked
@@ -46,7 +48,7 @@ function RecordWasteSheet({ pack, onClose, onSaved }) {
         const result = await fetch(`${apiUrl}/api/houseWaste`, {
             method: "POST",
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem: pack.foodItem, foodQuantity: quantity, wasteUnit: unit, wasteReason, wasteDate, packId: pack.id }),
+            body: JSON.stringify({ foodItem: pack.foodItem, foodQuantity: quantity, wasteUnit: unit, wasteReason, wasteDate, packId: pack.id, note }),
         });
         const data = await result.json();
         if (!result.ok) {
@@ -107,6 +109,8 @@ function RecordWasteSheet({ pack, onClose, onSaved }) {
                 <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                 <strong>£{cost.toFixed(2)}</strong>
             </div>
+
+            <NoteField id="sheet-note" note={note} setNote={setNote} />
         </Sheet>
     );
 }
