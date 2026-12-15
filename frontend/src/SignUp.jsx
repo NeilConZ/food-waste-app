@@ -259,7 +259,7 @@ function SignUp() {
         <div className="login">
             <div className="login-panel">
 
-                <div className="logo"><Logo light /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo light /></Link>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
             </div>
@@ -268,7 +268,7 @@ function SignUp() {
             {/* step 1, name, email, password and terms */}
             {step === "account" && (
                 <form className="login-form" onSubmit={afterAccount} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={1} label="Account" />
                     <div className="form-heading">
                         <h1>Create your account</h1>
@@ -313,7 +313,7 @@ function SignUp() {
             {/* step 2, household or restaurant */}
             {step === "type" && (
                 <div className="login-form">
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={2} label="Account type" />
                     <div className="form-heading"><h1>How will you use CashCrumb?</h1></div>
 
@@ -345,7 +345,7 @@ function SignUp() {
             {/* step 2 for restaurants, manager or staff */}
             {step === "role" && (
                 <div className="login-form">
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={2} label="Your role" />
                     <div className="form-heading"><h1>What's your role?</h1></div>
 
@@ -376,7 +376,7 @@ function SignUp() {
             {/* step 3 for households, household details */}
             {step === "household" && (
                 <form className="login-form" onSubmit={accountCreation} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={3} label="Household" />
                     <div className="form-heading"><h1>Your household</h1></div>
 
@@ -413,7 +413,7 @@ function SignUp() {
             {/* step 3 for managers, set up the restaurant */}
             {step === "restaurant" && (
                 <form className="login-form" onSubmit={accountCreation} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={3} label="Restaurant" />
                     <div className="form-heading"><h1>Your restaurant</h1></div>
 
@@ -454,7 +454,7 @@ function SignUp() {
             {/* step 3 for staff, join with an invite code */}
             {step === "join" && (
                 <form className="login-form" onSubmit={accountCreation} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={3} label="Join" />
                     <div className="form-heading">
                         <h1>Join your restaurant</h1>
@@ -490,7 +490,7 @@ function SignUp() {
             {/* the manager is done, show their new invite code */}
             {step === "ready" && (
                 <div className="login-form">
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <span className="ready-icon"><CircleCheck size={30} /></span>
                     <div className="form-heading">
                         <h1>{restaurantName} is ready</h1>

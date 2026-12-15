@@ -128,7 +128,7 @@ function Recipes() {
     // H23: one recipe opened from "View recipe"
     if (openRecipe) {
         return (
-            <Layout title={openRecipe.name}>
+            <Layout title={openRecipe.name} parent={{ label: isHousehold ? "Recipe assistant" : "Kitchen assistant", to: isHousehold ? "/household/recipes" : "/restaurant/manager/recipes" }} onBack={() => setOpenRecipe(null)}>
                 <div className="recipe-page">
                     <p className="recipe-time"><Clock size={16} /> {recipeTime(openRecipe)}</p>
 

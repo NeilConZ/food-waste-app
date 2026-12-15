@@ -117,8 +117,7 @@ function FoodItem() {
     // a wrong id, or food that was deleted
     if (notFound) {
         return (
-            <Layout title="My Food">
-                <Link to="/household/myFood" className="back-pill"><ChevronLeft size={18} /> Back</Link>
+            <Layout title="Not found" parent={{ label: "My Food", to: "/household/myFood" }}>
                 <div className="card"><p className="subtext">This food could not be found. It may have been deleted.</p></div>
             </Layout>
         );
@@ -126,7 +125,7 @@ function FoodItem() {
 
     // still waiting for the backend
     if (!pack) {
-        return <Layout title="My Food"><p className="subtext">Loading...</p></Layout>;
+        return <Layout title="Loading" parent={{ label: "My Food", to: "/household/myFood" }}><p className="subtext">Loading...</p></Layout>;
     }
 
     const days = daysLeft(pack.useByDate);
@@ -154,12 +153,9 @@ function FoodItem() {
     }
 
     return (
-        <Layout title="My Food">
+        <Layout title={pack.foodItem} parent={{ label: "My Food", to: "/household/myFood" }}>
             <div className="item-page">
-                <div className="item-top">
-                    <Link to="/household/myFood" className="back-pill"><ChevronLeft size={18} /> Back</Link>
-                    <h1 className="keep-title">{pack.foodItem}</h1>
-                </div>
+                <h1>{pack.foodItem}</h1>
 
                 {banner ? (
                     <div className={`food-banner food-banner-${banner.tone}`} role={banner.tone === "red" ? "alert" : undefined}>

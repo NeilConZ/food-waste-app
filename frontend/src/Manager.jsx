@@ -149,9 +149,6 @@ function Manager() {
             </div>
 
             <SetupChecklist />
-            <WeeklySummary />
-            <Tip id="overview">Click any of these boxes to see the details behind the number. The period switch changes every figure on the page.</Tip>
-
             <div className="stats">
                 {/* each box opens the page with more detail about that number */}
                 <Link to="/restaurant/manager/analytics" className="card stat-main" data-tip="Amount wasted × the price paid for it, added up for this period. Click for the full analytics.">
@@ -170,6 +167,10 @@ function Manager() {
                     <div className="subtext">From {staffCount} {staffCount === 1 ? "person" : "people"}</div>
                 </Link>
             </div>
+
+            {/* the numbers come first, then the tip about them and last week's summary */}
+            <Tip id="overview">Click any of these boxes to see the details behind the number. The period switch changes every figure on the page.</Tip>
+            <WeeklySummary />
 
             <div id="waste-goal"><WasteGoal team /></div>
 

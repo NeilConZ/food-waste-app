@@ -106,7 +106,6 @@ function Household(){
             </div>
 
             <SetupChecklist />
-            <WeeklySummary />
             <Tip id="home">Food that's close to its date shows under Use soon. Threw something away? Use Record waste at the top.</Tip>
 
             {/* figma H1 order: use soon, then the goal and this month's waste next to it */}
@@ -126,6 +125,8 @@ function Household(){
                 </div>
 
                 <div className="home-side">
+                    {/* last week's summary sits above the goal, Use soon stays first */}
+                    <WeeklySummary />
                     <div id="waste-goal"><WasteGoal /></div>
 
                     <div className="card">

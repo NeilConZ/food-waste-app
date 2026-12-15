@@ -9,7 +9,7 @@ function PasswordPage({ children }) {
     return (
         <div className="login">
             <div className="login-panel">
-                <div className="logo"><Logo light /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo light /></Link>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
             </div>
@@ -50,7 +50,7 @@ export function ForgotPassword() {
     return (
         <PasswordPage>
             <form className="login-form" onSubmit={send} noValidate>
-                <div className="logo"><Logo /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                 <div className="form-heading">
                     <h1>Forgot password</h1>
                     <p className="subtext">Enter the email you log in with and we'll send you a link to set a new password.</p>
@@ -115,7 +115,7 @@ export function ResetPassword() {
     return (
         <PasswordPage>
             <form className="login-form" onSubmit={save} noValidate>
-                <div className="logo"><Logo /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                 <div className="form-heading">
                     <h1>Set a new password</h1>
                     {!done && <p className="subtext">This link works once.</p>}

@@ -76,7 +76,7 @@ function Login() {
             {/* green panel on the left with the slogan */}
             <div className="login-panel">
 
-                <div className="logo"><Logo light /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo light /></Link>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
             </div>
@@ -84,7 +84,7 @@ function Login() {
             {/* the log in form */}
             <div className="login-main">
                 <form className="login-form" onSubmit={Submit} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <div className="form-heading">
                         <h1>Log in</h1>
                         <p className="subtext">Welcome back.</p>
