@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
-import { authorizationHeaders, foodStatus, categories } from "./api";
+import { authorizationHeaders, foodStatus, categories, apiUrl } from "./api";
 import FoodRow from "./FoodRow";
 
 
@@ -43,7 +43,7 @@ function MyFood() {
 
     // gets every pack this household has added
     function loadPacks() {
-        fetch("http://localhost:3001/api/housePurchases", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/housePurchases`, { headers: authorizationHeaders() })
         .then((result) => result.json())
         .then((data) => {
             setPacks(Array.isArray(data) ? data : []);
@@ -53,7 +53,7 @@ function MyFood() {
 
     // put the amount back if Mark as used was pressed by mistake
     async function undoUsed() {
-        await fetch(`http://localhost:3001/api/housePurchases/${used.id}/quantityLeft`, {
+        await fetch(`${apiUrl}/api/housePurchases/${used.id}/quantityLeft`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ quantityLeft: used.amount }),
@@ -111,7 +111,7 @@ function MyFood() {
             return;
         }
 
-        const result = await fetch("http://localhost:3001/api/housePurchases", {
+        const result = await fetch(`${apiUrl}/api/housePurchases`, {
             method: "POST",
             headers: authorizationHeaders(),
             body: JSON.stringify({ foodItem: foodItem.trim(), category, foodQuantity, foodUnit, dateType, useByDate, totalPrice, purchaseDate: today }),

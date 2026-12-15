@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import InfoTip from "./InfoTip";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert, Plus } from "lucide-react";
-import { authorizationHeaders, shortDate, unitPriceText } from "./api";
+import { authorizationHeaders, shortDate, unitPriceText, apiUrl } from "./api";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
 
@@ -21,7 +21,7 @@ function HousePurchases() {
 
      // gets the purchases of this household for the history table
      function loadPurchases() {
-            fetch("http://localhost:3001/api/housePurchases", {headers: authorizationHeaders()})
+            fetch(`${apiUrl}/api/housePurchases`, {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setPurchases(data));
         }
@@ -59,7 +59,7 @@ function HousePurchases() {
         }
 
 
-        const result = await fetch("http://localhost:3001/api/housePurchases", {
+        const result = await fetch(`${apiUrl}/api/housePurchases`, {
             method: "POST",
             headers: authorizationHeaders(),
             body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate }),

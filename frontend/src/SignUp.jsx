@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import { House, Store, ChartColumn, ClipboardList, ChevronLeft, CircleAlert, CircleCheck, Check, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
+import { apiUrl } from "./api";
 
 // sign up is split into steps on one page and step decides which screen is showing
 // first the account, then the account type, then the details for that type
@@ -50,7 +51,7 @@ function SignUp() {
 
     useEffect(() => {
         if (!inviteFromLink) return;
-        fetch(`http://localhost:3001/api/restaurants/${encodeURIComponent(inviteFromLink)}`)
+        fetch(`${apiUrl}/api/restaurants/${encodeURIComponent(inviteFromLink)}`)
             .then((result) => result.ok ? result.json() : null)
             .then((data) => setInvitedTo(data ? data.restaurantName : ""))
             .catch(() => {});
@@ -122,7 +123,7 @@ function SignUp() {
             return;
         }
 
-        const result = await fetch(`http://localhost:3001/api/restaurants/${code.trim()}`);
+        const result = await fetch(`${apiUrl}/api/restaurants/${code.trim()}`);
 
         if (result.ok) {
             const data = await result.json();
@@ -153,7 +154,7 @@ function SignUp() {
         }
 
         // send everything, the backend only uses what it needs for this type of account
-        const result = await fetch("http://localhost:3001/api/signup", {
+        const result = await fetch(`${apiUrl}/api/signup`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -201,7 +202,7 @@ function SignUp() {
     // the Go to Overview button logs the new manager in straight away
     // so they do not have to type their details again
     async function viewOverview() {
-        const result = await fetch("http://localhost:3001/api/login", {
+        const result = await fetch(`${apiUrl}/api/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ userEmail: userEmail.trim(), userPassword }),

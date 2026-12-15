@@ -2,7 +2,7 @@
 // start the backend first (npm start), then in another terminal: npm run demo
 // running it again deletes the old demo accounts and makes them again with fresh dates
 
-const api = 'http://localhost:3001/api/';
+const api = `http://localhost:${process.env.PORT || 3001}/api/`;
 
 // the same logins on every laptop, they are only in your own local database
 const password = 'CashCrumbDemo1';

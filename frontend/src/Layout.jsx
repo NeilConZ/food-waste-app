@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 import AccountMenu from "./AccountMenu";
 import Notifications from "./Notifications";
 import Tooltips from "./Tooltips";
@@ -24,7 +24,7 @@ function Layout ({ title, children}) {
 
     // checks the account is still allowed in, staff who were removed get sent to log in straight away
     useEffect(() => {
-        fetch("http://localhost:3001/api/me", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/me`, { headers: authorizationHeaders() })
             .then((result) => {
                 if (result.status === 401) {
                     localStorage.clear();
@@ -64,7 +64,7 @@ function Layout ({ title, children}) {
     // households get their name from the backend once, then it is saved
     useEffect(() => {
         if (userRole !== "household" || householdName) return;
-        fetch("http://localhost:3001/api/myHousehold", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/myHousehold`, { headers: authorizationHeaders() })
             .then((res) => res.json())
             .then((data) => {
                 if (data.householdName) {

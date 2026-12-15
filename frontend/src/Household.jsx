@@ -3,7 +3,7 @@ import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, daysLeft, foodStatus, shortDate, unitPriceText } from "./api";
+import { amountText, authorizationHeaders, daysLeft, foodStatus, shortDate, unitPriceText, apiUrl } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
@@ -20,14 +20,14 @@ function Household(){
 
      // the purchase history of this household
      function loadPurchases() {
-            fetch("http://localhost:3001/api/housePurchases", {headers: authorizationHeaders()})
+            fetch(`${apiUrl}/api/housePurchases`, {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setPurchases(data));
         }
 
     // the items the household has bought and how much of each is left
     function loadFoodItems(){
-        fetch("http://localhost:3001/api/houseItems", {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/houseItems`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
@@ -37,7 +37,7 @@ function Household(){
             loadFoodItems();
             loadHousehold();
             // waste records, only used for the "wasted so far" number
-            fetch("http://localhost:3001/api/houseWaste", {headers: authorizationHeaders()})
+            fetch(`${apiUrl}/api/houseWaste`, {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setWasteRecords(data));
         }, []);
@@ -46,7 +46,7 @@ function Household(){
     // the name, number of people and reminder setting from sign up
     // older accounts made before this was added do not have one, so only save it if it worked
     async function loadHousehold () {
-        const result = await fetch("http://localhost:3001/api/myHousehold", {headers: authorizationHeaders()});
+        const result = await fetch(`${apiUrl}/api/myHousehold`, {headers: authorizationHeaders()});
         if (result.ok) {
             setHousehold(await result.json());
         }

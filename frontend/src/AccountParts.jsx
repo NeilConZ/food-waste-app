@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CircleAlert, Lock, LogOut, Pencil, X } from "lucide-react";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 
 // the first letters of a name, like MA for Mouad AIT MOULOUD
 function initialsOf(name) {
@@ -15,7 +15,7 @@ export function ProfileCard({ subtitle }) {
     const [editing, setEditing] = useState(false);
 
     useEffect(() => {
-        fetch("http://localhost:3001/api/me", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/me`, { headers: authorizationHeaders() })
         .then((result) => result.json())
         .then((data) => {
             if (data.userName) setUserName(data.userName);
@@ -57,7 +57,7 @@ function EditProfile({ userName, userEmail, onClose, onSaved }) {
             setResponse("Please enter your name.");
             return;
         }
-        const result = await fetch("http://localhost:3001/api/me", {
+        const result = await fetch(`${apiUrl}/api/me`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ userName: name }),
@@ -104,7 +104,7 @@ export function PasswordSheet({ onClose, onDone }) {
             setResponse("Password must be atleast 8 characters.");
             return;
         }
-        const result = await fetch("http://localhost:3001/api/me/password", {
+        const result = await fetch(`${apiUrl}/api/me/password`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ currentPassword, newPassword }),
@@ -179,7 +179,7 @@ function DeleteAccount({ onClose }) {
             setResponse("Please enter your password.");
             return;
         }
-        const result = await fetch("http://localhost:3001/api/me", {
+        const result = await fetch(`${apiUrl}/api/me`, {
             method: "DELETE",
             headers: authorizationHeaders(),
             body: JSON.stringify({ password }),

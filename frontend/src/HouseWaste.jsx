@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, reasonMeanings, shortDate } from "./api";
+import { amountText, authorizationHeaders, reasonMeanings, shortDate, apiUrl } from "./api";
 import Layout from "./Layout";
 import EditWaste from "./EditWaste";
 
@@ -19,7 +19,7 @@ function HouseWaste() {
 
     // gets every waste record for this household
     function loadRecords() {
-        fetch('http://localhost:3001/api/houseWaste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/houseWaste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => {
             setRecords(Array.isArray(data) ? data : []);
@@ -41,7 +41,7 @@ function HouseWaste() {
 
     // load the weekly totals again whenever the reason filter changes
     useEffect(() =>  {
-        fetch('http://localhost:3001/api/houseWaste/trends?wasteReason=' + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/houseWaste/trends?wasteReason=` + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
     }, [recordFilter]);

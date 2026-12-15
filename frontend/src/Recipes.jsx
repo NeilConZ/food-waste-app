@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleCheck, Clock, Tag, TrendingDown, TriangleAlert, Users, Utensils } from "lucide-react";
 import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
-import { authorizationHeaders, recipeTag } from "./api";
+import { authorizationHeaders, recipeTag, apiUrl } from "./api";
 import LogoIcon from "./logo-icon.png";
 
 // recipe assistant chat for households and managers, based on figma H15 to H23 and M12
@@ -27,7 +27,7 @@ function Recipes() {
 
     // the first message comes from the backend so it can name the food the user has
     useEffect(() => {
-        fetch("http://localhost:3001/api/recipes/start", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/recipes/start`, { headers: authorizationHeaders() })
             .then((res) => res.json())
             .then((data) => {
                 setFood(data.food || []);
@@ -78,7 +78,7 @@ function Recipes() {
         setThinking(true);
 
         try {
-            const res = await fetch("http://localhost:3001/api/recipes", {
+            const res = await fetch(`${apiUrl}/api/recipes`, {
                 method: "POST",
                 headers: authorizationHeaders(),
                 body: JSON.stringify({ message }),

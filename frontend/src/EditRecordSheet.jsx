@@ -1,7 +1,7 @@
 import { useState } from "react";
 import InfoTip from "./InfoTip";
 import { Sheet } from "./AccountParts";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
 
 // the same six reasons as the record waste form
 export const restaurantReasons = ["Preparation waste", "Spoiled", "Expired", "Incorrect order", "Overproduction", "Customer leftovers"];
@@ -30,7 +30,7 @@ export function EditRecordSheet({ record, onClose, onSaved, onDelete }) {
             setResponse("Please choose a reason.");
             return;
         }
-        const result = await fetch(`http://localhost:3001/api/waste/${record.id}`, {
+        const result = await fetch(`${apiUrl}/api/waste/${record.id}`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ foodQuantity, wasteUnit, wasteReason }),
@@ -81,7 +81,7 @@ export function DeleteRecordSheet({ record, onClose, onDeleted }) {
 
     async function remove(event) {
         event.preventDefault();
-        const result = await fetch(`http://localhost:3001/api/waste/${record.id}`, {
+        const result = await fetch(`${apiUrl}/api/waste/${record.id}`, {
             method: "DELETE",
             headers: authorizationHeaders(),
         });

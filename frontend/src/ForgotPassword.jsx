@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
+import { apiUrl } from "./api";
 
 // the green panel and the form box, the same as the log in page
 function PasswordPage({ children }) {
@@ -30,7 +31,7 @@ export function ForgotPassword() {
             setResponse("Please enter your email address.");
             return;
         }
-        const result = await fetch("http://localhost:3001/api/forgotPassword", {
+        const result = await fetch(`${apiUrl}/api/forgotPassword`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ userEmail: userEmail.trim() }),
@@ -98,7 +99,7 @@ export function ResetPassword() {
             setResponse("Password must be atleast 8 characters.");
             return;
         }
-        const result = await fetch("http://localhost:3001/api/resetPassword", {
+        const result = await fetch(`${apiUrl}/api/resetPassword`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ code, newPassword }),

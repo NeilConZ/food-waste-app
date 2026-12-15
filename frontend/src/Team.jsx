@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Layout from "./Layout";
-import { authorizationHeaders, shortDate } from "./api";
+import { authorizationHeaders, shortDate, apiUrl } from "./api";
 import { Sheet } from "./AccountParts";
 import { Check, Link2, UserMinus } from "lucide-react";
 
@@ -24,7 +24,7 @@ function Team() {
     const [message, setMessage] = useState("");
 
     function loadTeam() {
-        fetch('http://localhost:3001/api/team', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/team`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTeam(data));
     }
@@ -33,7 +33,7 @@ function Team() {
     useEffect(() => {
         loadTeam();
 
-        fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRestaurant(data));
     }, []);
@@ -112,7 +112,7 @@ function RemoveStaff({ person, onClose, onDone }) {
 
     async function remove(event) {
         event.preventDefault();
-        const result = await fetch(`http://localhost:3001/api/team/${person.id}`, {
+        const result = await fetch(`${apiUrl}/api/team/${person.id}`, {
             method: "DELETE",
             headers: authorizationHeaders(),
         });

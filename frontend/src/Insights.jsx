@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { TriangleAlert, CalendarDays, TrendingDown, TrendingUp, ArrowRight } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -26,7 +26,7 @@ function Insights() {
     const [records, setRecords] = useState([]);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }, []);

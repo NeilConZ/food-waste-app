@@ -1,0 +1,26 @@
+# settings for hosting the backend on Render, the frontend is on Vercel
+services:
+  - type: web
+    name: cashcrumb-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      # the free plan wipes the database on restart, so the demo accounts are made again
+      - key: DEMO_SEED_ON_START
+        value: "true"
+      # no email service yet, so the reset link shows on the page
+      - key: SHOW_RESET_LINK
+        value: "true"
+      - key: APP_URL
+        value: https://cashcrumb-demo.vercel.app
+      - key: AI_PROVIDER
+        value: groq
+      # typed in on Render, never put the key in this file
+      - key: GROQ_API_KEY
+        sync: false

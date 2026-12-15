@@ -5,7 +5,7 @@ import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
 import ExportRecords from "./ExportRecords";
 import { Sheet } from "./AccountParts";
-import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate, apiUrl } from "./api";
 
 // shows the first letters of the users name
 function initialsOf(name) {
@@ -27,7 +27,7 @@ function Records() {
 
     // loads all of the records once when the page opens
     useEffect(() => {
-        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(Array.isArray(data) ? data : []));
     }, []);

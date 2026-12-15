@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Cell } from "recharts";
 import { Check, TrendingDown, TrendingUp } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 
 // the three time periods the manager can choose on the Breakdown tab
 const timePeriods = [
@@ -36,7 +36,7 @@ function Analytics() {
     const [days, setDays] = useState(30);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(Array.isArray(data) ? data : []));
     }, []);

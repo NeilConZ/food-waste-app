@@ -5,7 +5,7 @@ import Layout from "./Layout";
 import EditFood from "./EditFood";
 import RecordWasteSheet from "./RecordWasteSheet";
 import { Sheet } from "./AccountParts";
-import { amountText, authorizationHeaders, daysLeft, foodStatus, packDateText, shortDate } from "./api";
+import { amountText, authorizationHeaders, daysLeft, foodStatus, packDateText, shortDate, apiUrl } from "./api";
 import StatusTag from "./StatusTag";
 
 // how much the minus and plus buttons change the amount for each unit
@@ -25,7 +25,7 @@ function FoodItem() {
     const [deleting, setDeleting] = useState(false);
 
     function loadPack() {
-        fetch(`http://localhost:3001/api/housePurchases/${id}`, { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/housePurchases/${id}`, { headers: authorizationHeaders() })
         .then((result) => {
             if (!result.ok) {
                 setNotFound(true);
@@ -46,7 +46,7 @@ function FoodItem() {
     // saves a new amount left, used by minus, plus and Mark as used
     async function saveAmount(newAmount) {
         setResponse("");
-        const result = await fetch(`http://localhost:3001/api/housePurchases/${id}/quantityLeft`, {
+        const result = await fetch(`${apiUrl}/api/housePurchases/${id}/quantityLeft`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ quantityLeft: newAmount }),
@@ -81,7 +81,7 @@ function FoodItem() {
 
     async function deleteFood(event) {
         event.preventDefault();
-        const result = await fetch(`http://localhost:3001/api/housePurchases/${id}`, {
+        const result = await fetch(`${apiUrl}/api/housePurchases/${id}`, {
             method: "DELETE",
             headers: authorizationHeaders(),
         });

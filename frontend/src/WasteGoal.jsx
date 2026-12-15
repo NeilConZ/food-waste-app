@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import InfoTip from "./InfoTip";
 import { Check, Pencil, X } from "lucide-react";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 
 // households pick 10, 25 or 50 percent (figma H27), restaurants 5, 10 or 20 (figma M17)
 const householdChoices = [10, 25, 50];
@@ -20,7 +20,7 @@ function WasteGoal({ team }) {
     const [editing, setEditing] = useState(false);
 
     function loadGoal() {
-        fetch(`http://localhost:3001/api/${endpoint}`, { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/${endpoint}`, { headers: authorizationHeaders() })
         .then((result) => result.ok ? result.json() : null)
         .then((data) => setGoal(data));
     }
@@ -116,7 +116,7 @@ function GoalSheet({ goal, endpoint, choices, onClose, onSaved }) {
     const yearSaved = Math.round(goal.usualWeek * (percent / 100) * 52);
 
     async function save() {
-        const result = await fetch(`http://localhost:3001/api/${endpoint}`, {
+        const result = await fetch(`${apiUrl}/api/${endpoint}`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ goalPercent: percent }),

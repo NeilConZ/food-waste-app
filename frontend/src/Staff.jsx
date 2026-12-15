@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Plus } from "lucide-react";
 import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
 
 
 //staff home page with a button to record waste, quick record buttons and the latest records
@@ -18,7 +18,7 @@ function Staff() {
 
     // gets the items this restaurant has bought and how much is left, for the dropdown
     function loadFoodItems() {
-        fetch('http://localhost:3001/api/items', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/items`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
@@ -26,7 +26,7 @@ function Staff() {
 
     //gets records for recent list
     function loadRecords() {
-        fetch('http://localhost:3001/api/waste/recent', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste/recent`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
     }

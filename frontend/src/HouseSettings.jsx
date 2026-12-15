@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Pencil } from "lucide-react";
 import Layout from "./Layout";
 import { AccountCard, ProfileCard, Sheet } from "./AccountParts";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 
 // household settings, figma H17: profile, reminders and account
 // the Household card is extra, so the name and people from sign up can be changed
@@ -12,14 +12,14 @@ function HouseSettings() {
     const [message, setMessage] = useState("");
 
     useEffect(() => {
-        fetch("http://localhost:3001/api/myHousehold", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/myHousehold`, { headers: authorizationHeaders() })
         .then((result) => result.ok ? result.json() : null)
         .then((data) => setHousehold(data));
     }, []);
 
     // saves straight away when a reminder box is ticked or unticked
     async function saveHousehold(changes) {
-        const result = await fetch("http://localhost:3001/api/myHousehold", {
+        const result = await fetch(`${apiUrl}/api/myHousehold`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ ...household, useByReminder: household.useByReminder === 1, ...changes }),

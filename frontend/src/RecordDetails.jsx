@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Pencil, Trash2, Check } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 import { DeleteRecordSheet, EditRecordSheet } from "./EditRecordSheet";
 
 // one waste record, figma M4, with Edit (M11) and Delete (M13)
@@ -16,7 +16,7 @@ function RecordDetails() {
     const [message, setMessage] = useState("");
 
     useEffect(() => {
-        fetch("http://localhost:3001/api/waste", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/waste`, { headers: authorizationHeaders() })
         .then((result) => result.json())
         .then((data) => {
             const found = Array.isArray(data) ? data.find((item) => item.id === Number(id)) : null;

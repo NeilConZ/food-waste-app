@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
 import WasteGoal from "./WasteGoal";
 import { SetupChecklist, Tip } from "./GettingStarted";
 
@@ -50,15 +50,15 @@ function Manager() {
 
     // load the waste records once when the page opens
     useEffect(() =>  {
-        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
 
-        fetch('http://localhost:3001/api/waste/trends', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste/trends`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
 
-        fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRestaurant(data));
     }, []);

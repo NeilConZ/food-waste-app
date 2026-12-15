@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, CircleAlert, Clock, PackageX, Target, TriangleAlert, ClipboardList, Plus } from "lucide-react";
-import { authorizationHeaders, daysLeft, moneyFormat } from "./api";
+import { authorizationHeaders, daysLeft, moneyFormat, apiUrl } from "./api";
 
 // gets a list from the backend, or an empty list if it fails
 async function getList(path) {
     try {
-        const result = await fetch(`http://localhost:3001/api/${path}`, { headers: authorizationHeaders() });
+        const result = await fetch(`${apiUrl}/api/${path}`, { headers: authorizationHeaders() });
         const data = await result.json();
         return result.ok ? data : null;
     } catch {

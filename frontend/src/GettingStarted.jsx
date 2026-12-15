@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Lightbulb, X } from "lucide-react";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 
 // figma H0b / M0b and the coach marks
 // the checklist shows the first things to do, the tips show once on each page
@@ -15,7 +15,7 @@ function loadSeen() {
     const token = localStorage.getItem("token");
     if (!seenRequest || seenToken !== token) {
         seenToken = token;
-        seenRequest = fetch("http://localhost:3001/api/tips", { headers: authorizationHeaders() })
+        seenRequest = fetch(`${apiUrl}/api/tips`, { headers: authorizationHeaders() })
             .then((result) => result.ok ? result.json() : [])
             .catch(() => []);
     }
@@ -25,7 +25,7 @@ function loadSeen() {
 // saves that a tip was closed, "all" turns every tip off
 function markSeen(tip) {
     seenRequest = loadSeen().then((seen) => [...seen, tip]);
-    return fetch("http://localhost:3001/api/tips", {
+    return fetch(`${apiUrl}/api/tips`, {
         method: "POST",
         headers: authorizationHeaders(),
         body: JSON.stringify({ tip }),
@@ -34,14 +34,14 @@ function markSeen(tip) {
 
 // Replay tips in Help, the checklist and tips come back
 export async function replayTips() {
-    await fetch("http://localhost:3001/api/tips", { method: "DELETE", headers: authorizationHeaders() });
+    await fetch(`${apiUrl}/api/tips`, { method: "DELETE", headers: authorizationHeaders() });
     seenRequest = null;
 }
 
 // gets a list or object from the backend, null if it fails
 async function getData(path) {
     try {
-        const result = await fetch(`http://localhost:3001/api/${path}`, { headers: authorizationHeaders() });
+        const result = await fetch(`${apiUrl}/api/${path}`, { headers: authorizationHeaders() });
         return result.ok ? await result.json() : null;
     } catch {
         return null;

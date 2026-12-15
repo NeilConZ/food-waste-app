@@ -12,10 +12,17 @@ import jwt from "jsonwebtoken";
 
 import crypto from "crypto";
 
+import { spawn } from "child_process";
+
 import { foodInStock, startMessage, suggestRecipes } from "./recipes.js";
 
 // gets the secret from the env file so it is not on github
-process.loadEnvFile();
+// the hosted version has no env file, its settings are set on the host instead
+try {
+    process.loadEnvFile();
+} catch {
+    console.log("No .env file, using the host's settings.");
+}
 const secretToken = process.env.JWT_SECRET;
 
 // stop straight away if there is no secret, otherwise every log in fails with a 500
@@ -1380,7 +1387,13 @@ app.post('/api/login', (req,res) =>{
 
 });
 
-// start the server on port 3001
-app.listen(3001, () => {
-    console.log("Server running on http://localhost:3001");
+// the host picks the port, on a laptop it is 3001
+const port = process.env.PORT || 3001;
+app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+
+    // the free host wipes the database when it restarts, so it makes the demo accounts again each time
+    if (process.env.DEMO_SEED_ON_START === 'true') {
+        spawn(process.execPath, ['seedDemo.js'], { stdio: 'inherit', env: process.env });
+    }
 });

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, Cell } from "recharts";
 import { Lightbulb, TrendingDown, TrendingUp } from "lucide-react";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 import Layout from "./Layout";
 
 // a tip for the category that is wasted most, shown in the green box like the design
@@ -36,7 +36,7 @@ function HouseAnalytics() {
 
     // load everything the charts need once when the page opens
     useEffect(() => {
-        const get = (path, save) => fetch(`http://localhost:3001/api/${path}`, { headers: authorizationHeaders() })
+        const get = (path, save) => fetch(`${apiUrl}/api/${path}`, { headers: authorizationHeaders() })
             .then((result) => result.json())
             .then((data) => save(Array.isArray(data) ? data : []));
         get("houseWaste", setRecords);

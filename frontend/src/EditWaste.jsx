@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CircleAlert, X } from "lucide-react";
-import { authorizationHeaders, houseReasons, shortDate } from "./api";
+import { authorizationHeaders, houseReasons, shortDate, apiUrl } from "./api";
 
 // the Edit waste record sheet from figma H19, with the delete check from H20
 // the food can not change, only how much and why
@@ -34,7 +34,7 @@ function EditWaste({ record, onClose, onDone }) {
             return;
         }
 
-        const result = await fetch(`http://localhost:3001/api/houseWaste/${record.id}`, {
+        const result = await fetch(`${apiUrl}/api/houseWaste/${record.id}`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ foodQuantity, wasteUnit, wasteReason }),
@@ -49,7 +49,7 @@ function EditWaste({ record, onClose, onDone }) {
     }
 
     async function deleteRecord() {
-        const result = await fetch(`http://localhost:3001/api/houseWaste/${record.id}`, {
+        const result = await fetch(`${apiUrl}/api/houseWaste/${record.id}`, {
             method: "DELETE",
             headers: authorizationHeaders(),
         });
