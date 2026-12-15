@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link} from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { CircleAlert, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
 
@@ -13,6 +13,10 @@ function Login() {
     const [tried, setTried] = useState(false);
 
     const navigate = useNavigate();
+
+    // ended=1 means the app logged them out, like when a manager removed them
+    const [searchParams] = useSearchParams();
+    const sessionEnded = searchParams.get("ended") === "1";
 
 
     // runs when the form is sent
@@ -85,6 +89,8 @@ function Login() {
                         <p className="subtext">Welcome back.</p>
                     </div>
 
+                    {sessionEnded && !response && <p className="subtext login-note">You were signed out. Please log in again.</p>}
+
                     {/* only shows when there is an error */}
                     {response && (
                         <div className="error-summary" role="alert">
@@ -111,6 +117,7 @@ function Login() {
                             </button>
                         </div>
                         {passwordMissing && <span className="field-help"><CircleAlert size={14} /> Enter your password</span>}
+                        <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
                     </div>
 
                     <button type="submit" className="button button-green">Log in</button>

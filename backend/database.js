@@ -163,5 +163,40 @@ dataBase.exec(`
     )
 `);
 
+// how many days before a use-by date a household wants reminding, 1, 2 or 3
+// its own table so old databases get it, households without a row use 2 days
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS reminderSettings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    daysBefore INTEGER NOT NULL,
+    userId INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (userId) REFERENCES users(id)
+    )
+`);
+
+// forgot password links, we only keep a hash of the link code
+// each one works once and runs out after 30 minutes
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS passwordResets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tokenHash TEXT NOT NULL UNIQUE,
+    expiresAt INTEGER NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    userId INTEGER NOT NULL,
+    FOREIGN KEY (userId) REFERENCES users(id)
+    )
+`);
+
+// the getting started checklist and tips each person has closed, so they only show once
+// kept here and not in the browser because signing out clears the browser storage
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS seenTips (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tip TEXT NOT NULL,
+    userId INTEGER NOT NULL,
+    UNIQUE (tip, userId),
+    FOREIGN KEY (userId) REFERENCES users(id)
+    )
+`);
 
 export default dataBase;

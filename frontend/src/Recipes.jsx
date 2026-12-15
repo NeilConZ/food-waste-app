@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleCheck, Clock, Tag, TrendingDown, TriangleAlert, Users, Utensils } from "lucide-react";
 import Layout from "./Layout";
+import { Tip } from "./GettingStarted";
 import { authorizationHeaders, recipeTag } from "./api";
 import LogoIcon from "./logo-icon.png";
 
@@ -159,6 +160,7 @@ function Recipes() {
 
     return (
         <Layout title={isHousehold ? "Recipe assistant" : "Kitchen assistant"}>
+            <Tip id="recipes">Ideas use the food closest to its date first. Food past its use-by is never suggested.</Tip>
             <div className="chat">
                 <div className="chat-messages">
                     {messages.map((message, index) => (

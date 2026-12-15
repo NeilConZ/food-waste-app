@@ -3,11 +3,12 @@ import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, foodStatus, shortDate, unitPriceText } from "./api";
+import { amountText, authorizationHeaders, daysLeft, foodStatus, shortDate, unitPriceText } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
 import WasteGoal from "./WasteGoal";
+import { SetupChecklist, Tip } from "./GettingStarted";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
@@ -74,9 +75,10 @@ function Household(){
     }
     const monthChange = wasteCost - lastMonthCost;
 
-    // food to use soon
+    // food to use soon, within the days picked in Settings (2 if not picked)
+    const reminderDays = household && household.reminderDays ? household.reminderDays : 2;
     const useSoon = purchases
-        .filter((pack) => pack.quantityLeft > 0 && foodStatus(pack).soon)
+        .filter((pack) => pack.quantityLeft > 0 && pack.useByDate && (foodStatus(pack).soon || daysLeft(pack.useByDate) <= reminderDays))
         .sort((a, b) => a.useByDate.localeCompare(b.useByDate));
 
 
@@ -102,6 +104,9 @@ function Household(){
                 </div>
             </div>
 
+            <SetupChecklist />
+            <Tip id="home">Food that's close to its date shows under Use soon. Threw something away? Use Record waste at the top.</Tip>
+
             {/* figma H1 order: use soon, then the goal and this month's waste next to it */}
             <div className="home-grid">
                 <div>
@@ -112,14 +117,14 @@ function Household(){
                                 <h3>Use soon</h3>
                                 <Link to="/household/myFood" className="text-button"><ArrowRight size={18} /> View all</Link>
                             </div>
-                            {useSoon.length === 0 && <p className="subtext list-empty">Nothing needs eating in the next 2 days.</p>}
+                            {useSoon.length === 0 && <p className="subtext list-empty">Nothing needs eating in the next {reminderDays} {reminderDays === 1 ? "day" : "days"}.</p>}
                             {useSoon.slice(0, 3).map((pack) => <FoodRow key={pack.id} pack={pack} />)}
                         </div>
                     )}
                 </div>
 
                 <div className="home-side">
-                    <WasteGoal />
+                    <div id="waste-goal"><WasteGoal /></div>
 
                     <div className="card">
                         <small>Wasted this month</small>

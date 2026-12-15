@@ -29,6 +29,7 @@ import StaffSettings from "./StaffSettings";
 import More from "./More";
 import RecordDetails from "./RecordDetails";
 import NotFound from "./NotFound";
+import { ForgotPassword, ResetPassword } from "./ForgotPassword";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -126,6 +127,8 @@ function App() {
             {/* sign up and log in are open to everyone */}
             <Route path="/signup" element={<SignUp /> } />
             <Route path="/login" element={< Login/>} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/restaurant/help" element={<PageProtected roles= {["staff", "manager"]}><Help /></PageProtected>} />
             {/* any other address */}
             <Route path="*" element={<NotFound />} />

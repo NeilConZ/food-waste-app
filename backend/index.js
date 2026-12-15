@@ -10,6 +10,8 @@ import bcrypt from "bcryptjs";
 
 import jwt from "jsonwebtoken";
 
+import crypto from "crypto";
+
 import { foodInStock, startMessage, suggestRecipes } from "./recipes.js";
 
 // gets the secret from the env file so it is not on github
@@ -44,10 +46,18 @@ function tokenCheck(req, res, next) {
     // this fails if the token was changed or is more than 8 hours old
     try {
         req.user = jwt.verify(token, secretToken);
-        next();
     } catch {
         return res.status(401).json({ error: 'Your session has expired, please log in again.'});
     }
+
+    // the token lasts 8 hours, so also check the account is still there and still in the same restaurant
+    // this way staff who are removed or deleted lose access straight away
+    const account = dataBase.prepare('SELECT restaurantId FROM users WHERE id = ?').get(req.user.id);
+    if (!account || (account.restaurantId ?? null) !== (req.user.restaurantId ?? null)) {
+        return res.status(401).json({ error: 'You no longer have access to this account, please log in again.'});
+    }
+
+    next();
 }
 
 
@@ -906,6 +916,23 @@ app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
     res.json(staffTeam);
 });
 
+// the manager removes someone who has left
+// they can not log in any more but their old records stay so the figures do not change
+app.delete('/api/team/:id', tokenCheck, onlyManager, (req, res) => {
+    const person = dataBase.prepare('SELECT id, userName, userRole FROM users WHERE id = ? AND restaurantId = ?').get(Number(req.params.id), req.user.restaurantId);
+
+    if (!person) {
+        return res.status(404).json({ error: 'That person is not in your restaurant.' });
+    }
+
+    if (person.userRole !== 'staff') {
+        return res.status(400).json({ error: 'Only staff can be removed.' });
+    }
+
+    dataBase.prepare('UPDATE users SET restaurantId = NULL WHERE id = ?').run(person.id);
+    res.json({ message: `${person.userName} was removed.` });
+});
+
 // SETTINGS
 // the manager can change the restaurant name, type and currency
 app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
@@ -966,7 +993,7 @@ app.post('/api/myRestaurant/newCode', tokenCheck, onlyManager, (req, res) => {
 // the name of the logged in household, number of people and reminder setting
 app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
     const household = dataBase.prepare(
-        'SELECT householdName, householdPeople, useByReminder FROM households WHERE userId = ?'
+        'SELECT householdName, householdPeople, useByReminder, IFNULL(reminderSettings.daysBefore, 2) AS reminderDays FROM households LEFT JOIN reminderSettings ON reminderSettings.userId = households.userId WHERE households.userId = ?'
     ).get(req.user.id);
 
     if (!household) {
@@ -980,6 +1007,8 @@ app.get('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
 // changes the household name, people and the use-by reminder from Settings
 app.put('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
     const { householdName, householdPeople, useByReminder } = req.body;
+    // older pages do not send the days, so keep 2 then
+    const reminderDays = req.body.reminderDays === undefined ? 2 : Number(req.body.reminderDays);
 
     if (!householdName || !householdName.trim()) {
         return res.status(400).json({ error: 'Please enter the name of your household' });
@@ -994,11 +1023,19 @@ app.put('/api/myHousehold', tokenCheck, onlyHousehold, (req, res) => {
         return res.status(400).json({ error: 'Please choose how many people live in your household' });
     }
 
+    if (![1, 2, 3].includes(reminderDays)) {
+        return res.status(400).json({ error: 'Please pick 1, 2 or 3 days before.' });
+    }
+
     dataBase.prepare(
         'UPDATE households SET householdName = ?, householdPeople = ?, useByReminder = ? WHERE userId = ?'
     ).run(householdName.trim(), people, useByReminder ? 1 : 0, req.user.id);
 
-    res.json({ householdName: householdName.trim(), householdPeople: people, useByReminder: useByReminder ? 1 : 0 });
+    dataBase.prepare(
+        'INSERT INTO reminderSettings (daysBefore, userId) VALUES (?,?) ON CONFLICT(userId) DO UPDATE SET daysBefore = excluded.daysBefore'
+    ).run(reminderDays, req.user.id);
+
+    res.json({ householdName: householdName.trim(), householdPeople: people, useByReminder: useByReminder ? 1 : 0, reminderDays });
 });
 
 //WASTE LESS GOAL
@@ -1039,6 +1076,31 @@ app.put('/api/houseGoal', tokenCheck, onlyHousehold, (req, res) => {
     ).run(goalPercent, req.user.id);
 
     res.json({ goalPercent });
+});
+
+//GETTING STARTED
+// the tips and checklist this person has already closed
+app.get('/api/tips', tokenCheck, (req, res) => {
+    const seen = dataBase.prepare('SELECT tip FROM seenTips WHERE userId = ?').all(req.user.id);
+    res.json(seen.map((row) => row.tip));
+});
+
+// closing a tip, or "all" when they skip every tip
+app.post('/api/tips', tokenCheck, (req, res) => {
+    const tip = typeof req.body.tip === 'string' ? req.body.tip.trim() : '';
+
+    if (!/^[a-z-]{1,40}$/.test(tip)) {
+        return res.status(400).json({ error: 'Not a tip.' });
+    }
+
+    dataBase.prepare('INSERT OR IGNORE INTO seenTips (tip, userId) VALUES (?,?)').run(tip, req.user.id);
+    res.json({ tip });
+});
+
+// Replay tips in Help, everything shows again
+app.delete('/api/tips', tokenCheck, (req, res) => {
+    dataBase.prepare('DELETE FROM seenTips WHERE userId = ?').run(req.user.id);
+    res.json({ message: 'Tips will show again.' });
 });
 
 //ACCOUNT
@@ -1085,9 +1147,11 @@ app.put('/api/me/password', tokenCheck, (req, res) => {
     res.json({ message: 'Password changed.' });
 });
 
-// deletes a household account and all of its food and waste
-// restaurants are not deleted here because staff would lose their records too
-app.delete('/api/me', tokenCheck, onlyHousehold, (req, res) => {
+// deletes your account, what happens depends on the type of account
+// household: all of its food and waste goes
+// staff: the account goes but the waste they recorded stays for the manager, under "Former staff"
+// manager: the whole restaurant goes, with its records and the staff accounts
+app.delete('/api/me', tokenCheck, (req, res) => {
     const user = dataBase.prepare('SELECT hashPassword FROM users WHERE id = ?').get(req.user.id);
 
     if (!user || !req.body.password || !bcrypt.compareSync(req.body.password, user.hashPassword)) {
@@ -1095,7 +1159,36 @@ app.delete('/api/me', tokenCheck, onlyHousehold, (req, res) => {
     }
 
     const id = req.user.id;
+
+    if (req.user.userRole === 'staff') {
+        // a random password nobody knows, so the old account can never be logged into
+        const lockedPassword = bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 10);
+        dataBase.prepare('DELETE FROM passwordResets WHERE userId = ?').run(id);
+        dataBase.prepare('DELETE FROM seenTips WHERE userId = ?').run(id);
+        dataBase.prepare(
+            "UPDATE users SET userName = 'Former staff', userEmail = ?, hashPassword = ?, restaurantId = NULL, workArea = NULL WHERE id = ?"
+        ).run(`deleted-${id}@cashcrumb.invalid`, lockedPassword, id);
+        return res.json({ message: 'Account deleted.' });
+    }
+
+    if (req.user.userRole === 'manager') {
+        const restaurantId = req.user.restaurantId;
+        dataBase.prepare('DELETE FROM wasteRecords WHERE restaurantId = ?').run(restaurantId);
+        dataBase.prepare('DELETE FROM foodPurchases WHERE restaurantId = ?').run(restaurantId);
+        dataBase.prepare('DELETE FROM foodItems WHERE restaurantId = ?').run(restaurantId);
+        dataBase.prepare('DELETE FROM teamGoals WHERE restaurantId = ?').run(restaurantId);
+        dataBase.prepare('DELETE FROM restaurantMenus WHERE restaurantId = ?').run(restaurantId);
+        dataBase.prepare('DELETE FROM passwordResets WHERE userId IN (SELECT id FROM users WHERE restaurantId = ?)').run(restaurantId);
+        dataBase.prepare('DELETE FROM seenTips WHERE userId IN (SELECT id FROM users WHERE restaurantId = ?)').run(restaurantId);
+        dataBase.prepare('DELETE FROM users WHERE restaurantId = ?').run(restaurantId);
+        dataBase.prepare('DELETE FROM restaurants WHERE id = ?').run(restaurantId);
+        return res.json({ message: 'Account deleted.' });
+    }
+
     dataBase.prepare('DELETE FROM houseWasteRecords WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM reminderSettings WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM passwordResets WHERE userId = ?').run(id);
+    dataBase.prepare('DELETE FROM seenTips WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM houseFoodPurchases WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM houseFoodItems WHERE userId = ?').run(id);
     dataBase.prepare('DELETE FROM houseGoals WHERE userId = ?').run(id);
@@ -1168,6 +1261,70 @@ app.post('/api/recipes', tokenCheck, onlyHouseholdOrManager, async (req, res) =>
 // wrong log in tries for each email, kept in memory so a restart clears them
 const failedLogins = new Map();
 
+// FORGOT PASSWORD
+// makes a link that works once and runs out after 30 minutes
+// the answer is the same if the email is not used, so people can not check which emails have accounts
+app.post('/api/forgotPassword', (req, res) => {
+    const userEmail = String(req.body.userEmail || '').trim();
+
+    if (!userEmail) {
+        return res.status(400).json({ error: 'Please enter your email address.' });
+    }
+
+    const answer = { message: 'If there is an account with that email, a reset link has been sent. It works once and runs out in 30 minutes.' };
+    const user = dataBase.prepare('SELECT id FROM users WHERE userEmail = ?').get(userEmail);
+
+    if (user) {
+        const code = crypto.randomBytes(32).toString('hex');
+        const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+
+        // asking again stops the older links working
+        dataBase.prepare('UPDATE passwordResets SET used = 1 WHERE userId = ? AND used = 0').run(user.id);
+        dataBase.prepare('INSERT INTO passwordResets (tokenHash, expiresAt, userId) VALUES (?,?,?)').run(codeHash, Date.now() + 30 * 60000, user.id);
+
+        const link = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?code=${code}`;
+
+        // we have no email service yet, so the link is printed in the backend terminal instead
+        console.log(`Password reset link for ${userEmail}: ${link}`);
+
+        // for the demo the link can be shown on the page, leave this off for real users
+        if (process.env.SHOW_RESET_LINK === 'true') {
+            answer.resetLink = link;
+        }
+    }
+
+    res.json(answer);
+});
+
+// sets the new password from the reset link
+app.post('/api/resetPassword', (req, res) => {
+    const { code, newPassword } = req.body;
+
+    if (!code) {
+        return res.status(400).json({ error: 'This reset link is not valid.' });
+    }
+
+    if (!newPassword || newPassword.length < 8) {
+        return res.status(400).json({ error: 'Password must be atleast 8 characters.' });
+    }
+
+    const codeHash = crypto.createHash('sha256').update(String(code)).digest('hex');
+    const reset = dataBase.prepare('SELECT id, userId, expiresAt, used FROM passwordResets WHERE tokenHash = ?').get(codeHash);
+
+    if (!reset || reset.used === 1 || reset.expiresAt < Date.now()) {
+        return res.status(400).json({ error: 'This reset link has run out or was already used. Please ask for a new one.' });
+    }
+
+    dataBase.prepare('UPDATE users SET hashPassword = ? WHERE id = ?').run(bcrypt.hashSync(newPassword, 10), reset.userId);
+    dataBase.prepare('UPDATE passwordResets SET used = 1 WHERE id = ?').run(reset.id);
+
+    // a new password also clears any lock from wrong tries
+    const user = dataBase.prepare('SELECT userEmail FROM users WHERE id = ?').get(reset.userId);
+    if (user) failedLogins.delete(user.userEmail.toLowerCase());
+
+    res.json({ message: 'Password changed, you can log in now.' });
+});
+
 //LOGIN
 // checks the email and password and if they are right, sends back a token
 // the frontend saves it and sends it with every request after this
@@ -1199,6 +1356,11 @@ app.post('/api/login', (req,res) =>{
 
     // right password, so start counting again
     failedLogins.delete(emailKey);
+
+    // staff the manager removed have no restaurant any more
+    if (user.userRole === 'staff' && !user.restaurantId) {
+        return res.status(403).json({ error: 'You are no longer part of a restaurant. Ask your manager for a new invite link.' });
+    }
 
     //puts restaurant name and currency on top bar
     let restaurant = null;

@@ -1,5 +1,6 @@
 import { Check, Clock, List, Scale, Wallet } from "lucide-react";
 import Layout from "./Layout";
+import { ReplayCard } from "./GettingStarted";
 
 
 // help page for staff on how to log waste properly, it is just text
@@ -49,6 +50,8 @@ function Help() {
                     <p><Check size={16} /> Worked out from the price your manager paid.</p>
                     <p><Check size={16} /> Item not in the list? Ask your manager to add the purchase.</p>
                 </div>
+
+                <ReplayCard />
             </div>
         </Layout>
     );

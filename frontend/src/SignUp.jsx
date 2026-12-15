@@ -1,5 +1,5 @@
-import { useState } from "react";
-import {Link, useNavigate} from "react-router-dom";
+import { useEffect, useState } from "react";
+import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import { House, Store, ChartColumn, ClipboardList, ChevronLeft, CircleAlert, CircleCheck, Check, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
 
@@ -42,6 +42,20 @@ function SignUp() {
 
     const navigate = useNavigate();
 
+    // an invite link from a manager looks like /signup?invite=GF-5362
+    // then the person is staff and the code is already filled in
+    const [searchParams] = useSearchParams();
+    const inviteFromLink = (searchParams.get("invite") || "").trim().toUpperCase();
+    const [invitedTo, setInvitedTo] = useState("");
+
+    useEffect(() => {
+        if (!inviteFromLink) return;
+        fetch(`http://localhost:3001/api/restaurants/${encodeURIComponent(inviteFromLink)}`)
+            .then((result) => result.ok ? result.json() : null)
+            .then((data) => setInvitedTo(data ? data.restaurantName : ""))
+            .catch(() => {});
+    }, [inviteFromLink]);
+
 
     // checks the account details before moving to step 2
     function afterAccount(event) {
@@ -63,6 +77,16 @@ function SignUp() {
         }
 
         setResponse("");
+
+        // invited staff skip picking the account type and role
+        if (invitedTo) {
+            setAccountType("restaurant");
+            setUserRole("staff");
+            inviteCodeCheck(inviteFromLink);
+            setStep("join");
+            return;
+        }
+
         setStep("type");
 
         
@@ -245,7 +269,10 @@ function SignUp() {
                 <form className="login-form" onSubmit={afterAccount} noValidate>
                     <div className="logo"><Logo /></div>
                     <StepBar number={1} label="Account" />
-                    <div className="form-heading"><h1>Create your account</h1></div>
+                    <div className="form-heading">
+                        <h1>Create your account</h1>
+                        {invitedTo && <p className="subtext">You've been invited to join <strong>{invitedTo}</strong> as staff.</p>}
+                    </div>
 
                     {errorBox}
 

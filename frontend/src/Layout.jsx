@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders } from "./api";
@@ -19,6 +19,20 @@ function Layout ({ title, children}) {
     const [householdName, setHouseholdName] = useState(localStorage.getItem("householdName") || "");
     // menuOpen is "top" for the menu under your name, "side" for the one from the side menu initials
     const [menuOpen, setMenuOpen] = useState("");
+
+    const navigate = useNavigate();
+
+    // checks the account is still allowed in, staff who were removed get sent to log in straight away
+    useEffect(() => {
+        fetch("http://localhost:3001/api/me", { headers: authorizationHeaders() })
+            .then((result) => {
+                if (result.status === 401) {
+                    localStorage.clear();
+                    navigate("/login?ended=1", { replace: true });
+                }
+            })
+            .catch(() => {});
+    }, [navigate]);
 
     // the browser tab shows the page name, like "My Food · CashCrumb"
     useEffect(() => {

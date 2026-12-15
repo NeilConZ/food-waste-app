@@ -132,9 +132,17 @@ export function PasswordSheet({ onClose, onDone }) {
     );
 }
 
-// the Account card: change password, sign out and, for households, delete account
-export function AccountCard({ onDelete }) {
+// what happens to your data, shown before you delete the account
+const deleteText = {
+    household: "This permanently removes your household's food and waste records.",
+    staff: "Your account is removed and you can't log in again. The waste you recorded stays in your restaurant's figures, shown as Former staff.",
+    manager: "This permanently removes your restaurant, all of its records and purchases, and your staff's accounts. Export your records first if you need them.",
+};
+
+// the Account card: change password, sign out and delete account
+export function AccountCard() {
     const navigate = useNavigate();
+    const [deleting, setDeleting] = useState(false);
     const [changing, setChanging] = useState(false);
     const [changed, setChanged] = useState(false);
 
@@ -150,10 +158,49 @@ export function AccountCard({ onDelete }) {
             <div className="account-stack">
                 <button type="button" className="button button-outline" onClick={() => { setChanged(false); setChanging(true); }}><Lock size={18} /> Change password</button>
                 <button type="button" className="button button-outline" onClick={logOut}><LogOut size={18} /> Sign out</button>
-                {onDelete && <button type="button" className="delete-button" onClick={onDelete}>Delete account</button>}
+                <button type="button" className="delete-button" onClick={() => setDeleting(true)}>Delete account</button>
             </div>
             {changing && <PasswordSheet onClose={() => setChanging(false)} onDone={() => { setChanging(false); setChanged(true); }} />}
+            {deleting && <DeleteAccount onClose={() => setDeleting(false)} />}
         </div>
+    );
+}
+
+// figma H26, asks for the password because it can not be undone
+function DeleteAccount({ onClose }) {
+    const navigate = useNavigate();
+    const role = localStorage.getItem("userRole") || "household";
+    const [password, setPassword] = useState("");
+    const [response, setResponse] = useState("");
+
+    async function deleteAccount(event) {
+        event.preventDefault();
+        if (password === "") {
+            setResponse("Please enter your password.");
+            return;
+        }
+        const result = await fetch("http://localhost:3001/api/me", {
+            method: "DELETE",
+            headers: authorizationHeaders(),
+            body: JSON.stringify({ password }),
+        });
+        const data = await result.json();
+        if (!result.ok) {
+            setResponse(data.error);
+            return;
+        }
+        localStorage.clear();
+        navigate("/");
+    }
+
+    return (
+        <Sheet title="Delete your account?" onClose={onClose} onSubmit={deleteAccount} response={response} saveText="Delete account" danger>
+            <p className="subtext">{deleteText[role]}</p>
+            <div className="field">
+                <label htmlFor="delete-password">Password</label>
+                <input id="delete-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            </div>
+        </Sheet>
     );
 }
 

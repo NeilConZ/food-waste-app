@@ -30,16 +30,24 @@ async function loadNotes(role) {
     const today = new Date().toISOString().slice(0, 10);
 
     if (role === "household") {
+        // reminders follow Settings: off means only the past use-by warning, and how many days before
+        const household = await getList("myHousehold");
+        const remindersOn = !household || household.useByReminder === 1;
+        const reminderDays = household && household.reminderDays ? household.reminderDays : 2;
         const packs = (await getList("housePurchases")) || [];
         for (const pack of packs.filter((p) => p.quantityLeft > 0 && p.useByDate)) {
             const days = daysLeft(pack.useByDate);
             const to = `/household/myFood/${pack.id}`;
             if (days < 0 && pack.dateType === "Use-by") {
                 notes.push({ id: `past-${pack.id}`, tone: "red", icon: <CircleAlert size={18} />, text: `${pack.foodItem} is past its use-by. Don't eat it, record it as waste.`, to });
+            } else if (!remindersOn) {
+                continue;
             } else if (days === 0) {
                 notes.push({ id: `today-${pack.id}`, tone: "amber", icon: <TriangleAlert size={18} />, text: `${pack.foodItem}: ${pack.dateType === "Use-by" ? "use by" : "best before"} today`, to });
-            } else if (days > 0 && days <= 2) {
-                notes.push({ id: `soon-${pack.id}-${days}`, tone: "amber", icon: <Clock size={18} />, text: `${pack.foodItem}: ${days} ${days === 1 ? "day" : "days"} left`, to });
+            } else if (days > 0 && days <= reminderDays) {
+                // use-by is about safety and best-before is about quality, so they are worded differently
+                const kind = pack.dateType === "Use-by" ? "use by" : "best before";
+                notes.push({ id: `soon-${pack.id}-${days}`, tone: "amber", icon: <Clock size={18} />, text: `${pack.foodItem}: ${kind} in ${days} ${days === 1 ? "day" : "days"}`, to });
             }
         }
         const goal = goalNote(await getList("houseGoal"), "/household");

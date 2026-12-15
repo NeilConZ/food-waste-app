@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CalendarClock, Lock, Wallet, Utensils } from "lucide-react";
 import Layout from "./Layout";
+import { ReplayCard } from "./GettingStarted";
 
 // household help, figma H24, short answers to the common questions
 function HouseHelp() {
@@ -24,6 +25,7 @@ function HouseHelp() {
                     <h3><Utensils size={20} /> Food to use up?</h3>
                     <p className="guide-text">The <Link to="/household/recipes">recipe assistant</Link> suggests meals with the food that needs eating first.</p>
                 </div>
+                <ReplayCard />
             </div>
         </Layout>
     );

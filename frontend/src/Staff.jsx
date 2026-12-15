@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Plus } from "lucide-react";
 import Layout from "./Layout";
+import { Tip } from "./GettingStarted";
 import { authorizationHeaders, moneyFormat, shortDate } from "./api";
 
 
@@ -42,6 +43,7 @@ function Staff() {
     return (
         <Layout title="Home">
             <h1 className="hello keep-title">Hi {firstName}</h1>
+            <Tip id="staff-home">Record waste as soon as it's thrown away, not at the end of your shift. You can fix your own records from today and yesterday.</Tip>
 
             <div className="card card-green">
                 <h2>Threw something away?</h2>

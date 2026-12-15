@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
+import { Tip } from "./GettingStarted";
 import { authorizationHeaders, foodStatus, categories } from "./api";
 import FoodRow from "./FoodRow";
 
@@ -156,6 +157,8 @@ function MyFood() {
                     <p className="subtext">{foodLeft.length} {foodLeft.length === 1 ? "item" : "items"}</p>
                 </div>
             </div>
+
+             <Tip id="my-food">Open a food to mark it as used or record it as waste. Use-by is about safety, best-before is about quality.</Tip>
 
              <button type="button" className="button button-green add-food-button" onClick={() => setAdding(true)}><Plus size={18} /> Add food</button>
             {savedMessage && <div className="found-message"><Check size={18} /> {savedMessage}</div>}

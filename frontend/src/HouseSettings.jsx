@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Check, Pencil } from "lucide-react";
 import Layout from "./Layout";
 import { AccountCard, ProfileCard, Sheet } from "./AccountParts";
@@ -10,7 +9,6 @@ import { authorizationHeaders } from "./api";
 function HouseSettings() {
     const [household, setHousehold] = useState(null);
     const [editingHousehold, setEditingHousehold] = useState(false);
-    const [deleting, setDeleting] = useState(false);
     const [message, setMessage] = useState("");
 
     useEffect(() => {
@@ -41,6 +39,12 @@ function HouseSettings() {
         setMessage(error || (checked ? "Use-by reminders on" : "Use-by reminders off"));
     }
 
+    async function daysChanged(event) {
+        const days = Number(event.target.value);
+        const error = await saveHousehold({ reminderDays: days });
+        setMessage(error || `Reminders ${days} ${days === 1 ? "day" : "days"} before`);
+    }
+
     return (
         <Layout title="Settings">
             <div className="settings-page">
@@ -63,13 +67,23 @@ function HouseSettings() {
                         <h3>Reminders</h3>
                         {message && <p className="found-message"><Check size={18} /> {message}</p>}
                         <label className="checkbox">
-                            <input type="checkbox" checked={household.useByReminder === 1} onChange={reminderChanged} /> 2 days before a use-by date
+                            <input type="checkbox" checked={household.useByReminder === 1} onChange={reminderChanged} /> Remind me before a use-by or best-before date
                         </label>
-                        <p className="subtext">Shows food that needs eating first at the top of your Home page.</p>
+                        {household.useByReminder === 1 && (
+                            <div className="field reminder-days">
+                                <label htmlFor="reminder-days">How early</label>
+                                <select id="reminder-days" value={household.reminderDays || 2} onChange={daysChanged}>
+                                    <option value="1">1 day before</option>
+                                    <option value="2">2 days before</option>
+                                    <option value="3">3 days before</option>
+                                </select>
+                            </div>
+                        )}
+                        <p className="subtext">Food that's due shows at the top of your Home page and in the bell. Food you've used or thrown away doesn't get reminders.</p>
                     </div>
                 )}
 
-                <AccountCard onDelete={() => setDeleting(true)} />
+                <AccountCard />
             </div>
 
             {editingHousehold && (
@@ -83,7 +97,6 @@ function HouseSettings() {
                     }}
                 />
             )}
-            {deleting && <DeleteAccount onClose={() => setDeleting(false)} />}
         </Layout>
     );
 }
@@ -118,43 +131,6 @@ function EditHousehold({ household, onClose, onSave }) {
                     <option value="5">5 people or more</option>
                 </select>
                 <span className="subtext">Recipe ideas are made for this many people.</span>
-            </div>
-        </Sheet>
-    );
-}
-
-// figma H26, asks for the password because it can not be undone
-function DeleteAccount({ onClose }) {
-    const navigate = useNavigate();
-    const [password, setPassword] = useState("");
-    const [response, setResponse] = useState("");
-
-    async function deleteAccount(event) {
-        event.preventDefault();
-        if (password === "") {
-            setResponse("Please enter your password.");
-            return;
-        }
-        const result = await fetch("http://localhost:3001/api/me", {
-            method: "DELETE",
-            headers: authorizationHeaders(),
-            body: JSON.stringify({ password }),
-        });
-        const data = await result.json();
-        if (!result.ok) {
-            setResponse(data.error);
-            return;
-        }
-        localStorage.clear();
-        navigate("/");
-    }
-
-    return (
-        <Sheet title="Delete your account?" onClose={onClose} onSubmit={deleteAccount} response={response} saveText="Delete account" danger>
-            <p className="subtext">This permanently removes your household's food and waste records.</p>
-            <div className="field">
-                <label htmlFor="delete-password">Password</label>
-                <input id="delete-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             </div>
         </Sheet>
     );
