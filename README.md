@@ -61,3 +61,20 @@ If the tables change after a pull, delete `CashCrumb.db`, restart the backend an
 - **Household:** sign up, then choose Household.
 - **Restaurant manager:** sign up, choose Restaurant, then Manager / Owner. You get an invite code (for example TG-4250).
 - **Restaurant staff:** sign up, choose Restaurant, then Staff, and enter the manager's invite code.
+
+## Demo accounts
+
+To get accounts with dummy data for showing the app, start the backend, then in a second terminal:
+
+```
+cd backend
+npm run demo
+```
+
+It makes three accounts, the password for all of them is `CashCrumbDemo1`:
+
+- **Household:** demo.household@cashcrumb.app
+- **Manager:** demo.manager@cashcrumb.app (restaurant "Demo Kitchen")
+- **Staff:** demo.staff@cashcrumb.app
+
+Run it again before a demo to start fresh, the use-by dates are worked out from today.
