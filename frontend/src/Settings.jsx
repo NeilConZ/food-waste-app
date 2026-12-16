@@ -4,7 +4,7 @@ import Layout from "./Layout";
 import { authorizationHeaders, apiUrl } from "./api";
 import { AccountCard, ProfileCard } from "./AccountParts";
 
-// manager settings 
+// manager settings
 function Settings() {
     const [restaurantName, setRestaurantName] = useState("");
     const [restaurantType, setRestaurantType] = useState("Casual dining");
@@ -56,7 +56,7 @@ function Settings() {
         setSaved(true);
     }
 
-    // ask for a new code, the old one stops 
+    // ask for a new code, the old one stops working
     async function newCode() {
         const result = await fetch(`${apiUrl}/api/myRestaurant/newCode`, {
             method: "POST",

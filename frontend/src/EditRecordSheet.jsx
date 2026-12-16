@@ -3,8 +3,6 @@ import InfoTip from "./InfoTip";
 import { Sheet } from "./AccountParts";
 import { authorizationHeaders, moneyFormat, shortDate, apiUrl, restaurantReasons } from "./api";
 
-// the same six reasons as the record waste form, the list is kept in api.js
-
 // Edit record (figma M11 and S11), only the amount and the reason can change
 export function EditRecordSheet({ record, onClose, onSaved, onDelete }) {
     const [foodQuantity, setFoodQuantity] = useState(String(record.foodQuantity));

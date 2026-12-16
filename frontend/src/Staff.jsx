@@ -1,4 +1,3 @@
-//useState allows react to remember changes to the state of "item" which is inputted below
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Plus } from "lucide-react";

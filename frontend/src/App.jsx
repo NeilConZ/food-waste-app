@@ -55,7 +55,6 @@ function PageProtected({ roles, children}) {
     let tokenData;
     try {
         // tokens use - and _ where atob wants + and /, so swap them back first
-        // without this about one login in four failed and went straight back to Log in
         const middle = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
         tokenData = JSON.parse(atob(middle));
     } catch {
@@ -94,7 +93,7 @@ function HomeScreen() {
     );
 }
 
-// this feature enables the correct page to show depending on the URL address from the link clicked.
+// picks the page to show from the address in the browser
 function App() {
     return (
         <Routes>

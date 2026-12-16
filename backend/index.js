@@ -94,9 +94,8 @@ function onlyRestaurant(req,res,next) {
 }
 
 // true if a date like 2026-12-07 is after today
-// you can not throw food away tomorrow
-// the server clock is UK winter time, and in summer the phone is an hour ahead of it
-// so a date one day past the server's today is still allowed, it is already today for the user
+// you can not throw food away in the future
+// tomorrow is still allowed, because the user's day can start before the server's
 function isFutureDate(date) {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     return String(date).slice(0, 10) > tomorrow;
@@ -332,7 +331,7 @@ app.get('/api/waste/trends', tokenCheck, onlyManager, (req, res) => {
     res.json(trends);
 });
 
-// HOUSEHOLDWASTE
+// HOUSEHOLD WASTE
 // same as the restaurant waste route but for a household
 // everything is linked to the user id instead of a restaurant
 app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
@@ -381,7 +380,6 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
     }
 
     // take the food off the packs first, so the cost uses what those packs cost
-    // before, it always used the price of the newest pack, even when the food came from an older one
     const taken = takeFromPacks(foodItem, req.user.id, quantityConverted, packId);
     const unitPrice = priceOfParts(taken, quantityConverted, savedFoodItem.unitPrice);
 
@@ -626,7 +624,7 @@ const restaurantTypes = ['Casual dining', 'Fine dining', 'Cafe', 'Pub', 'Takeawa
 const currencies = ['GBP', 'EUR', 'USD'];
 const workAreas = ['Kitchen', 'Front of house', 'Bar'];
 
-//HOUSEHLODPURCHASES
+// HOUSEHOLD PURCHASES
 // a household buys some food
 app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
     const { foodItem, foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate, dateType, category } = req.body;
@@ -886,7 +884,7 @@ app.get('/api/items',tokenCheck, onlyRestaurant,(req, res) => {
     res.json(items);
 });
 
-//HOUSEHOLFDITEMS
+// HOUSEHOLD ITEMS
 // the same thing for a household
 // stock is what is left in all the packs of that food
 app.get('/api/houseItems',tokenCheck, onlyHousehold, (req, res) => {
@@ -1087,7 +1085,7 @@ app.get('/api/restaurants/:inviteCode', (req, res) => {
     res.json({ restaurantName: restaurant.restaurantName});
 });
 
-//Makes invite code box stay for future reference
+// the manager's restaurant and invite code, so the code can be shown again later
 // uses the restaurant id from the token, so a manager can only ever see their own code
 app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
     const restaurant = dataBase.prepare(
@@ -1102,7 +1100,7 @@ app.get('/api/myRestaurant',tokenCheck, onlyManager, (req, res) => {
 });
 
 //Team
-// everyone who works at the  restaurant, how many records they have logged and when they last logged a record
+// everyone who works at the restaurant, how many records they have logged and when they last logged a record
 app.get('/api/team', tokenCheck, onlyManager, (req, res) => {
     const staffTeam = dataBase.prepare(`
         SELECT

@@ -1,4 +1,3 @@
-//useState allows react to remember changes to the state of "item" which is inputted below
 import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import NoteField from "./NoteField";
@@ -9,7 +8,6 @@ import { amountText, authorizationHeaders, houseReasons, apiUrl, localDay, round
 import Layout from "./Layout";
 
 
-//staff page which allows users to input food waste through form   
 // the household version of the staff page, it logs food the household has thrown away
 function HouseRecordWaste() {
     // "Record as waste" on a food page puts the food and the pack in the address

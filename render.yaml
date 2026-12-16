@@ -15,8 +15,7 @@ services:
       - key: DEMO_SEED_ON_START
         value: "true"
       # no email service yet, the reset link is printed in the Render logs instead
-      # this must stay false on a public site, when it was true anyone could reset any account
-      # just by typing its email address
+      # keep this false on a public site, the link would let anyone reset any account
       - key: SHOW_RESET_LINK
         value: "false"
       - key: APP_URL

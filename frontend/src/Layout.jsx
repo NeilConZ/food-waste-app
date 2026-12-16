@@ -27,7 +27,7 @@ function Layout ({ title, parent, onBack, children}) {
     const navigationType = useNavigationType();
 
     // a new page starts at the top, not where the last page was scrolled to
-    // going back (POP) is left alone so the browser can put you back where you were
+    // going back is left alone so the browser can put you back where you were
     // focus moves to the page so screen readers start reading the new page
     useEffect(() => {
         if (navigationType === "POP") return;
@@ -98,7 +98,7 @@ function Layout ({ title, parent, onBack, children}) {
         return () => window.removeEventListener("namechange", nameChanged);
     }, []);
 
-    // displays initals in the top bar
+    // the initials in the top bar
     const initials = initialsOf(userName);
 
 
@@ -189,7 +189,7 @@ function Layout ({ title, parent, onBack, children}) {
                     <img src={LogoIcon} width="36" alt="" />
                 </Link>
 
-                {/* one button for each link and gets higlighted if you are on that page */}
+                {/* one button for each link and is highlighted when you are on that page */}
                 {/* the first link only lights up on its own page, the others also on the pages under them */}
                 {links.map((link, index) => (
                     <NavLink key={link.to} to={link.to} end={index === 0 || link.phoneOnly} data-tip={link.tip} data-tip-side="right" className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>

@@ -84,7 +84,7 @@ function Purchases() {
 
     }
 
-    // the backend and the checks above both use response, a saved message starts with "Purchase Saved"
+    // true when the last message was a save and not an error, so it shows with a tick and not as an error
     const savedMessage = response.startsWith("Purchase Saved");
 
     return (

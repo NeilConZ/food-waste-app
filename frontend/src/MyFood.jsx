@@ -14,7 +14,6 @@ function MyFood() {
     const [search, setSearch] = useState(new URLSearchParams(window.location.search).get("search") || "");
     const [show, setShow] = useState("all");
 
-    // the Add food form constants
     // the Add food button on Purchases comes here with ?add=1 so the sheet is already open
     const [searchParams] = useSearchParams();
     const [adding, setAdding] = useState(searchParams.get("add") === "1");

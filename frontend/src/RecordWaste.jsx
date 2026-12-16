@@ -1,4 +1,3 @@
-//useState allows react to remember changes to the state of "item" which is inputted below
 import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";

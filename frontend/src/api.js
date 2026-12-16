@@ -11,7 +11,7 @@ export function authorizationHeaders() {
     };
 }
 
-//formats the currenct value to look like a balance
+// writes an amount as money, like £4.50
 export function moneyFormat(amount) {
     const currency = localStorage.getItem("currency") || "GBP";
     return new Intl.NumberFormat("en-GB", {style: "currency", currency: currency}).format(amount);
@@ -26,7 +26,7 @@ export function shortDate(date) {
 
 // a date on this computer's own clock, like 2026-12-16
 // 0 is today, -1 is yesterday and 1 is tomorrow
-// toISOString uses UK winter time all year, so in summer it was a day behind between midnight and 1am
+// it uses this computer's own date, not the server's
 export function localDay(days = 0) {
     const date = new Date();
     date.setDate(date.getDate() + days);
