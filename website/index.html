@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CashCrumb · Make Food Count.</title>
+    <meta name="description" content="CashCrumb shows households and restaurants what food is about to go off, what gets thrown away and what it costs, then helps them waste less." />
+    <meta name="theme-color" content="#0B3D2E" />
+    <meta property="og:title" content="CashCrumb · Make Food Count." />
+    <meta property="og:description" content="Track food, record waste and see what it really costs, at home or in your restaurant." />
+    <meta property="og:image" content="assets/shots/manager-overview-desktop.png" />
+    <link rel="icon" href="assets/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<!-- data-app is the address the buttons open, change it here when the app moves -->
+<body data-app="https://cashcrumb.onrender.com">
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a href="#top" class="brand" aria-label="CashCrumb, back to the top">
+                <img src="assets/logo-light.png" alt="CashCrumb" class="brand-light" height="30" />
+                <img src="assets/logo-dark.png" alt="" class="brand-dark" height="30" />
+            </a>
+            <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <nav id="site-nav" class="site-nav" aria-label="Main">
+                <a href="#try">Try it</a>
+                <a href="#features">Features</a>
+                <a href="#who">Homes &amp; restaurants</a>
+                <a href="#faq">FAQ</a>
+                <a href="/login" class="nav-login" data-app-link>Log in</a>
+                <a href="/signup" class="btn btn-amber btn-small" data-app-link>Get started</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- top of the page with the big title -->
+        <section class="hero" id="top">
+            <svg class="hero-c" viewBox="0 0 600 600" aria-hidden="true">
+                <path d="M470 160 A220 220 0 1 0 470 440" />
+            </svg>
+            <div class="wrap hero-inner">
+                <div class="hero-text">
+                    <h1 class="hero-title">
+                        <span class="line"><span>Make Food</span></span>
+                        <span class="line"><span class="count-word">Count.
+                            <svg class="swash" viewBox="0 0 300 24" aria-hidden="true"><path d="M4 18 C 80 4, 200 4, 296 14" /></svg>
+                        </span></span>
+                    </h1>
+                    <p class="lead hero-fade" style="--d: 0.5s">CashCrumb shows you what's about to go off, what ended up in the bin and what it really cost. Then it helps you waste less next week.</p>
+                    <div class="hero-buttons hero-fade" style="--d: 0.65s">
+                        <a href="/signup" class="btn btn-amber" data-app-link>Get started</a>
+                        <a href="#try" class="btn btn-ghost">Try it here</a>
+                    </div>
+                    <div class="audience hero-fade" style="--d: 0.8s">
+                        <a href="#who" data-tab-target="tab-homes" class="audience-link">
+                            <span class="audience-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z" /><path d="M9 21v-6h6v6" /></svg>
+                            </span>
+                            <span><strong>For households</strong><small>Eat it before it goes off</small></span>
+                            <span class="arrow" aria-hidden="true">→</span>
+                        </a>
+                        <a href="#who" data-tab-target="tab-restaurants" class="audience-link">
+                            <span class="audience-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3" /><path d="M17 21V3c-2.5 1.5-3.5 4-3.5 7.5S15 14 17 14" /></svg>
+                            </span>
+                            <span><strong>For restaurants</strong><small>See what the kitchen bins</small></span>
+                            <span class="arrow" aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="hero-visual" data-parallax>
+                    <figure class="browser browser-hero" data-depth="0.4">
+                        <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <img src="assets/shots/manager-overview-desktop.png" alt="The restaurant Overview with waste cost, totals and last week's summary" width="1440" height="900" />
+                    </figure>
+                    <figure class="phone phone-hero" data-depth="1">
+                        <img src="assets/shots/household-home.png" alt="The household Home screen showing food to use soon" width="390" height="844" />
+                    </figure>
+
+                    <!-- small copy of the Use soon card, the days go down and then the salmon gets frozen -->
+                    <div class="live-card" data-depth="1.6" aria-hidden="true">
+                        <div class="live-head">
+                            <strong>Use soon</strong>
+                            <span class="live-pill"><i></i> Live</span>
+                        </div>
+                        <div class="live-row">
+                            <div><b>Yoghurt</b><small>4 items</small></div>
+                            <span class="chip chip-warn">Use by today</span>
+                        </div>
+                        <div class="live-row" id="live-salmon">
+                            <div><b>Salmon fillets</b><small>2 items</small></div>
+                            <span class="chip chip-soon" id="live-salmon-chip">2 days left</span>
+                        </div>
+                        <div class="live-row">
+                            <div><b>Fresh spinach</b><small>200 g</small></div>
+                            <span class="chip chip-soon">3 days left</span>
+                        </div>
+                        <div class="live-toast" id="live-toast">❄ Salmon is in the freezer</div>
+                    </div>
+
+                    <div class="saved-card" data-depth="2" aria-hidden="true">
+                        <span>Eaten, not binned</span>
+                        <strong>£<span id="saved-number">23.45</span></strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- the amber strip of food that keeps scrolling -->
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+                <span>Yoghurt · use by today</span><b>✳</b>
+                <span>Salmon · 1 day left</span><b>✳</b>
+                <span>Bread · forgotten about</span><b>✳</b>
+                <span>Spinach · went off</span><b>✳</b>
+                <span>Chips · came back on plates</span><b>✳</b>
+                <span>Cheddar · frozen</span><b>✳</b>
+                <span>Burger buns · made too many</span><b>✳</b>
+                <span>Milk · past its date</span><b>✳</b>
+                <span>Yoghurt · use by today</span><b>✳</b>
+                <span>Salmon · 1 day left</span><b>✳</b>
+                <span>Bread · forgotten about</span><b>✳</b>
+                <span>Spinach · went off</span><b>✳</b>
+                <span>Chips · came back on plates</span><b>✳</b>
+                <span>Cheddar · frozen</span><b>✳</b>
+                <span>Burger buns · made too many</span><b>✳</b>
+                <span>Milk · past its date</span><b>✳</b>
+            </div>
+        </div>
+
+        <!-- how much food gets thrown away, numbers from WRAP -->
+        <section class="problem">
+            <div class="wrap problem-inner">
+                <h2 class="reveal">Food waste is money in the bin.<br /><span class="muted-heading">Most people never see how much.</span></h2>
+                <div class="stats">
+                    <div class="stat reveal">
+                        <span class="stat-number"><span data-count="6.4" data-decimals="1">6.4</span></span>
+                        <span class="stat-unit">million tonnes a year</span>
+                        <p>of food and drink thrown away by UK households.</p>
+                    </div>
+                    <div class="stat reveal">
+                        <span class="stat-number"><span data-count="95">95</span><small>kg</small></span>
+                        <span class="stat-unit">per person, every year</span>
+                        <p>That's about 1.8 kg each week, binned at home.</p>
+                        <div class="bin-meter" aria-hidden="true"><i></i></div>
+                    </div>
+                    <div class="stat stat-dark reveal">
+                        <span class="stat-number">£</span>
+                        <span class="stat-unit">on every item</span>
+                        <p>CashCrumb puts a price on everything you throw away, so the waste stops being invisible.</p>
+                    </div>
+                </div>
+                <p class="source">Figures: WRAP, Household Food and Drink Waste in the United Kingdom 2021/22.</p>
+            </div>
+        </section>
+
+        <!-- try it: work out what one bit of waste costs -->
+        <section class="try" id="try">
+            <div class="wrap try-inner">
+                <div class="try-text reveal">
+                    <h2>Try it. What did you throw away?</h2>
+                    <p class="section-lead">This is how recording waste works in the app. Pick a food, how much and why, and see what it cost and what to do next time.</p>
+                    <p class="small-print">Example prices. In the app it uses what you actually paid.</p>
+                </div>
+
+                <form class="try-card reveal" id="try-form" onsubmit="return false">
+                    <fieldset>
+                        <legend>Food</legend>
+                        <div class="choice-row" data-group="food">
+                            <button type="button" class="choice" aria-pressed="true" data-value="spinach">Spinach</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="chicken">Chicken</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="bread">Bread</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="milk">Milk</button>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>How much</legend>
+                        <div class="choice-row" data-group="amount">
+                            <button type="button" class="choice" aria-pressed="false" data-value="1">All of it</button>
+                            <button type="button" class="choice" aria-pressed="true" data-value="0.5">Half</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="0.25">A bit</button>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Why</legend>
+                        <div class="choice-row" data-group="reason">
+                            <button type="button" class="choice" aria-pressed="true" data-value="forgot">Forgot about it</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="cooked">Cooked too much</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="spoiled">Went off</button>
+                            <button type="button" class="choice" aria-pressed="false" data-value="expired">Past its date</button>
+                        </div>
+                    </fieldset>
+
+                    <div class="try-result" aria-live="polite">
+                        <div class="result-cost">
+                            <span>In the bin</span>
+                            <strong id="try-cost">£0.80</strong>
+                            <small id="try-what">100 g of a £1.60 bag of spinach</small>
+                        </div>
+                        <div class="result-lines">
+                            <p><span class="result-icon"><svg viewBox="0 0 24 24"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.6-2.7L7 9.5M11 19h8.2a1.8 1.8 0 0 0 1.6-2.7l-1.2-2M14 16l-3 3 3 3M8.3 13.6 7 9.5 2.9 10.8M9.4 6.4l1.1-1.9a1.8 1.8 0 0 1 3.1 0l3.9 6.8M13.4 11.3h3.6V7.7"/></svg></span><span id="try-bin"><b>Food waste caddy or home compost.</b> Raw peelings and leaves can go on a home compost heap.</span></p>
+                            <p><span class="result-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M15.1 14c.2-1 .7-1.7 1.4-2.5A4.6 4.6 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/></svg></span><span id="try-tip">Keep it at the front of the fridge, or buy a smaller bag.</span></p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- homes and restaurants tabs -->
+        <section class="who" id="who">
+            <div class="wrap">
+                <div class="who-head reveal">
+                    <h2>Made for your kitchen,<br />at home or at work.</h2>
+                    <div class="switch" role="tablist" aria-label="Who it is for">
+                        <span class="switch-pill" aria-hidden="true"></span>
+                        <button type="button" role="tab" id="tab-homes" aria-selected="true" aria-controls="panel-homes">For homes</button>
+                        <button type="button" role="tab" id="tab-restaurants" aria-selected="false" aria-controls="panel-restaurants" tabindex="-1">For restaurants</button>
+                    </div>
+                </div>
+
+                <div class="panel" id="panel-homes" role="tabpanel" aria-labelledby="tab-homes">
+                    <div class="panel-text">
+                        <h3>Eat it before it goes off.</h3>
+                        <ul class="ticks">
+                            <li><strong>Use soon, at the top.</strong> Reminders 1, 2 or 3 days before the date, with use-by and best-before explained properly.</li>
+                            <li><strong>Record waste in seconds.</strong> Pick the food, how much and why. The cost is worked out from what you paid.</li>
+                            <li><strong>A goal you can actually hit.</strong> Aim for 10%, 25% or 50% less than a usual week.</li>
+                            <li><strong>Recipes from what you have.</strong> The recipe assistant uses the food closest to its date first.</li>
+                            <li><strong>Freeze it, don't bin it.</strong> One tap puts food in the freezer and stops the clock.</li>
+                        </ul>
+                        <a href="/signup" class="btn btn-green" data-app-link>Start your household</a>
+                    </div>
+                    <div class="panel-visual">
+                        <figure class="phone phone-tilt-left"><img src="assets/shots/household-food.png" alt="My Food, sorted by the date on the pack" width="390" height="844" loading="lazy" /></figure>
+                        <figure class="phone phone-tilt-right"><img src="assets/shots/household-recipes.png" alt="The recipe assistant with the food that needs using soon" width="390" height="844" loading="lazy" /></figure>
+                    </div>
+                </div>
+
+                <div class="panel" id="panel-restaurants" role="tabpanel" aria-labelledby="tab-restaurants" hidden>
+                    <div class="panel-text">
+                        <h3>Know what your kitchen bins, and why.</h3>
+                        <ul class="ticks">
+                            <li><strong>Staff log waste in seconds.</strong> Quick picks for common items, six clear reasons, grams or kilos.</li>
+                            <li><strong>One overview for the manager.</strong> Waste cost, weekly trends, top reasons and a team goal.</li>
+                            <li><strong>Invite with a link.</strong> New staff join with one link, people who leave are removed in a tap.</li>
+                            <li><strong>Reports for the owner.</strong> Export any range as a spreadsheet or a PDF.</li>
+                            <li><strong>A kitchen assistant.</strong> Deals, specials, staff meals and prep tips that fit what you serve.</li>
+                        </ul>
+                        <a href="/signup" class="btn btn-green" data-app-link>Set up your restaurant</a>
+                    </div>
+                    <div class="panel-visual">
+                        <figure class="phone phone-tilt-left"><img src="assets/shots/staff-record.png" alt="The staff Record waste screen with quick picks" width="390" height="844" loading="lazy" /></figure>
+                        <figure class="phone phone-tilt-right"><img src="assets/shots/manager-insights.png" alt="Manager Insights with ways to waste less" width="390" height="844" loading="lazy" /></figure>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- the features, in boxes of different sizes -->
+        <section class="features" id="features">
+            <div class="wrap">
+                <h2 class="reveal">Not just a log.<br /><span class="muted-heading">Help that changes next week.</span></h2>
+
+                <div class="bento">
+                    <article class="tile tile-freeze reveal">
+                        <div class="tile-text">
+                            <h3>Freeze it</h3>
+                            <p>Food about to go off goes in the freezer with one tap. No reminders while it's frozen, 24 hours once it's out.</p>
+                        </div>
+                        <div class="freeze-demo" aria-hidden="true">
+                            <div class="freeze-item">
+                                <b>Cheddar</b>
+                                <span class="freeze-chip"><i class="flake">❄</i> <em class="freeze-text">Frozen</em></span>
+                            </div>
+                            <div class="frost"></div>
+                        </div>
+                    </article>
+
+                    <article class="tile tile-impact tile-dark reveal">
+                        <h3>Your impact</h3>
+                        <div class="impact-number">£<span data-count="23.45" data-decimals="2">23.45</span></div>
+                        <p>of food eaten instead of binned, plus your waste in meals and against the UK average.</p>
+                    </article>
+
+                    <article class="tile tile-bin reveal">
+                        <h3>Where it goes</h3>
+                        <p>After you record waste it says which bin it belongs in, and what to do with the packaging.</p>
+                        <div class="bins" aria-hidden="true">
+                            <span class="bin bin-food">Food caddy</span>
+                            <span class="bin bin-recycle">Recycling</span>
+                            <span class="bin bin-general">General</span>
+                            <span class="dropping"></span>
+                        </div>
+                    </article>
+
+                    <article class="tile tile-week reveal">
+                        <h3>Weekly summary</h3>
+                        <div class="mini-summary" aria-hidden="true">
+                            <strong>£9.42 wasted last week</strong>
+                            <span class="good">£2.51 less than usual</span>
+                            <span class="streak"><i></i><i></i><i></i> 3 weeks on goal</span>
+                        </div>
+                        <p>Last week against a usual week, what cost the most, and your streak.</p>
+                    </article>
+
+                    <article class="tile tile-tips reveal">
+                        <h3>Ways to waste less</h3>
+                        <p class="quote">"Bread: forgotten 3 times in 4 weeks. Keep it at the front, or buy a smaller loaf."</p>
+                        <p>Tips made from your own records. For kitchens, how much less to prep.</p>
+                    </article>
+
+                    <article class="tile tile-private reveal">
+                        <h3>Private by design</h3>
+                        <p>Only your household or your restaurant sees your data. Passwords are never stored, only scrambled.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- phone screenshots you can scroll through -->
+        <section class="screens" aria-labelledby="screens-title">
+            <div class="wrap screens-head">
+                <div class="reveal">
+                    <h2 id="screens-title">A look inside.</h2>
+                    <p class="section-lead">Real screens from the app, with demo data.</p>
+                </div>
+                <div class="screens-buttons">
+                    <button type="button" class="round-button" data-scroll="-1" aria-label="Previous screens">←</button>
+                    <button type="button" class="round-button" data-scroll="1" aria-label="Next screens">→</button>
+                </div>
+            </div>
+            <div class="screens-row" tabindex="0" aria-label="App screens, scroll sideways">
+                <figure class="screen-card"><div class="phone"><img src="assets/shots/household-frozen.png" alt="A food in the freezer with the blue Frozen banner" width="390" height="844" loading="lazy" /></div><figcaption>Freeze it before the date</figcaption></figure>
+                <figure class="screen-card"><div class="phone"><img src="assets/shots/household-insights.png" alt="Your impact and ways to waste less" width="390" height="844" loading="lazy" /></div><figcaption>Your impact, in plain words</figcaption></figure>
+                <figure class="screen-card"><div class="phone"><img src="assets/shots/household-help-bins.png" alt="The guide to which bin each food goes in" width="390" height="844" loading="lazy" /></div><figcaption>Which bin it goes in</figcaption></figure>
+                <figure class="screen-card"><div class="phone"><img src="assets/shots/manager-overview.png" alt="The restaurant overview on a phone" width="390" height="844" loading="lazy" /></div><figcaption>The kitchen at a glance</figcaption></figure>
+                <figure class="screen-card"><div class="phone"><img src="assets/shots/staff-home.png" alt="The staff home screen" width="390" height="844" loading="lazy" /></div><figcaption>Staff record in seconds</figcaption></figure>
+                <figure class="screen-card"><div class="phone"><img src="assets/shots/household-home.png" alt="The household Home screen" width="390" height="844" loading="lazy" /></div><figcaption>What to eat first</figcaption></figure>
+            </div>
+        </section>
+
+        <!-- how it works in 3 steps -->
+        <section class="how" id="how">
+            <div class="wrap">
+                <h2 class="reveal">Three steps.<br /><span class="muted-heading">About a minute a day.</span></h2>
+                <ol class="steps">
+                    <li class="steps-line" aria-hidden="true"><i id="steps-progress"></i></li>
+                    <li class="step reveal">
+                        <span class="step-number">1</span>
+                        <h3>Add what you buy</h3>
+                        <p>The food, the price and the date on the pack. Restaurants record purchases once and staff pick from the list.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-number">2</span>
+                        <h3>Record what you bin</h3>
+                        <p>How much and why. Forgot about it, cooked too much, went off. It takes seconds.</p>
+                    </li>
+                    <li class="step reveal">
+                        <span class="step-number">3</span>
+                        <h3>See the cost, waste less</h3>
+                        <p>A goal, a weekly summary and tips from your own records show you what to change.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- the manager records page on a laptop -->
+        <section class="showcase">
+            <div class="wrap showcase-inner">
+                <div class="showcase-text reveal">
+                    <h2>Every record, searchable and ready to share.</h2>
+                    <p>Search by food, filter by reason or person, open any record to correct it. Export the month as a spreadsheet or a PDF report for the owner.</p>
+                    <a href="/signup" class="btn btn-amber" data-app-link>Try it with your team</a>
+                </div>
+                <figure class="browser browser-showcase reveal">
+                    <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <img src="assets/shots/manager-records-desktop.png" alt="The manager Records page with search and filters" width="1440" height="900" loading="lazy" />
+                </figure>
+            </div>
+        </section>
+
+        <!-- questions people might ask -->
+        <section class="faq" id="faq">
+            <div class="wrap faq-inner">
+                <h2 class="reveal">Good to know.</h2>
+                <div class="faq-list">
+                    <details class="reveal">
+                        <summary>Do I need to weigh everything?</summary>
+                        <p>No. Count it in items or servings if that's easier. Grams and kilos are there when you want them, and CashCrumb converts between them.</p>
+                    </details>
+                    <details class="reveal">
+                        <summary>What's the difference between use-by and best-before?</summary>
+                        <p>Use-by is about safety: don't eat food after it. Best-before is about quality: it's usually fine for a while after, so check it first. CashCrumb treats them differently and tells you which is which.</p>
+                    </details>
+                    <details class="reveal">
+                        <summary>How is the cost worked out?</summary>
+                        <p>From the price you paid. Throw away half a bag of spinach and CashCrumb counts half of what the bag cost.</p>
+                    </details>
+                    <details class="reveal">
+                        <summary>Who can see my data?</summary>
+                        <p>Only your household, or the people in your restaurant. Staff see their own records, managers see the whole team.</p>
+                    </details>
+                    <details class="reveal">
+                        <summary>Does it work on my phone?</summary>
+                        <p>Yes. It works in the browser on phones, tablets and computers, and the phone version has its own tab bar made for one hand.</p>
+                    </details>
+                    <details class="reveal">
+                        <summary>Can staff join without me setting up accounts?</summary>
+                        <p>Yes. Send them the invite link from the Team page. They pick where they work and they're in.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- last bit asking people to sign up -->
+        <section class="final">
+            <svg class="final-c" viewBox="0 0 600 600" aria-hidden="true">
+                <path d="M470 160 A220 220 0 1 0 470 440" />
+            </svg>
+            <div class="wrap final-inner reveal">
+                <img src="assets/logo-icon.png" alt="" width="84" class="final-mark" />
+                <h2>Start making food count.</h2>
+                <p>Set up your household or your restaurant in a couple of minutes.</p>
+                <div class="hero-buttons hero-buttons-center">
+                    <a href="/signup" class="btn btn-amber" data-app-link>Get started</a>
+                    <a href="/login" class="btn btn-ghost" data-app-link>Log in</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <div>
+                <img src="assets/logo-light.png" alt="CashCrumb" height="28" />
+                <p>Make Food Count.</p>
+            </div>
+            <nav aria-label="Footer">
+                <a href="#try">Try it</a>
+                <a href="#features">Features</a>
+                <a href="#who">Homes &amp; restaurants</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+            <p class="copyright">© 2026 CashCrumb</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
