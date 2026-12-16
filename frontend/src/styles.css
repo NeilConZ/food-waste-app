@@ -3461,7 +3461,7 @@ button.export-format {
   flex-shrink: 0;
 }
 
-/* ===== UX PASS: navigation, touch and installed app (PWA) ===== */
+/* back button, crumbs, bigger taps and room for the notch when it is installed */
 
 /* the logo in the side menu goes home */
 .sidebar-logo {

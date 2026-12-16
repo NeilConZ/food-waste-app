@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, Cell } from "recharts";
-import { Leaf, Lightbulb, ShoppingBasket, TrendingDown, TrendingUp } from "lucide-react";
+import { Lightbulb, TrendingDown, TrendingUp } from "lucide-react";
 import { householdTips, weighedKg, gramsPerMeal, ukKgPerPersonWeek } from "./wasteTips";
 import { authorizationHeaders, apiUrl, localDay } from "./api";
 import Layout from "./Layout";
@@ -176,7 +176,7 @@ function HouseAnalytics() {
             {/* extra, not in the figma: what your waste means and how much you saved */}
             {usedValue > 0 && (
                 <div className="card impact-card">
-                    <h3><Leaf size={20} /> Your impact</h3>
+                    <h3>Your impact</h3>
                     <div className="impact-grid">
                         {eatenValue > 0 && (
                             <div data-tip="Food you took out of your packs that wasn't recorded as waste">
@@ -206,7 +206,7 @@ function HouseAnalytics() {
             {/* extra: tips from your own records, the food that keeps getting thrown away */}
             {buyLessTips.length > 0 && (
                 <div className="card">
-                    <h3><ShoppingBasket size={20} /> Ways to waste less</h3>
+                    <h3>Ways to waste less</h3>
                     <ul className="buy-less-list">
                         {buyLessTips.map((item) => <li key={item.food}>{item.text}</li>)}
                     </ul>
