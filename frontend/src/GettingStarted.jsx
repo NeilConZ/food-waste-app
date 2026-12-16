@@ -73,6 +73,8 @@ export function SetupChecklist() {
     const [hidden, setHidden] = useState(true);
 
     useEffect(() => {
+        // with no internet the steps cannot load, so it would wrongly say 0 done
+        if (!navigator.onLine) return;
         let stillHere = true;
         Promise.all([loadSeen(), loadSteps(role)]).then(([seen, loaded]) => {
             if (!stillHere) return;

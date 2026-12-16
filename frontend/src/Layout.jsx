@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { ChevronLeft, House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
+import { ChevronLeft, House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal, WifiOff} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
 import { authorizationHeaders, apiUrl, initialsOf } from "./api";
 import AccountMenu from "./AccountMenu";
@@ -21,6 +21,19 @@ function Layout ({ title, parent, onBack, children}) {
     const [householdName, setHouseholdName] = useState(localStorage.getItem("householdName") || "");
     // menuOpen is "top" for the menu under your name, "side" for the one from the side menu initials
     const [menuOpen, setMenuOpen] = useState("");
+    // the installed app can open with no internet, so say so instead of every page showing errors
+    const [offline, setOffline] = useState(!navigator.onLine);
+
+    useEffect(() => {
+        const goneOffline = () => setOffline(true);
+        const backOnline = () => setOffline(false);
+        window.addEventListener("offline", goneOffline);
+        window.addEventListener("online", backOnline);
+        return () => {
+            window.removeEventListener("offline", goneOffline);
+            window.removeEventListener("online", backOnline);
+        };
+    }, []);
 
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -249,7 +262,14 @@ function Layout ({ title, parent, onBack, children}) {
                 </header>
 
                 {/* page goes here */}
-                <main className="page" id="page" tabIndex={-1}>{children}</main>
+                <main className="page" id="page" tabIndex={-1}>
+                    {offline && (
+                        <div className="offline-note" role="status">
+                            <WifiOff size={18} /> You're offline. Your food and records will load again when you're back online, and nothing can be saved until then.
+                        </div>
+                    )}
+                    {children}
+                </main>
                 <Tooltips />
             </div>
         </div>

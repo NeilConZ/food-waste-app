@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpen, ChevronRight, CircleHelp, LogOut, ShoppingCart, SlidersHorizontal, Sparkles, Trash2, Users } from "lucide-react";
 import Layout from "./Layout";
+import InstallApp from "./InstallApp";
 
 // the More page from figma H18 and M10, the phone tab bar only has room for 5 tabs
 // so everything else is listed here
@@ -44,6 +45,7 @@ function More() {
                     <ChevronRight size={18} className="row-chevron" />
                 </button>
             </div>
+            <InstallApp />
         </Layout>
     );
 }

@@ -30,6 +30,7 @@ import More from "./More";
 import RecordDetails from "./RecordDetails";
 import NotFound from "./NotFound";
 import { ForgotPassword, ResetPassword } from "./ForgotPassword";
+import InstallApp from "./InstallApp";
 
 // the page each type of account should go to if they open a page that is not for them
 function homePage(userRole) {
@@ -87,6 +88,7 @@ function HomeScreen() {
                     <Link to="/signup" className="button button-white">Create account</Link>
                     <Link to="/login" className="button button-text">Log in</Link>
                 </div>
+                <InstallApp light />
             </div>
             <div className="home-logo"><img src={LogoIcon} width="260" alt = "" /></div>
         </div>

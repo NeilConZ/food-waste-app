@@ -3709,3 +3709,91 @@ input {
     min-height: 44px;
   }
 }
+
+/* welcome screen on phones, it was 100vh which is taller than the screen when the browser bar shows */
+/* so it scrolled a bit and the cream page showed under the green, now it fits the real screen */
+html:has(.home),
+body:has(.home) {
+  background: var(--green);
+}
+@media (max-width: 768px) {
+  .home {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(32px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .home-content {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* install button, on the welcome screen and the More page */
+.install-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 16px auto 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.install-app,
+.install-app-link {
+  flex-direction: row;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-app-light {
+  color: rgba(248, 247, 242, 0.82);
+}
+.install-app:hover,
+.install-app-link:hover {
+  text-decoration: underline;
+}
+.install-steps {
+  margin: 0;
+  font-weight: 400;
+  text-align: center;
+}
+.install-steps svg {
+  vertical-align: -2px;
+}
+/* on the welcome screen the install link sits under log in */
+.home .install-app {
+  margin-top: 0;
+}
+
+/* shown at the top of every page when the phone has no internet */
+.offline-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff0d6;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.offline-note svg {
+  flex-shrink: 0;
+}
