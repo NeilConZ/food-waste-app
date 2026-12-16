@@ -14,6 +14,10 @@ import crypto from "crypto";
 
 import { spawn } from "child_process";
 
+import { existsSync } from "fs";
+
+import { fileURLToPath } from "url";
+
 import { foodInStock, startMessage, suggestRecipes } from "./recipes.js";
 
 // gets the secret from the env file so it is not on github
@@ -1551,7 +1555,7 @@ app.post('/api/forgotPassword', (req, res) => {
         dataBase.prepare('UPDATE passwordResets SET used = 1 WHERE userId = ? AND used = 0').run(user.id);
         dataBase.prepare('INSERT INTO passwordResets (tokenHash, expiresAt, userId) VALUES (?,?,?)').run(codeHash, Date.now() + 30 * 60000, user.id);
 
-        const link = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?code=${code}`;
+        const link = `${process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173'}/reset-password?code=${code}`;
 
         // we have no email service yet, so the link is printed in the backend terminal instead
         console.log(`Password reset link for ${userEmail}: ${link}`);
@@ -1648,6 +1652,17 @@ app.post('/api/login', (req,res) =>{
     res.json({ token, userName: user.userName, userRole: user.userRole, restaurantId: user.restaurantId, workArea: user.workArea, restaurantName: restaurant ? restaurant.restaurantName : null, currency: restaurant ? restaurant.currency : null });
 
 });
+
+// when hosted the app pages are built into frontend/dist and this server sends them too
+// so the whole app is on one link, on a laptop the folder is not there and vite does it
+const builtApp = fileURLToPath(new URL('../frontend/dist/', import.meta.url));
+if (existsSync(builtApp)) {
+    app.use(express.static(builtApp));
+    // any page that is not an api call gets the app, react then shows the right page
+    app.get(/^\/(?!api\/).*/, (req, res) => {
+        res.sendFile('index.html', { root: builtApp });
+    });
+}
 
 // the host picks the port, on a laptop it is 3001
 const port = process.env.PORT || 3001;

@@ -1,6 +1,7 @@
 // where the backend is, on your laptop it is localhost:3001
 // the hosted version sets VITE_API_URL to the online backend
-export const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3001";
+// on the laptop the server is on 3001, when hosted the same site sends the app and the api
+export const apiUrl = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:3001" : "");
 
 // every request to a protected route uses this
 // it adds the saved login token so the backend knows who is asking

@@ -1,14 +1,17 @@
-# settings for hosting the backend on Render, the frontend is on Vercel
+# settings for hosting on Render, one service sends both the app pages and the api
 services:
   - type: web
-    name: cashcrumb-api
+    name: cashcrumb
     runtime: node
     plan: free
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    # builds the react app first, then installs the server
+    buildCommand: cd frontend && npm install && npm run build && cd ../backend && npm install
+    startCommand: cd backend && npm start
     healthCheckPath: /api/health
     envVars:
+      # node 22 has the sqlite the database uses
+      - key: NODE_VERSION
+        value: "22"
       - key: JWT_SECRET
         generateValue: true
       # the free plan wipes the database on restart, so the demo accounts are made again
@@ -18,8 +21,6 @@ services:
       # keep this false on a public site, the link would let anyone reset any account
       - key: SHOW_RESET_LINK
         value: "false"
-      - key: APP_URL
-        value: https://cashcrumb-demo.vercel.app
       - key: AI_PROVIDER
         value: groq
       # typed in on Render, never put the key in this file
