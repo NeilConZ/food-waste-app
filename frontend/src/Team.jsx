@@ -1,13 +1,8 @@
 import { useState, useEffect } from "react";
 import Layout from "./Layout";
-import { authorizationHeaders, shortDate, apiUrl } from "./api";
+import { authorizationHeaders, shortDate, apiUrl, initialsOf } from "./api";
 import { Sheet } from "./AccountParts";
 import { Check, Link2, UserMinus } from "lucide-react";
-
-// shows the first letters of the users name
-function initialsOf(name) {
-    return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
-}
 
 // "5 records · last 6 Dec" or "No records yet"
 function recordsText(person) {

@@ -154,3 +154,9 @@ export const restaurantBin = {
     bin: "Food waste bin",
     tip: "Keep food waste out of general waste. Businesses in England must separate it for collection. Rinse tins, bottles and tubs and put them in dry recycling.",
 };
+
+// the first letters of a name, like MP for Maya Patel
+// used for the round avatars next to names
+export function initialsOf(name) {
+    return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+}

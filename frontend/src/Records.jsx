@@ -5,12 +5,7 @@ import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
 import ExportRecords from "./ExportRecords";
 import { Sheet } from "./AccountParts";
-import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate, apiUrl } from "./api";
-
-// shows the first letters of the users name
-function initialsOf(name) {
-    return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
-}
+import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate, apiUrl, initialsOf } from "./api";
 
 // manager page with every waste record in the restaurant, figma M2
 // search by food, filter by reason or person, tap a record to see it

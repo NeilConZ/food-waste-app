@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat, shortDate, apiUrl, localDay } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl, localDay, initialsOf } from "./api";
 import WasteGoal from "./WasteGoal";
 import { SetupChecklist, Tip } from "./GettingStarted";
 import WeeklySummary from "./WeeklySummary";
@@ -16,11 +16,6 @@ const periods = [
 ];
 
 
-
-//shows initals next to records
-function initialsOf(name) {
-    return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
-}
 
 
 // waste record cost

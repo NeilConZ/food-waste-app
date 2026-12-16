@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ChevronLeft, House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
-import { authorizationHeaders, apiUrl } from "./api";
+import { authorizationHeaders, apiUrl, initialsOf } from "./api";
 import AccountMenu from "./AccountMenu";
 import Notifications from "./Notifications";
 import Tooltips from "./Tooltips";
@@ -99,7 +99,7 @@ function Layout ({ title, parent, onBack, children}) {
     }, []);
 
     // displays initals in the top bar
-    const initials = userName.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+    const initials = initialsOf(userName);
 
 
     // different links for each account type.

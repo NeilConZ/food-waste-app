@@ -1,12 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CircleAlert, Lock, LogOut, Pencil, X } from "lucide-react";
-import { authorizationHeaders, apiUrl } from "./api";
-
-// the first letters of a name, like MA for Mouad AIT MOULOUD
-function initialsOf(name) {
-    return (name || "").split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
-}
+import { authorizationHeaders, apiUrl, initialsOf } from "./api";
 
 // the Profile card from figma H17 and S10: avatar, name, a line under it and Edit profile
 export function ProfileCard({ subtitle }) {
