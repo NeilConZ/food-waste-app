@@ -136,7 +136,7 @@ function HouseWaste() {
                         <h3>{month.name.endsWith(thisYear) ? month.name.replace(` ${thisYear}`, "") : month.name}</h3>
                     </div>
                     {month.records.map((record) => (
-                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }} data-tip={`${roundAmount(record.foodQuantity)} ${record.foodUnit} × ${unitPriceText(record.unitPrice, 1, record.foodUnit)}. Click to edit or delete.`}>
+                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }} data-tip={`${amountText(record.foodQuantity, record.foodUnit)} × ${unitPriceText(record.unitPrice, 1, record.foodUnit)}. Click to edit or delete.`}>
                             <div className="row-main">
                                 <span className="lead-icon"><Trash2 size={18} /></span>
                                 <div>
