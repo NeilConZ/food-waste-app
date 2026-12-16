@@ -637,6 +637,11 @@ const categories = ['Fruit & veg', 'Dairy & eggs', 'Meat & fish', 'Bakery', 'Cup
 // the household waste reasons from the design, restaurants have their own list
 const houseReasons = ['Forgot about it', 'Cooked too much', 'Spoiled', 'Expired'];
 
+// the choices on the sign up page, Settings uses the same lists
+const restaurantTypes = ['Casual dining', 'Fine dining', 'Cafe', 'Pub', 'Takeaway'];
+const currencies = ['GBP', 'EUR', 'USD'];
+const workAreas = ['Kitchen', 'Front of house', 'Bar'];
+
 //HOUSEHLODPURCHASES
 // a household buys some food
 app.post('/api/housePurchases', tokenCheck, onlyHousehold,(req, res) => {
@@ -946,7 +951,7 @@ app.post('/api/signup', (req,res) =>{
 
     }
 
-    if (userPassword.length <8){
+    if (typeof userPassword !== 'string' || userPassword.length <8){
         return res.status(400).json({ error: 'Password must be atleast 8 characters.'});
     }
 
@@ -959,6 +964,43 @@ app.post('/api/signup', (req,res) =>{
     } else {
         return res.status(400).json({ error: 'Please choose a valid account type'});
         
+    }
+
+    // check everything before anything is saved
+    // the sign up page only lets you pick from lists, but someone could send anything straight to the backend
+    if (typeof userName !== 'string' || !userName.trim() || userName.trim().length > 60) {
+        return res.status(400).json({ error: 'Please enter your name, 60 characters or less.' });
+    }
+
+    // something@something.something with no spaces
+    if (typeof userEmail !== 'string' || userEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail.trim())) {
+        return res.status(400).json({ error: 'Please enter a real email address.' });
+    }
+
+    if (accountRole === 'household') {
+        if (typeof householdName !== 'string' || !householdName.trim() || householdName.trim().length > 60) {
+            return res.status(400).json({ error: 'Please enter the name of your household, 60 characters or less.' });
+        }
+
+        // the same 1 to 5 as Settings, 5 means 5 or more
+        const people = Number(householdPeople);
+        if (!Number.isInteger(people) || people < 1 || people > 5) {
+            return res.status(400).json({ error: 'Please choose how many people live in your household.' });
+        }
+    }
+
+    if (accountRole === 'manager') {
+        if (typeof restaurantName !== 'string' || !restaurantName.trim() || restaurantName.trim().length > 60) {
+            return res.status(400).json({ error: 'Please enter your restaurant name, 60 characters or less.' });
+        }
+
+        if (!restaurantTypes.includes(restaurantType) || !currencies.includes(currency)) {
+            return res.status(400).json({ error: 'Please choose a type and currency from the list.' });
+        }
+    }
+
+    if (accountRole === 'staff' && !workAreas.includes(workArea)) {
+        return res.status(400).json({ error: 'Please choose where you work from the list.' });
     }
 
     const userExists = dataBase.prepare('SELECT id, userRole, restaurantId, hashPassword FROM users WHERE userEmail = ?').get(userEmail);
@@ -1133,8 +1175,6 @@ app.put('/api/myRestaurant', tokenCheck, onlyManager, (req, res) => {
     }
 
     // only allow the same choices as the sign up page
-    const restaurantTypes = ['Casual dining', 'Fine dining', 'Cafe', 'Pub', 'Takeaway'];
-    const currencies = ['GBP', 'EUR', 'USD'];
     if (!restaurantTypes.includes(restaurantType) || !currencies.includes(currency)) {
         return res.status(400).json({ error: 'Please choose a type and currency from the list' });
     }

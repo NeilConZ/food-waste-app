@@ -283,7 +283,7 @@ function SignUp() {
 
                     <div className="field">
                         <label htmlFor="signup-name">Full name</label>
-                        <input id="signup-name" value={userName} onChange={(event) => setUserName(event.target.value)} />
+                        <input id="signup-name" maxLength={60} value={userName} onChange={(event) => setUserName(event.target.value)} />
                     </div>
 
                     <div className="field">
@@ -388,7 +388,7 @@ function SignUp() {
 
                      <div className="field">
                         <label htmlFor="signup-household">Household name</label>
-                        <input id="signup-household" value={householdName} placeholder="e.g. The Watsons" onChange={(event) => setHouseholdName(event.target.value)} />
+                        <input id="signup-household" maxLength={60} value={householdName} placeholder="e.g. The Watsons" onChange={(event) => setHouseholdName(event.target.value)} />
                     </div>
 
                     <div className="field">
@@ -425,7 +425,7 @@ function SignUp() {
 
                     <div className="field">
                         <label htmlFor="signup-restaurant">Restaurant name</label>
-                        <input id="signup-restaurant" value={restaurantName} placeholder="e.g. The Green Fork" onChange={(event) => setRestaurantName(event.target.value)} />
+                        <input id="signup-restaurant" maxLength={60} value={restaurantName} placeholder="e.g. The Green Fork" onChange={(event) => setRestaurantName(event.target.value)} />
                     </div>
 
                     <div className="field">
