@@ -26,3 +26,11 @@ services:
       # typed in on Render, never put the key in this file
       - key: GROQ_API_KEY
         sync: false
+
+  # the advertising website, plain html so there is nothing to build
+  # static sites on the free plan do not go to sleep
+  - type: web
+    name: cashcrumb-site
+    runtime: static
+    buildCommand: echo "nothing to build"
+    staticPublishPath: website
