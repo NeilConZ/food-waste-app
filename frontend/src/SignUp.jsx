@@ -1,7 +1,8 @@
-import { useState } from "react";
-import {Link, useNavigate} from "react-router-dom";
+import { useEffect, useState } from "react";
+import {Link, useNavigate, useSearchParams} from "react-router-dom";
 import { House, Store, ChartColumn, ClipboardList, ChevronLeft, CircleAlert, CircleCheck, Check, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
+import { apiUrl } from "./api";
 
 // sign up is split into steps on one page and step decides which screen is showing
 // first the account, then the account type, then the details for that type
@@ -42,6 +43,20 @@ function SignUp() {
 
     const navigate = useNavigate();
 
+    // an invite link from a manager looks like /signup?invite=GF-5362
+    // then the person is staff and the code is already filled in
+    const [searchParams] = useSearchParams();
+    const inviteFromLink = (searchParams.get("invite") || "").trim().toUpperCase();
+    const [invitedTo, setInvitedTo] = useState("");
+
+    useEffect(() => {
+        if (!inviteFromLink) return;
+        fetch(`${apiUrl}/api/restaurants/${encodeURIComponent(inviteFromLink)}`)
+            .then((result) => result.ok ? result.json() : null)
+            .then((data) => setInvitedTo(data ? data.restaurantName : ""))
+            .catch(() => {});
+    }, [inviteFromLink]);
+
 
     // checks the account details before moving to step 2
     function afterAccount(event) {
@@ -63,6 +78,16 @@ function SignUp() {
         }
 
         setResponse("");
+
+        // invited staff skip picking the account type and role
+        if (invitedTo) {
+            setAccountType("restaurant");
+            setUserRole("staff");
+            inviteCodeCheck(inviteFromLink);
+            setStep("join");
+            return;
+        }
+
         setStep("type");
 
         
@@ -98,7 +123,7 @@ function SignUp() {
             return;
         }
 
-        const result = await fetch(`http://localhost:3001/api/restaurants/${code.trim()}`);
+        const result = await fetch(`${apiUrl}/api/restaurants/${code.trim()}`);
 
         if (result.ok) {
             const data = await result.json();
@@ -129,7 +154,7 @@ function SignUp() {
         }
 
         // send everything, the backend only uses what it needs for this type of account
-        const result = await fetch("http://localhost:3001/api/signup", {
+        const result = await fetch(`${apiUrl}/api/signup`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -177,7 +202,7 @@ function SignUp() {
     // the Go to Overview button logs the new manager in straight away
     // so they do not have to type their details again
     async function viewOverview() {
-        const result = await fetch("http://localhost:3001/api/login", {
+        const result = await fetch(`${apiUrl}/api/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ userEmail: userEmail.trim(), userPassword }),
@@ -234,7 +259,7 @@ function SignUp() {
         <div className="login">
             <div className="login-panel">
 
-                <div className="logo"><Logo light /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo light /></Link>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
             </div>
@@ -243,9 +268,12 @@ function SignUp() {
             {/* step 1, name, email, password and terms */}
             {step === "account" && (
                 <form className="login-form" onSubmit={afterAccount} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={1} label="Account" />
-                    <div className="form-heading"><h1>Create your account</h1></div>
+                    <div className="form-heading">
+                        <h1>Create your account</h1>
+                        {invitedTo && <p className="subtext">You've been invited to join <strong>{invitedTo}</strong> as staff.</p>}
+                    </div>
 
                     {errorBox}
 
@@ -285,7 +313,7 @@ function SignUp() {
             {/* step 2, household or restaurant */}
             {step === "type" && (
                 <div className="login-form">
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={2} label="Account type" />
                     <div className="form-heading"><h1>How will you use CashCrumb?</h1></div>
 
@@ -317,7 +345,7 @@ function SignUp() {
             {/* step 2 for restaurants, manager or staff */}
             {step === "role" && (
                 <div className="login-form">
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={2} label="Your role" />
                     <div className="form-heading"><h1>What's your role?</h1></div>
 
@@ -348,7 +376,7 @@ function SignUp() {
             {/* step 3 for households, household details */}
             {step === "household" && (
                 <form className="login-form" onSubmit={accountCreation} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={3} label="Household" />
                     <div className="form-heading"><h1>Your household</h1></div>
 
@@ -385,7 +413,7 @@ function SignUp() {
             {/* step 3 for managers, set up the restaurant */}
             {step === "restaurant" && (
                 <form className="login-form" onSubmit={accountCreation} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={3} label="Restaurant" />
                     <div className="form-heading"><h1>Your restaurant</h1></div>
 
@@ -426,7 +454,7 @@ function SignUp() {
             {/* step 3 for staff, join with an invite code */}
             {step === "join" && (
                 <form className="login-form" onSubmit={accountCreation} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <StepBar number={3} label="Join" />
                     <div className="form-heading">
                         <h1>Join your restaurant</h1>
@@ -462,7 +490,7 @@ function SignUp() {
             {/* the manager is done, show their new invite code */}
             {step === "ready" && (
                 <div className="login-form">
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <span className="ready-icon"><CircleCheck size={30} /></span>
                     <div className="form-heading">
                         <h1>{restaurantName} is ready</h1>

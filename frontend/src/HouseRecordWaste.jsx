@@ -1,9 +1,11 @@
 //useState allows react to remember changes to the state of "item" which is inputted below
 import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
+import NoteField from "./NoteField";
+import BinTip from "./BinTip";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
-import { amountText, authorizationHeaders, houseReasons } from "./api";
+import { amountText, authorizationHeaders, houseReasons, apiUrl } from "./api";
 import Layout from "./Layout";
 
 
@@ -21,6 +23,7 @@ function HouseRecordWaste() {
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
     const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [note, setNote] = useState("");
     const [changingDate, setChangingDate] = useState(false);
     const [response, setResponse] = useState("");
     const [foodItems, setFoodItems] = useState([]);
@@ -32,7 +35,7 @@ function HouseRecordWaste() {
 
     // gets the items this household has bought and how much is left, for the dropdown
     function loadFoodItems() {
-        fetch('http://localhost:3001/api/houseItems', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/houseItems`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
@@ -45,7 +48,7 @@ function HouseRecordWaste() {
     // the pack from the food page, used for the All and Half buttons
     useEffect(() => {
         if (!packId) return;
-        fetch(`http://localhost:3001/api/housePurchases/${packId}`, {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/housePurchases/${packId}`, {headers: authorizationHeaders()})
         .then((result) => result.ok ? result.json() : null)
         .then((data) => setPack(data));
     }, [packId]);
@@ -117,10 +120,10 @@ function HouseRecordWaste() {
             return;
         }
 
-        const result = await fetch ('http://localhost:3001/api/houseWaste', {
+        const result = await fetch (`${apiUrl}/api/houseWaste`, {
             method: 'POST',
             headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined }),
+            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined, note }),
         
 
         });
@@ -135,7 +138,8 @@ function HouseRecordWaste() {
 
         // show what was saved, then clear the form and update the stock
         setResponse("");
-        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated });
+        const answer = await result.json();
+        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated, category: answer.category });
 
         setFoodItem("");
         setFoodQuantity("");
@@ -174,6 +178,8 @@ function HouseRecordWaste() {
                             </div>
                         </div>
                     </div>
+
+                    <BinTip category={saved.category} />
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
                     <Link to="/household" className="button button-outline">Back to Home</Link>
@@ -280,6 +286,8 @@ function HouseRecordWaste() {
                 <span>Estimated cost<InfoTip text="The amount thrown away × the price paid for it. It updates while you type." /></span>
                 <strong>£{costEstimated.toFixed(2)}</strong>
             </div>
+
+            <NoteField id="waste-note" note={note} setNote={setNote} />
 
             <button type="submit" className="button button-green">Record waste</button>
             </form>

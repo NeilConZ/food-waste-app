@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, CircleHelp, Clock, Plus } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import BinTip from "./BinTip";
+import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 
 // page where staff record thrown food
 
@@ -31,7 +32,7 @@ function RecordWaste() {
 
     // gets the items this restaurant has bought and how much is left, for the dropdown
     function loadFoodItems() {
-        fetch('http://localhost:3001/api/items', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/items`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
@@ -102,7 +103,7 @@ function RecordWaste() {
             return;
         }
 
-        const result = await fetch ('http://localhost:3001/api/waste', {
+        const result = await fetch (`${apiUrl}/api/waste`, {
             method: 'POST',
             headers: authorizationHeaders(),
             body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
@@ -159,6 +160,8 @@ function RecordWaste() {
                             </div>
                         </div>
                     </div>
+
+                    <BinTip restaurant />
 
                     <button type="button" className="button button-green" onClick={() => setSaved(null)}><Plus size={18} /> Record another</button>
                     <Link to={homePage} className="button button-outline">Back to Home</Link>

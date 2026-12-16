@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Layout from "./Layout";
 import { Check, ChevronRight, Lock } from "lucide-react";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
 import { DeleteRecordSheet, EditRecordSheet } from "./EditRecordSheet";
 
 // staff can change their own records from today and yesterday, like figma S7 and S11
@@ -17,7 +17,7 @@ function MyRecords() {
     const [message, setMessage] = useState("");
 
     function loadRecords() {
-        fetch('http://localhost:3001/api/waste/mine', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste/mine`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(Array.isArray(data) ? data : []));
     }

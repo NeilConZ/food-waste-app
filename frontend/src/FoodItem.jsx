@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Check, ChevronLeft, CircleAlert, Clock, Info, Minus, Pencil, Plus, Sparkles, Trash2, TriangleAlert } from "lucide-react";
+import { Check, ChevronLeft, CircleAlert, Clock, Info, Minus, Pencil, Plus, Snowflake, Sparkles, Trash2, TriangleAlert } from "lucide-react";
+import BinTip from "./BinTip";
 import Layout from "./Layout";
 import EditFood from "./EditFood";
 import RecordWasteSheet from "./RecordWasteSheet";
 import { Sheet } from "./AccountParts";
-import { amountText, authorizationHeaders, daysLeft, foodStatus, packDateText, shortDate } from "./api";
+import { amountText, authorizationHeaders, daysLeft, foodStatus, packDateText, shortDate, apiUrl } from "./api";
 import StatusTag from "./StatusTag";
 
 // how much the minus and plus buttons change the amount for each unit
@@ -23,9 +24,11 @@ function FoodItem() {
     const [editing, setEditing] = useState(false);
     const [wasting, setWasting] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    // the category of food just thrown away, to show which bin it goes in
+    const [binFor, setBinFor] = useState("");
 
     function loadPack() {
-        fetch(`http://localhost:3001/api/housePurchases/${id}`, { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/housePurchases/${id}`, { headers: authorizationHeaders() })
         .then((result) => {
             if (!result.ok) {
                 setNotFound(true);
@@ -46,7 +49,7 @@ function FoodItem() {
     // saves a new amount left, used by minus, plus and Mark as used
     async function saveAmount(newAmount) {
         setResponse("");
-        const result = await fetch(`http://localhost:3001/api/housePurchases/${id}/quantityLeft`, {
+        const result = await fetch(`${apiUrl}/api/housePurchases/${id}/quantityLeft`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ quantityLeft: newAmount }),
@@ -70,7 +73,24 @@ function FoodItem() {
         saveAmount(newAmount);
     }
 
-    // the food was eaten, so nothing is left and we go back to the list
+    // puts the food in the freezer, or takes it out
+    async function freeze(frozen) {
+        setResponse("");
+        setBinFor("");
+        const result = await fetch(`${apiUrl}/api/housePurchases/${id}/freeze`, {
+            method: "PUT",
+            headers: authorizationHeaders(),
+            body: JSON.stringify({ frozen }),
+        });
+        const data = await result.json();
+        if (!result.ok) {
+            setResponse(data.error);
+            return;
+        }
+        setPack(data);
+        setMessage(frozen ? `${pack.foodItem} is in the freezer. No reminders while it's frozen.` : `${pack.foodItem} is out of the freezer. Eat it within 24 hours.`);
+    }
+
     // the food was eaten, so nothing is left and we go back to the list
     // My Food gets what it was before so it can show an Undo button
     async function markAsUsed() {
@@ -81,7 +101,7 @@ function FoodItem() {
 
     async function deleteFood(event) {
         event.preventDefault();
-        const result = await fetch(`http://localhost:3001/api/housePurchases/${id}`, {
+        const result = await fetch(`${apiUrl}/api/housePurchases/${id}`, {
             method: "DELETE",
             headers: authorizationHeaders(),
         });
@@ -97,8 +117,7 @@ function FoodItem() {
     // a wrong id, or food that was deleted
     if (notFound) {
         return (
-            <Layout title="My Food">
-                <Link to="/household/myFood" className="back-pill"><ChevronLeft size={18} /> Back</Link>
+            <Layout title="Not found" parent={{ label: "My Food", to: "/household/myFood" }}>
                 <div className="card"><p className="subtext">This food could not be found. It may have been deleted.</p></div>
             </Layout>
         );
@@ -106,7 +125,7 @@ function FoodItem() {
 
     // still waiting for the backend
     if (!pack) {
-        return <Layout title="My Food"><p className="subtext">Loading...</p></Layout>;
+        return <Layout title="Loading" parent={{ label: "My Food", to: "/household/myFood" }}><p className="subtext">Loading...</p></Layout>;
     }
 
     const days = daysLeft(pack.useByDate);
@@ -116,7 +135,10 @@ function FoodItem() {
 
     // the banner at the top, like the amber one in the design, changes with how close the date is
     let banner = null;
-    if (!usedUp && days < 0 && isUseBy) {
+    const frozen = Boolean(pack.frozenOn);
+    if (!usedUp && frozen) {
+        banner = { tone: "blue", icon: <Snowflake size={20} />, title: `In the freezer since ${shortDate(pack.frozenOn)}`, text: "Best eaten within 3 months. When you take it out, keep it in the fridge and eat it within 24 hours." };
+    } else if (!usedUp && days < 0 && isUseBy) {
         banner = { tone: "red", icon: <CircleAlert size={20} />, title: `Use-by was ${dateWas}`, text: "Past its use-by date — don't eat it. Record it as waste." };
     } else if (!usedUp && days < 0) {
         banner = { tone: "grey", icon: <Info size={20} />, title: `Best-before was ${dateWas}`, text: "Past its best-before date. Check it looks and smells fine before you eat it." };
@@ -131,12 +153,9 @@ function FoodItem() {
     }
 
     return (
-        <Layout title="My Food">
+        <Layout title={pack.foodItem} parent={{ label: "My Food", to: "/household/myFood" }}>
             <div className="item-page">
-                <div className="item-top">
-                    <Link to="/household/myFood" className="back-pill"><ChevronLeft size={18} /> Back</Link>
-                    <h1 className="keep-title">{pack.foodItem}</h1>
-                </div>
+                <h1>{pack.foodItem}</h1>
 
                 {banner ? (
                     <div className={`food-banner food-banner-${banner.tone}`} role={banner.tone === "red" ? "alert" : undefined}>
@@ -154,6 +173,7 @@ function FoodItem() {
                 )}
 
                 {message && <div className="found-message"><Check size={18} /> {message}</div>}
+                {binFor && <BinTip category={binFor} />}
                 {response && (
                     <div className="error-summary" role="alert">
                         <CircleAlert size={20} />
@@ -183,7 +203,11 @@ function FoodItem() {
                 {!usedUp && (
                     <div className="item-actions">
                         <button type="button" className="button button-green" onClick={markAsUsed}><Check size={18} /> Mark as used</button>
-                        <button type="button" className="button button-outline" onClick={() => { setMessage(""); setWasting(true); }}><Trash2 size={18} /> Record as waste</button>
+                        <button type="button" className="button button-outline" onClick={() => { setMessage(""); setBinFor(""); setWasting(true); }}><Trash2 size={18} /> Record as waste</button>
+                        {/* freezing before the date saves the food, not possible once the use-by has gone */}
+                        {frozen
+                            ? <button type="button" className="button button-outline freeze-button" onClick={() => freeze(false)}><Snowflake size={18} /> Take out of freezer</button>
+                            : !(days < 0 && isUseBy) && <button type="button" className="button button-outline freeze-button" onClick={() => freeze(true)} data-tip="Freezing stops the date. Most food keeps for 3 months in the freezer."><Snowflake size={18} /> Freeze it</button>}
                     </div>
                 )}
 
@@ -203,7 +227,7 @@ function FoodItem() {
                 <RecordWasteSheet
                     pack={pack}
                     onClose={() => setWasting(false)}
-                    onSaved={(text) => { setWasting(false); setMessage(text); loadPack(); }}
+                    onSaved={(text) => { setWasting(false); setMessage(text); setBinFor(pack.category); loadPack(); }}
                 />
             )}
             {deleting && (

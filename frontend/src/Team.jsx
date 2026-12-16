@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import Layout from "./Layout";
-import { authorizationHeaders, shortDate } from "./api";
+import { authorizationHeaders, shortDate, apiUrl } from "./api";
+import { Sheet } from "./AccountParts";
+import { Check, Link2, UserMinus } from "lucide-react";
 
 // shows the first letters of the users name
 function initialsOf(name) {
@@ -17,29 +19,39 @@ function recordsText(person) {
 function Team() {
     const [team, setTeam] = useState([]);
     const [restaurant, setRestaurant] = useState(null);
-    const [copied, setCopied] = useState(false);
+    const [copied, setCopied] = useState("");
+    const [removing, setRemoving] = useState(null);
+    const [message, setMessage] = useState("");
+
+    function loadTeam() {
+        fetch(`${apiUrl}/api/team`, {headers: authorizationHeaders()})
+        .then((result) => result.json())
+        .then((data) => setTeam(data));
+    }
 
     // load the people and the restaurant details once when the page opens
     useEffect(() => {
-        fetch('http://localhost:3001/api/team', {headers: authorizationHeaders()})
-        .then((result) => result.json())
-        .then((data) => setTeam(data));
+        loadTeam();
 
-        fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRestaurant(data));
     }, []);
 
-    // copy the invite code and change the button to say Copied
-    function copyCode() {
-        navigator.clipboard.writeText(restaurant.inviteCode);
-        setCopied(true);
+    // the link opens sign up with the code already filled in
+    const inviteLink = restaurant ? `${window.location.origin}/signup?invite=${restaurant.inviteCode}` : "";
+
+    // copy the invite code or the link and change that button to say Copied
+    function copy(what) {
+        navigator.clipboard.writeText(what === "link" ? inviteLink : restaurant.inviteCode);
+        setCopied(what);
     }
 
     return (
         <Layout title="Team">
             <h1>Team</h1>
             <p className="page-note">{team.length} {team.length === 1 ? "person" : "people"} in your restaurant.</p>
+            {message && <p className="found-message"><Check size={18} /> {message}</p>}
 
             <div className="list-card">
                 {team.length === 0 && <p className="subtext list-empty">Nobody has joined yet.</p>}
@@ -56,7 +68,14 @@ function Team() {
                                 <div className="subtext phone-only-text">{recordsText(person)}</div>
                             </div>
                         </div>
-                        <div className="subtext phone-hide">{recordsText(person)}</div>
+                        <div className="row-end">
+                            <div className="subtext phone-hide">{recordsText(person)}</div>
+                            {person.userRole === "staff" && (
+                                <button type="button" className="icon-button" aria-label={`Remove ${person.userName}`} data-tip="Remove from the team" onClick={() => { setMessage(""); setRemoving(person); }}>
+                                    <UserMinus size={18} />
+                                </button>
+                            )}
+                        </div>
                     </div>
                 ))}
             </div>
@@ -65,14 +84,50 @@ function Team() {
             {restaurant && (
                 <div className="card">
                     <h3>Add staff</h3>
-                    <p className="subtext">Share this code with new staff. They pick Staff when they sign up and type it in to join {restaurant.restaurantName}.</p>
+                    <p className="subtext">Send new staff the invite link, it opens sign up with the code filled in. Or share the code and they type it in to join {restaurant.restaurantName}.</p>
                     <div className="invite-card">
                         <span className="invite-code" data-tip="New staff pick Staff when they sign up and type this code to join">{restaurant.inviteCode}</span>
-                        <button type="button" className="button button-outline" onClick={copyCode}>{copied ? "Copied" : "Copy code"}</button>
+                        <button type="button" className="button button-outline" onClick={() => copy("code")}>{copied === "code" ? "Copied" : "Copy code"}</button>
                     </div>
+                    <button type="button" className="button button-green button-small invite-link-button" onClick={() => copy("link")}>
+                        <Link2 size={18} /> {copied === "link" ? "Link copied" : "Copy invite link"}
+                    </button>
                 </div>
             )}
+
+            {removing && (
+                <RemoveStaff
+                    person={removing}
+                    onClose={() => setRemoving(null)}
+                    onDone={(text) => { setRemoving(null); setMessage(text); loadTeam(); }}
+                />
+            )}
         </Layout>
+    );
+}
+
+// asks first, because they can not log in any more after this
+function RemoveStaff({ person, onClose, onDone }) {
+    const [response, setResponse] = useState("");
+
+    async function remove(event) {
+        event.preventDefault();
+        const result = await fetch(`${apiUrl}/api/team/${person.id}`, {
+            method: "DELETE",
+            headers: authorizationHeaders(),
+        });
+        const data = await result.json();
+        if (!result.ok) {
+            setResponse(data.error);
+            return;
+        }
+        onDone(data.message);
+    }
+
+    return (
+        <Sheet title={`Remove ${person.userName}?`} onClose={onClose} onSubmit={remove} response={response} saveText="Remove" danger>
+            <p className="subtext">They won't be able to log in or record waste any more. The {person.totalRecords} {person.totalRecords === 1 ? "record" : "records"} they made stay in your figures.</p>
+        </Sheet>
     );
 }
 

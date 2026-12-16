@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
 import WasteGoal from "./WasteGoal";
+import { SetupChecklist, Tip } from "./GettingStarted";
+import WeeklySummary from "./WeeklySummary";
 
 // the period switch from figma M1, M1w and M1q
 const periods = [
@@ -49,15 +51,15 @@ function Manager() {
 
     // load the waste records once when the page opens
     useEffect(() =>  {
-        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(data));
 
-        fetch('http://localhost:3001/api/waste/trends', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste/trends`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setTrends(data));
 
-        fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRestaurant(data));
     }, []);
@@ -146,6 +148,7 @@ function Manager() {
                 ))}
             </div>
 
+            <SetupChecklist />
             <div className="stats">
                 {/* each box opens the page with more detail about that number */}
                 <Link to="/restaurant/manager/analytics" className="card stat-main" data-tip="Amount wasted × the price paid for it, added up for this period. Click for the full analytics.">
@@ -165,7 +168,11 @@ function Manager() {
                 </Link>
             </div>
 
-            <WasteGoal team />
+            {/* the numbers come first, then the tip about them and last week's summary */}
+            <Tip id="overview">Click any of these boxes to see the details behind the number. The period switch changes every figure on the page.</Tip>
+            <WeeklySummary />
+
+            <div id="waste-goal"><WasteGoal team /></div>
 
             <div className="overview-row">
                 {/*line chart of each week*/}

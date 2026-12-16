@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
-import { House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
+import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { ChevronLeft, House, BookOpen, LayoutDashboard, ShoppingCart, Trash2, ChartColumn, Plus, ClipboardList, Utensils, ChevronDown, Users, Lightbulb, Package, Ellipsis, SlidersHorizontal} from "lucide-react"
 import LogoIcon from "./logo-icon.png"
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 import AccountMenu from "./AccountMenu";
 import Notifications from "./Notifications";
 import Tooltips from "./Tooltips";
@@ -11,7 +11,9 @@ import Tooltips from "./Tooltips";
 
 //Layout for every page, the side menu and top bar follow the figma tablet screens
 //on a phone the side menu turns into the bottom tab bar
-function Layout ({ title, children}) {
+// parent is the page above this one, like { label: "My Food", to: "/household/myFood" }
+// onBack is for pages that open something inside themselves, like a recipe
+function Layout ({ title, parent, onBack, children}) {
     const [userName, setUserName] = useState(localStorage.getItem("userName") || "");
     const userRole = localStorage.getItem("userRole");
     const restaurantName = localStorage.getItem("restaurantName");
@@ -19,6 +21,32 @@ function Layout ({ title, children}) {
     const [householdName, setHouseholdName] = useState(localStorage.getItem("householdName") || "");
     // menuOpen is "top" for the menu under your name, "side" for the one from the side menu initials
     const [menuOpen, setMenuOpen] = useState("");
+
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const navigationType = useNavigationType();
+
+    // a new page starts at the top, not where the last page was scrolled to
+    // going back (POP) is left alone so the browser can put you back where you were
+    // focus moves to the page so screen readers start reading the new page
+    useEffect(() => {
+        if (navigationType === "POP") return;
+        window.scrollTo(0, 0);
+        const page = document.getElementById("page");
+        if (page) page.focus({ preventScroll: true });
+    }, [pathname, navigationType]);
+
+    // checks the account is still allowed in, staff who were removed get sent to log in straight away
+    useEffect(() => {
+        fetch(`${apiUrl}/api/me`, { headers: authorizationHeaders() })
+            .then((result) => {
+                if (result.status === 401) {
+                    localStorage.clear();
+                    navigate("/login?ended=1", { replace: true });
+                }
+            })
+            .catch(() => {});
+    }, [navigate]);
 
     // the browser tab shows the page name, like "My Food · CashCrumb"
     useEffect(() => {
@@ -50,7 +78,7 @@ function Layout ({ title, children}) {
     // households get their name from the backend once, then it is saved
     useEffect(() => {
         if (userRole !== "household" || householdName) return;
-        fetch("http://localhost:3001/api/myHousehold", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/myHousehold`, { headers: authorizationHeaders() })
             .then((res) => res.json())
             .then((data) => {
                 if (data.householdName) {
@@ -116,6 +144,31 @@ function Layout ({ title, children}) {
         ];
     }
 
+    // the first page for each account type, the logo and the first crumb go here
+    const homePage = links[0].to;
+
+    // pages in the menu do not need a back button, everything else does
+    // on a phone the pages behind More need one too, an installed app has no browser back button
+    const menuLink = links.find((link) => link.to === pathname);
+    const backOnDesktop = Boolean(parent || onBack || !menuLink);
+    const backOnPhone = Boolean(backOnDesktop || (menuLink && menuLink.hideOnPhone));
+    const morePage = links.find((link) => link.phoneOnly);
+
+    function goBack() {
+        if (onBack) {
+            onBack();
+            return;
+        }
+        // go back in the history if we came from inside the app, otherwise to the page above
+        if (window.history.state && window.history.state.idx > 0) {
+            navigate(-1);
+            return;
+        }
+        const phone = window.matchMedia("(max-width: 768px)").matches;
+        // on a phone the pages that are not tabs are opened from More, so back goes there
+        navigate(parent ? parent.to : phone && morePage ? morePage.to : homePage);
+    }
+
     // each account type has its own settings page
     const settingsPage = userRole === "manager" ? "/restaurant/manager/settings" : userRole === "staff" ? "/restaurant/staff/settings" : "/household/settings";
 
@@ -132,11 +185,14 @@ function Layout ({ title, children}) {
     return (
         <div className="app">
             <nav className="sidebar">
-                <img src={LogoIcon} width="36" alt="CashCrumb" className="sidebar-logo" />
+                <Link to={homePage} className="sidebar-logo" aria-label="CashCrumb, go to home" data-tip="Home" data-tip-side="right">
+                    <img src={LogoIcon} width="36" alt="" />
+                </Link>
 
                 {/* one button for each link and gets higlighted if you are on that page */}
-                {links.map((link) => (
-                    <NavLink key={link.to} to={link.to} end data-tip={link.tip} data-tip-side="right" className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>
+                {/* the first link only lights up on its own page, the others also on the pages under them */}
+                {links.map((link, index) => (
+                    <NavLink key={link.to} to={link.to} end={index === 0 || link.phoneOnly} data-tip={link.tip} data-tip-side="right" className={`nav-link${link.hideOnPhone ? " hide-on-phone" : ""}${link.phoneOnly ? " phone-only" : ""}`}>
                         <span className="nav-icon">{link.icon}</span>
                         <span>{link.label}</span>
                     </NavLink>
@@ -152,12 +208,27 @@ function Layout ({ title, children}) {
             </nav>
 
             <div className="app-main">
+                <a href="#page" className="skip-link">Skip to content</a>
                 {/* bar at the top that shows where you are and who is logged in */}
                 <header className="topbar">
-                    <div className="crumbs">
-                        <span className="subtext">{place}</span>
-                        <span className="subtext">/</span>
-                        <strong>{title}</strong>
+                    <div className="topbar-left">
+                        {(backOnDesktop || backOnPhone) && (
+                            <button type="button" className={`topbar-back${backOnDesktop ? "" : " phone-only-flex"}`} onClick={goBack} aria-label="Go back" data-tip="Back">
+                                <ChevronLeft size={20} /> <span>Back</span>
+                            </button>
+                        )}
+                        {/* each part before the page name is a link, so you can jump back up */}
+                        <nav className="crumbs" aria-label="You are here">
+                            <Link to={homePage} className="crumb-link">{place}</Link>
+                            <span className="crumb-slash" aria-hidden="true">/</span>
+                            {parent && (
+                                <>
+                                    <Link to={parent.to} className="crumb-link">{parent.label}</Link>
+                                    <span className="crumb-slash" aria-hidden="true">/</span>
+                                </>
+                            )}
+                            <strong aria-current="page">{title}</strong>
+                        </nav>
                     </div>
                     <div className="user-area">
                         <Notifications />
@@ -178,7 +249,7 @@ function Layout ({ title, children}) {
                 </header>
 
                 {/* page goes here */}
-                <main className="page">{children}</main>
+                <main className="page" id="page" tabIndex={-1}>{children}</main>
                 <Tooltips />
             </div>
         </div>

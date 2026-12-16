@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
-import { shortDate } from "./api";
+import { moneyFormat, shortDate } from "./api";
 
 // the date a number of days ago, like 2026-11-08
 function daysAgo(days) {
@@ -15,15 +15,88 @@ function csvValue(value) {
     return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-// the Export records sheet from figma M18, makes a csv file of the records shown
+// stops names like <b> turning into html in the pdf
+function htmlText(value) {
+    return String(value ?? "").replace(/[&<>"]/g, (letter) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[letter]));
+}
+
+// the Export records sheet from figma M18, makes a csv or pdf of the records shown
 function ExportRecords({ records, onClose, onDone }) {
     const [range, setRange] = useState("28");
     const [withNames, setWithNames] = useState(true);
+    const [format, setFormat] = useState("csv");
 
     const start = range === "all" ? "" : daysAgo(Number(range));
     const chosen = records.filter((record) => record.wasteDate >= start);
 
+    // file name like records-19Oct-15Nov
+    const nameDate = (date) => shortDate(date).replace(" ", "");
+    const first = chosen.length ? chosen[chosen.length - 1].wasteDate : daysAgo(0);
+    const baseName = `records-${nameDate(start || first)}-${nameDate(daysAgo(0))}`;
+
+    // the pdf is a simple report page that the browser prints, then Save as PDF makes the file
+    // it goes in a hidden frame so no new tab or pop up is needed
+    function exportPdf() {
+        const restaurantName = localStorage.getItem("restaurantName") || "Your restaurant";
+        const total = chosen.reduce((sum, record) => sum + record.foodQuantity * record.unitPrice, 0);
+        const rows = chosen.map((record) => `
+            <tr>
+                <td>${htmlText(shortDate(record.wasteDate))}</td>
+                <td>${htmlText(record.foodItem)}</td>
+                <td>${htmlText(record.foodQuantity)} ${htmlText(record.foodUnit)}</td>
+                <td>${htmlText(record.wasteReason)}</td>
+                <td class="money">${htmlText(moneyFormat(record.foodQuantity * record.unitPrice))}</td>
+                ${withNames ? `<td>${htmlText(record.userName || "")}</td>` : ""}
+            </tr>`).join("");
+
+        const page = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${baseName}</title>
+            <style>
+                body { font-family: Sora, Arial, sans-serif; color: #13201b; margin: 32px; }
+                h1 { color: #0b3d2e; font-size: 22px; margin: 0 0 4px; }
+                p { margin: 0 0 16px; color: #5e6b64; font-size: 13px; }
+                .totals { display: flex; gap: 32px; margin-bottom: 20px; }
+                .totals strong { display: block; font-size: 18px; color: #0b3d2e; }
+                table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                th { text-align: left; background: #0b3d2e; color: #fff; padding: 8px; }
+                td { padding: 7px 8px; border-bottom: 1px solid #e5e5de; }
+                .money { text-align: right; }
+                footer { margin-top: 24px; font-size: 11px; color: #5e6b64; }
+            </style></head><body>
+            <h1>${htmlText(restaurantName)} · waste records</h1>
+            <p>${htmlText(shortDate(start || first))} – ${htmlText(shortDate(daysAgo(0)))}</p>
+            <div class="totals">
+                <div>Records<strong>${chosen.length}</strong></div>
+                <div>Estimated cost<strong>${htmlText(moneyFormat(total))}</strong></div>
+            </div>
+            <table>
+                <thead><tr><th>Date</th><th>Food</th><th>Quantity</th><th>Reason</th><th class="money">Estimated cost</th>${withNames ? "<th>Recorded by</th>" : ""}</tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+            <footer>Made with CashCrumb · Make Food Count.</footer>
+            </body></html>`;
+
+        const frame = document.createElement("iframe");
+        frame.style.position = "fixed";
+        frame.style.width = "0";
+        frame.style.height = "0";
+        frame.style.border = "0";
+        document.body.appendChild(frame);
+        frame.contentDocument.open();
+        frame.contentDocument.write(page);
+        frame.contentDocument.close();
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+        // take the frame away after the print window has had time to read it
+        setTimeout(() => frame.remove(), 60000);
+
+        onDone(`${baseName}.pdf · pick Save as PDF in the print window`);
+    }
+
     function exportFile() {
+        if (format === "pdf") {
+            exportPdf();
+            return;
+        }
         const header = ["Date", "Food", "Quantity", "Unit", "Reason", "Unit price", "Estimated cost"];
         if (withNames) header.push("Recorded by");
 
@@ -41,10 +114,7 @@ function ExportRecords({ records, onClose, onDone }) {
             return row.map(csvValue).join(",");
         });
 
-        // file name like records-19Oct-15Nov.csv
-        const nameDate = (date) => shortDate(date).replace(" ", "");
-        const first = chosen.length ? chosen[chosen.length - 1].wasteDate : daysAgo(0);
-        const fileName = `records-${nameDate(start || first)}-${nameDate(daysAgo(0))}.csv`;
+        const fileName = `${baseName}.csv`;
 
         const file = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" });
         const link = document.createElement("a");
@@ -76,9 +146,15 @@ function ExportRecords({ records, onClose, onDone }) {
 
                 <div className="field">
                     <span className="field-label">Format</span>
-                    <div className="export-format">
-                        <strong>Spreadsheet (CSV)</strong>
-                        <span className="subtext">Opens in Excel or Google Sheets</span>
+                    <div className="export-formats" role="radiogroup" aria-label="Format">
+                        <button type="button" role="radio" aria-checked={format === "csv"} className={format === "csv" ? "export-format" : "export-format export-format-off"} onClick={() => setFormat("csv")}>
+                            <strong>Spreadsheet (CSV)</strong>
+                            <span className="subtext">Opens in Excel or Google Sheets</span>
+                        </button>
+                        <button type="button" role="radio" aria-checked={format === "pdf"} className={format === "pdf" ? "export-format" : "export-format export-format-off"} onClick={() => setFormat("pdf")}>
+                            <strong>Report (PDF)</strong>
+                            <span className="subtext">Totals and a table, ready to send to the owner</span>
+                        </button>
                     </div>
                 </div>
 

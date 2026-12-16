@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, foodStatus, categories } from "./api";
+import { Tip } from "./GettingStarted";
+import { authorizationHeaders, foodStatus, categories, apiUrl } from "./api";
 import FoodRow from "./FoodRow";
 
 
@@ -42,7 +43,7 @@ function MyFood() {
 
     // gets every pack this household has added
     function loadPacks() {
-        fetch("http://localhost:3001/api/housePurchases", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/housePurchases`, { headers: authorizationHeaders() })
         .then((result) => result.json())
         .then((data) => {
             setPacks(Array.isArray(data) ? data : []);
@@ -52,7 +53,7 @@ function MyFood() {
 
     // put the amount back if Mark as used was pressed by mistake
     async function undoUsed() {
-        await fetch(`http://localhost:3001/api/housePurchases/${used.id}/quantityLeft`, {
+        await fetch(`${apiUrl}/api/housePurchases/${used.id}/quantityLeft`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ quantityLeft: used.amount }),
@@ -110,7 +111,7 @@ function MyFood() {
             return;
         }
 
-        const result = await fetch("http://localhost:3001/api/housePurchases", {
+        const result = await fetch(`${apiUrl}/api/housePurchases`, {
             method: "POST",
             headers: authorizationHeaders(),
             body: JSON.stringify({ foodItem: foodItem.trim(), category, foodQuantity, foodUnit, dateType, useByDate, totalPrice, purchaseDate: today }),
@@ -156,6 +157,8 @@ function MyFood() {
                     <p className="subtext">{foodLeft.length} {foodLeft.length === 1 ? "item" : "items"}</p>
                 </div>
             </div>
+
+             <Tip id="my-food">Open a food to mark it as used or record it as waste. Use-by is about safety, best-before is about quality.</Tip>
 
              <button type="button" className="button button-green add-food-button" onClick={() => setAdding(true)}><Plus size={18} /> Add food</button>
             {savedMessage && <div className="found-message"><Check size={18} /> {savedMessage}</div>}

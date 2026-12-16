@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, CircleAlert, Clock, PackageX, Target, TriangleAlert, ClipboardList, Plus } from "lucide-react";
-import { authorizationHeaders, daysLeft, moneyFormat } from "./api";
+import { Bell, CalendarCheck, CircleAlert, Clock, PackageX, Target, TriangleAlert, ClipboardList, Plus } from "lucide-react";
+import { authorizationHeaders, daysLeft, moneyFormat, apiUrl } from "./api";
 
 // gets a list from the backend, or an empty list if it fails
 async function getList(path) {
     try {
-        const result = await fetch(`http://localhost:3001/api/${path}`, { headers: authorizationHeaders() });
+        const result = await fetch(`${apiUrl}/api/${path}`, { headers: authorizationHeaders() });
         const data = await result.json();
         return result.ok ? data : null;
     } catch {
@@ -30,16 +30,24 @@ async function loadNotes(role) {
     const today = new Date().toISOString().slice(0, 10);
 
     if (role === "household") {
+        // reminders follow Settings: off means only the past use-by warning, and how many days before
+        const household = await getList("myHousehold");
+        const remindersOn = !household || household.useByReminder === 1;
+        const reminderDays = household && household.reminderDays ? household.reminderDays : 2;
         const packs = (await getList("housePurchases")) || [];
         for (const pack of packs.filter((p) => p.quantityLeft > 0 && p.useByDate)) {
             const days = daysLeft(pack.useByDate);
             const to = `/household/myFood/${pack.id}`;
             if (days < 0 && pack.dateType === "Use-by") {
                 notes.push({ id: `past-${pack.id}`, tone: "red", icon: <CircleAlert size={18} />, text: `${pack.foodItem} is past its use-by. Don't eat it, record it as waste.`, to });
+            } else if (!remindersOn) {
+                continue;
             } else if (days === 0) {
                 notes.push({ id: `today-${pack.id}`, tone: "amber", icon: <TriangleAlert size={18} />, text: `${pack.foodItem}: ${pack.dateType === "Use-by" ? "use by" : "best before"} today`, to });
-            } else if (days > 0 && days <= 2) {
-                notes.push({ id: `soon-${pack.id}-${days}`, tone: "amber", icon: <Clock size={18} />, text: `${pack.foodItem}: ${days} ${days === 1 ? "day" : "days"} left`, to });
+            } else if (days > 0 && days <= reminderDays) {
+                // use-by is about safety and best-before is about quality, so they are worded differently
+                const kind = pack.dateType === "Use-by" ? "use by" : "best before";
+                notes.push({ id: `soon-${pack.id}-${days}`, tone: "amber", icon: <Clock size={18} />, text: `${pack.foodItem}: ${kind} in ${days} ${days === 1 ? "day" : "days"}`, to });
             }
         }
         const goal = goalNote(await getList("houseGoal"), "/household");
@@ -70,6 +78,14 @@ async function loadNotes(role) {
             notes.push({ id: `done-${today}-${todays.length}`, tone: "green", icon: <ClipboardList size={18} />, text: `You've recorded ${todays.length} ${todays.length === 1 ? "item" : "items"} today. Thanks!`, to: "/restaurant/staff/records" });
         }
     }
+    // the weekly summary is ready on Home or Overview
+    if (role === "household" || role === "manager") {
+        const summary = await getList("weeklySummary");
+        if (summary && summary.hasData) {
+            notes.push({ id: `summary-${summary.weekStart}`, tone: "grey", icon: <CalendarCheck size={18} />, text: `Your weekly summary is ready: ${moneyFormat(summary.lastWeek)} wasted last week`, to: role === "household" ? "/household" : "/restaurant/manager" });
+        }
+    }
+
     // the most urgent first: red, then amber, then the rest
     const order = { red: 0, amber: 1, grey: 2, green: 3 };
     return notes.sort((a, b) => order[a.tone] - order[b.tone]);

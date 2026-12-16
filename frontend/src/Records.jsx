@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check, ChevronRight, Download, Search, SlidersHorizontal, X } from "lucide-react";
 import Layout from "./Layout";
+import { Tip } from "./GettingStarted";
 import ExportRecords from "./ExportRecords";
 import { Sheet } from "./AccountParts";
-import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate } from "./api";
+import { authorizationHeaders, moneyFormat, reasonMeanings, shortDate, apiUrl } from "./api";
 
 // shows the first letters of the users name
 function initialsOf(name) {
@@ -26,7 +27,7 @@ function Records() {
 
     // loads all of the records once when the page opens
     useEffect(() => {
-        fetch('http://localhost:3001/api/waste', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setRecords(Array.isArray(data) ? data : []));
     }, []);
@@ -59,6 +60,7 @@ function Records() {
             </div>
 
             {message && <div className="found-message"><Check size={18} /> {message}</div>}
+            <Tip id="records">Open a record to correct or delete it. Export gives you a spreadsheet or a PDF report for the owner.</Tip>
 
             <div className="search-filter">
                 <div className="search-box">

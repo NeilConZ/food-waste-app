@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CircleAlert, X } from "lucide-react";
-import { authorizationHeaders, categories } from "./api";
+import { authorizationHeaders, categories, apiUrl } from "./api";
 
 // the Edit sheet on the food item page
 // only the category and the date can change, so old waste costs still add up
@@ -34,7 +34,7 @@ function EditFood({ pack, onClose, onSaved }) {
             return;
         }
 
-        const result = await fetch(`http://localhost:3001/api/housePurchases/${pack.id}`, {
+        const result = await fetch(`${apiUrl}/api/housePurchases/${pack.id}`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ category, dateType, useByDate }),

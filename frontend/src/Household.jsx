@@ -3,11 +3,13 @@ import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, foodStatus, shortDate, unitPriceText } from "./api";
+import { amountText, authorizationHeaders, daysLeft, foodStatus, shortDate, unitPriceText, apiUrl } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
 import WasteGoal from "./WasteGoal";
+import { SetupChecklist, Tip } from "./GettingStarted";
+import WeeklySummary from "./WeeklySummary";
 
 // household home page with the household name, links to other pages, stock and purchases
 function Household(){
@@ -19,14 +21,14 @@ function Household(){
 
      // the purchase history of this household
      function loadPurchases() {
-            fetch("http://localhost:3001/api/housePurchases", {headers: authorizationHeaders()})
+            fetch(`${apiUrl}/api/housePurchases`, {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setPurchases(data));
         }
 
     // the items the household has bought and how much of each is left
     function loadFoodItems(){
-        fetch("http://localhost:3001/api/houseItems", {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/houseItems`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => setFoodItems(data));
     }
@@ -36,7 +38,7 @@ function Household(){
             loadFoodItems();
             loadHousehold();
             // waste records, only used for the "wasted so far" number
-            fetch("http://localhost:3001/api/houseWaste", {headers: authorizationHeaders()})
+            fetch(`${apiUrl}/api/houseWaste`, {headers: authorizationHeaders()})
             .then((result) => result.json())
             .then((data) => setWasteRecords(data));
         }, []);
@@ -45,7 +47,7 @@ function Household(){
     // the name, number of people and reminder setting from sign up
     // older accounts made before this was added do not have one, so only save it if it worked
     async function loadHousehold () {
-        const result = await fetch("http://localhost:3001/api/myHousehold", {headers: authorizationHeaders()});
+        const result = await fetch(`${apiUrl}/api/myHousehold`, {headers: authorizationHeaders()});
         if (result.ok) {
             setHousehold(await result.json());
         }
@@ -74,9 +76,10 @@ function Household(){
     }
     const monthChange = wasteCost - lastMonthCost;
 
-    // food to use soon
+    // food to use soon, within the days picked in Settings (2 if not picked)
+    const reminderDays = household && household.reminderDays ? household.reminderDays : 2;
     const useSoon = purchases
-        .filter((pack) => pack.quantityLeft > 0 && foodStatus(pack).soon)
+        .filter((pack) => pack.quantityLeft > 0 && pack.useByDate && (foodStatus(pack).soon || daysLeft(pack.useByDate) <= reminderDays))
         .sort((a, b) => a.useByDate.localeCompare(b.useByDate));
 
 
@@ -102,6 +105,9 @@ function Household(){
                 </div>
             </div>
 
+            <SetupChecklist />
+            <Tip id="home">Food that's close to its date shows under Use soon. Threw something away? Use Record waste at the top.</Tip>
+
             {/* figma H1 order: use soon, then the goal and this month's waste next to it */}
             <div className="home-grid">
                 <div>
@@ -112,14 +118,16 @@ function Household(){
                                 <h3>Use soon</h3>
                                 <Link to="/household/myFood" className="text-button"><ArrowRight size={18} /> View all</Link>
                             </div>
-                            {useSoon.length === 0 && <p className="subtext list-empty">Nothing needs eating in the next 2 days.</p>}
+                            {useSoon.length === 0 && <p className="subtext list-empty">Nothing needs eating in the next {reminderDays} {reminderDays === 1 ? "day" : "days"}.</p>}
                             {useSoon.slice(0, 3).map((pack) => <FoodRow key={pack.id} pack={pack} />)}
                         </div>
                     )}
                 </div>
 
                 <div className="home-side">
-                    <WasteGoal />
+                    {/* last week's summary sits above the goal, Use soon stays first */}
+                    <WeeklySummary />
+                    <div id="waste-goal"><WasteGoal /></div>
 
                     <div className="card">
                         <small>Wasted this month</small>

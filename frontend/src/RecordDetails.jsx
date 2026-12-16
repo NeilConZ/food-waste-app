@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Pencil, Trash2, Check } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
 import { DeleteRecordSheet, EditRecordSheet } from "./EditRecordSheet";
 
 // one waste record, figma M4, with Edit (M11) and Delete (M13)
@@ -16,7 +16,7 @@ function RecordDetails() {
     const [message, setMessage] = useState("");
 
     useEffect(() => {
-        fetch("http://localhost:3001/api/waste", { headers: authorizationHeaders() })
+        fetch(`${apiUrl}/api/waste`, { headers: authorizationHeaders() })
         .then((result) => result.json())
         .then((data) => {
             const found = Array.isArray(data) ? data.find((item) => item.id === Number(id)) : null;
@@ -27,24 +27,20 @@ function RecordDetails() {
 
     if (missing) {
         return (
-            <Layout title="Record">
-                <Link to="/restaurant/manager/records" className="back-pill"><ChevronLeft size={18} /> Back</Link>
+            <Layout title="Not found" parent={{ label: "Records", to: "/restaurant/manager/records" }}>
                 <div className="card"><p className="subtext">This record could not be found. It may have been deleted.</p></div>
             </Layout>
         );
     }
     if (!record) {
-        return <Layout title="Record"><p className="subtext">Loading...</p></Layout>;
+        return <Layout title="Loading" parent={{ label: "Records", to: "/restaurant/manager/records" }}><p className="subtext">Loading...</p></Layout>;
     }
 
     const date = new Date(record.wasteDate).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
     return (
-        <Layout title="Record">
+        <Layout title={record.foodItem} parent={{ label: "Records", to: "/restaurant/manager/records" }}>
             <div className="item-page">
-                <div className="item-top">
-                    <Link to="/restaurant/manager/records" className="back-pill"><ChevronLeft size={18} /> Back</Link>
-                </div>
                 <h1 className="keep-title record-title">{record.foodItem} · {record.foodQuantity} {record.foodUnit}</h1>
                 <p className="item-status"><span className="stock-tag stock-tag-amber">{record.wasteReason}</span></p>
 

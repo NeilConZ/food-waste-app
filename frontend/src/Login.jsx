@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useNavigate, Link} from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { CircleAlert, Eye, EyeOff } from "lucide-react";
 import Logo from "./Logo";
+import { apiUrl } from "./api";
 
 // log in page, it checks the details with the backend and sends you to the right page
 function Login() {
@@ -13,6 +14,10 @@ function Login() {
     const [tried, setTried] = useState(false);
 
     const navigate = useNavigate();
+
+    // ended=1 means the app logged them out, like when a manager removed them
+    const [searchParams] = useSearchParams();
+    const sessionEnded = searchParams.get("ended") === "1";
 
 
     // runs when the form is sent
@@ -27,7 +32,7 @@ function Login() {
             return;
         }
 
-         const result = await fetch("http://localhost:3001/api/login", {
+         const result = await fetch(`${apiUrl}/api/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({userEmail: userEmail.trim(), userPassword}),
@@ -71,7 +76,7 @@ function Login() {
             {/* green panel on the left with the slogan */}
             <div className="login-panel">
 
-                <div className="logo"><Logo light /></div>
+                <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo light /></Link>
                 <h1> Make Food<br />Count.</h1>
                 <p>Every ingredient has value.</p>
             </div>
@@ -79,11 +84,13 @@ function Login() {
             {/* the log in form */}
             <div className="login-main">
                 <form className="login-form" onSubmit={Submit} noValidate>
-                    <div className="logo"><Logo /></div>
+                    <Link to="/" className="logo" aria-label="CashCrumb, back to the welcome page"><Logo /></Link>
                     <div className="form-heading">
                         <h1>Log in</h1>
                         <p className="subtext">Welcome back.</p>
                     </div>
+
+                    {sessionEnded && !response && <p className="subtext login-note">You were signed out. Please log in again.</p>}
 
                     {/* only shows when there is an error */}
                     {response && (
@@ -111,6 +118,7 @@ function Login() {
                             </button>
                         </div>
                         {passwordMissing && <span className="field-help"><CircleAlert size={14} /> Enter your password</span>}
+                        <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
                     </div>
 
                     <button type="submit" className="button button-green">Log in</button>

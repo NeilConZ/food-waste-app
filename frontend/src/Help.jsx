@@ -1,5 +1,7 @@
-import { Check, Clock, List, Scale, Wallet } from "lucide-react";
+import { Check, Clock, List, Recycle, Scale, Wallet } from "lucide-react";
+import { restaurantBin } from "./api";
 import Layout from "./Layout";
+import { ReplayCard } from "./GettingStarted";
 
 
 // help page for staff on how to log waste properly, it is just text
@@ -49,6 +51,14 @@ function Help() {
                     <p><Check size={16} /> Worked out from the price your manager paid.</p>
                     <p><Check size={16} /> Item not in the list? Ask your manager to add the purchase.</p>
                 </div>
+
+                <div className="card guide-card">
+                    <h3><Recycle size={20} /> Where does it go?</h3>
+                    <p><Check size={16} /> Food: {restaurantBin.bin.toLowerCase()}, never general waste.</p>
+                    <p><Check size={16} /> {restaurantBin.tip}</p>
+                </div>
+
+                <ReplayCard />
             </div>
         </Layout>
     );

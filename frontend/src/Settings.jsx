@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Check, CircleAlert } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders } from "./api";
+import { authorizationHeaders, apiUrl } from "./api";
 import { AccountCard, ProfileCard } from "./AccountParts";
 
 // manager settings 
@@ -17,7 +17,7 @@ function Settings() {
 
     // fill the form with the details that are saved now
     useEffect(() => {
-        fetch('http://localhost:3001/api/myRestaurant', {headers: authorizationHeaders()})
+        fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
         .then((data) => {
             setRestaurantName(data.restaurantName);
@@ -38,7 +38,7 @@ function Settings() {
             return;
         }
 
-        const result = await fetch('http://localhost:3001/api/myRestaurant', {
+        const result = await fetch(`${apiUrl}/api/myRestaurant`, {
             method: "PUT",
             headers: { "Content-Type": "application/json", ...authorizationHeaders() },
             body: JSON.stringify({ restaurantName, restaurantType, currency, menu }),
@@ -58,7 +58,7 @@ function Settings() {
 
     // ask for a new code, the old one stops 
     async function newCode() {
-        const result = await fetch('http://localhost:3001/api/myRestaurant/newCode', {
+        const result = await fetch(`${apiUrl}/api/myRestaurant/newCode`, {
             method: "POST",
             headers: authorizationHeaders(),
         });
