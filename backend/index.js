@@ -102,6 +102,16 @@ function isFutureDate(date) {
     return String(date).slice(0, 10) > tomorrow;
 }
 
+// changes an amount into the unit the food was bought in, so everything is saved the same way
+// only kg and g can swap, for anything else it sends back null
+function theBoughtUnit(amount, fromUnit, boughtUnit) {
+    const number = Number(amount);
+    if (!fromUnit || fromUnit === boughtUnit) return number;
+    if (fromUnit === 'g' && boughtUnit === 'kg') return number / 1000;
+    if (fromUnit === 'kg' && boughtUnit === 'g') return number * 1000;
+    return null;
+}
+
 // a quick check to see if the server is running
 app.get('/api/health', (req, res) => {
     res.json({ ok: true});
@@ -141,16 +151,9 @@ app.post('/api/waste', tokenCheck, onlyRestaurant, (req, res) => {
 
     // if someone logs grams for something bought in kg, or the other way round, change it
     // so everything is saved in the same unit as the purchase
-    let quantityConverted = Number(foodQuantity);
-
-    if (wasteUnit && wasteUnit !==savedFoodItem.foodUnit) {
-        if(wasteUnit === 'g' && savedFoodItem.foodUnit === 'kg') {
-            quantityConverted = quantityConverted / 1000;
-        }   else if (wasteUnit === 'kg' && savedFoodItem.foodUnit === 'g') {
-            quantityConverted = quantityConverted * 1000;
-        } else {
-            return res.status(400).json({error: ` ${foodItem} can only be logged in ${savedFoodItem.foodUnit}. `});
-        }
+    const quantityConverted = theBoughtUnit(foodQuantity, wasteUnit, savedFoodItem.foodUnit);
+    if (quantityConverted === null) {
+        return res.status(400).json({error: ` ${foodItem} can only be logged in ${savedFoodItem.foodUnit}. `});
     }
 
     // stock left is everything bought take away everything already wasted
@@ -234,15 +237,9 @@ app.put('/api/waste/:id', tokenCheck, onlyRestaurant, (req, res) => {
         return res.status(400).json({ error: 'Please choose a reason.' });
     }
 
-    let newQuantity = Number(foodQuantity);
-    if (wasteUnit && wasteUnit !== record.foodUnit) {
-        if (wasteUnit === 'g' && record.foodUnit === 'kg') {
-            newQuantity = newQuantity / 1000;
-        } else if (wasteUnit === 'kg' && record.foodUnit === 'g') {
-            newQuantity = newQuantity * 1000;
-        } else {
-            return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
-        }
+    let newQuantity = theBoughtUnit(foodQuantity, wasteUnit, record.foodUnit);
+    if (newQuantity === null) {
+        return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
     }
     newQuantity = Math.round(newQuantity * 1000) / 1000;
 
@@ -363,16 +360,9 @@ app.post('/api/houseWaste', tokenCheck, onlyHousehold,(req, res) => {
         return res.status(400).json({ error: 'this item has no recorded purchase'});
     }
 
-    let quantityConverted = Number(foodQuantity);
-
-    if (wasteUnit && wasteUnit !==savedFoodItem.foodUnit) {
-        if(wasteUnit === 'g' && savedFoodItem.foodUnit === 'kg') {
-            quantityConverted = quantityConverted / 1000;
-        }   else if (wasteUnit === 'kg' && savedFoodItem.foodUnit === 'g') {
-            quantityConverted = quantityConverted * 1000;
-        } else {
-            return res.status(400).json({error: ` ${foodItem} can only be logged in ${savedFoodItem.foodUnit}. `});
-        }
+    const quantityConverted = theBoughtUnit(foodQuantity, wasteUnit, savedFoodItem.foodUnit);
+    if (quantityConverted === null) {
+        return res.status(400).json({error: ` ${foodItem} can only be logged in ${savedFoodItem.foodUnit}. `});
     }
 
     // stock left is what is left in all the packs of this food
@@ -549,15 +539,9 @@ app.put('/api/houseWaste/:id', tokenCheck, onlyHousehold, (req, res) => {
     }
 
     // same unit rules as recording waste, kg and g can swap
-    let newQuantity = Number(foodQuantity);
-    if (wasteUnit && wasteUnit !== record.foodUnit) {
-        if (wasteUnit === 'g' && record.foodUnit === 'kg') {
-            newQuantity = newQuantity / 1000;
-        } else if (wasteUnit === 'kg' && record.foodUnit === 'g') {
-            newQuantity = newQuantity * 1000;
-        } else {
-            return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
-        }
+    let newQuantity = theBoughtUnit(foodQuantity, wasteUnit, record.foodUnit);
+    if (newQuantity === null) {
+        return res.status(400).json({ error: `${record.foodItem} can only be logged in ${record.foodUnit}.` });
     }
     newQuantity = Math.round(newQuantity * 1000) / 1000;
 
