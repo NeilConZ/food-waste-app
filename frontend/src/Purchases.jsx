@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import InfoTip from "./InfoTip";
 import { Link } from "react-router-dom";
 import { Check, CircleAlert } from "lucide-react";
-import { authorizationHeaders, moneyFormat, shortDate, unitPriceText, apiUrl } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, unitPriceText, apiUrl, localDay } from "./api";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
 
@@ -13,7 +13,7 @@ function Purchases() {
     const [foodQuantity, setFoodQuantity] = useState('');
     const [foodUnit, setFoodUnit] = useState('kg');
     const [totalPrice, setTotalPrice] = useState('');
-    const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
+    const [purchaseDate, setPurchaseDate] = useState(localDay(0));
     const [response, setResponse] = useState('');
     const [purchases, setPurchases] = useState([]);
 
@@ -25,7 +25,7 @@ function Purchases() {
      function loadPurchases() {
             fetch(`${apiUrl}/api/purchases`, {headers: authorizationHeaders()})
             .then((result) => result.json())
-            .then((data) => setPurchases(data));
+            .then((data) => setPurchases(Array.isArray(data) ? data : []));
         }
 
 

@@ -3,15 +3,13 @@ import { Link } from "react-router-dom";
 import { TriangleAlert, CalendarDays, TrendingDown, TrendingUp, ArrowRight, Leaf, ShoppingBasket } from "lucide-react";
 import { restaurantTips, weighedKg, gramsPerMeal } from "./wasteTips";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl, localDay } from "./api";
 
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // the date a number of days ago, written like 2026-11-30
 function dateText(daysAgo) {
-    const date = new Date();
-    date.setDate(date.getDate() - daysAgo);
-    return date.toISOString().slice(0, 10);
+    return localDay(-daysAgo);
 }
 
 // adds up the waste cost for each reason
@@ -29,12 +27,13 @@ function Insights() {
     useEffect(() => {
         fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setRecords(data));
+        .then((data) => setRecords(Array.isArray(data) ? data : []));
     }, []);
 
     // the last 4 weeks, and the 4 weeks before that to compare with
-    const startText = dateText(28);
-    const previousStartText = dateText(56);
+    // today counts as one of the days
+    const startText = dateText(27);
+    const previousStartText = dateText(55);
     const recent = records.filter((record) => record.wasteDate >= startText);
     const previous = records.filter((record) => record.wasteDate >= previousStartText && record.wasteDate < startText);
 

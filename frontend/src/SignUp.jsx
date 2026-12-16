@@ -118,7 +118,8 @@ function SignUp() {
     async function inviteCodeCheck(code) {
         setInviteCode(code);
 
-        if (code.trim().length < 7) {
+        // a restaurant with a one word name gets a code like N-4821, which is only 6 letters long
+        if (code.trim().length < 6) {
             setFoundRestaurant("");
             return;
         }
@@ -215,6 +216,9 @@ function SignUp() {
             return;
         }
 
+
+        // clear anything left from the last person on this browser first
+        localStorage.clear();
 
         //displays saved details
         localStorage.setItem("token", data.token);

@@ -1,12 +1,13 @@
+import { localDay } from "./api";
+
 // "buy less" tips worked out from the records the app already has
 // it looks at the last 4 weeks, finds food thrown away again and again and why,
 // then gives one plain tip for each, the worst first
 
 // the date 28 days ago, like 2026-11-17
+// today counts as one of the 28 days
 function fourWeeksAgo() {
-    const date = new Date();
-    date.setDate(date.getDate() - 28);
-    return date.toISOString().slice(0, 10);
+    return localDay(-27);
 }
 
 // adds up each food: how many times, how much, the cost and the reason given most

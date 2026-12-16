@@ -1,17 +1,16 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, reasonMeanings, shortDate, apiUrl } from "./api";
+import { amountText, authorizationHeaders, reasonMeanings, shortDate, apiUrl, localDay, roundAmount, unitPriceText } from "./api";
 import Layout from "./Layout";
 import EditWaste from "./EditWaste";
 
 // household waste records with a reason filter, waste history and cost for each item
 function HouseWaste() {
 
-    // records is all waste for this household, trends is the weekly totals
+    // records is all waste for this household
     const [records, setRecords] = useState([]);
     const [recordFilter, setRecordFilter] = useState('');
-    const [trends, setTrends] = useState([]);
     // the record that is open in the Edit sheet
     const [editing, setEditing] = useState(null);
     const [message, setMessage] = useState("");
@@ -39,20 +38,12 @@ function HouseWaste() {
         loadRecords();
     }
 
-    // load the weekly totals again whenever the reason filter changes
-    useEffect(() =>  {
-        fetch(`${apiUrl}/api/houseWaste/trends?wasteReason=` + encodeURIComponent(recordFilter), {headers: authorizationHeaders()})
-        .then((result) => result.json())
-        .then((data) => setTrends(data));
-    }, [recordFilter]);
-
-
     // only keep the records that match the chosen reason, or all of them
     const shownRecord = records.filter(
         (record) => recordFilter === "" || record.wasteReason === recordFilter);
 
     // the cost box shows this month only, like the design
-    const monthStart = new Date().toISOString().slice(0, 8) + "01";
+    const monthStart = localDay(0).slice(0, 8) + "01";
     const totalCost = shownRecord
         .filter((record) => record.wasteDate >= monthStart)
         .reduce((total, record) => total + record.foodQuantity * record.unitPrice, 0);
@@ -84,23 +75,6 @@ function HouseWaste() {
 
     });
 
-    // compare the last two weeks and write a sentence about it
-    let trendMessage = "";
-
-    if(trends.length >= 2) {
-        const latest = trends[trends.length - 1];
-        const previous = trends[trends.length - 2];
-        const change = latest.totalCost - previous.totalCost;
-
-        if (change > 0) {
-            trendMessage = `Waste cost has gone up by £${change.toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;    
-        } else if (change < 0) {
-            trendMessage = `Waste cost has gone down by £${Math.abs(change).toFixed(2)} in the week of ${latest.weekStart} compared with the previous week.`;
-        } else {
-            trendMessage = `Waste cost has stayed the same in the week of ${latest.weekStart}.`;
-        }
-
-    }
     
 
 
@@ -162,7 +136,7 @@ function HouseWaste() {
                         <h3>{month.name.endsWith(thisYear) ? month.name.replace(` ${thisYear}`, "") : month.name}</h3>
                     </div>
                     {month.records.map((record) => (
-                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }} data-tip={`${record.foodQuantity} ${record.foodUnit} × £${record.unitPrice.toFixed(2)} per ${record.foodUnit}. Click to edit or delete.`}>
+                        <button type="button" key={record.id} className="list-row row-button" onClick={() => { setMessage(""); setEditing(record); }} data-tip={`${roundAmount(record.foodQuantity)} ${record.foodUnit} × ${unitPriceText(record.unitPrice, 1, record.foodUnit)}. Click to edit or delete.`}>
                             <div className="row-main">
                                 <span className="lead-icon"><Trash2 size={18} /></span>
                                 <div>
@@ -190,7 +164,7 @@ function HouseWaste() {
                     <div key={foodItem} className="list-row">
                         <div>
                             <strong>{foodItem}</strong>
-                            <div className="subtext">{totals.foodQuantity} {totals.foodUnit} wasted</div>
+                            <div className="subtext">{roundAmount(totals.foodQuantity)} {totals.foodUnit} wasted</div>
                         </div>
                         <strong>£{totals.foodCost.toFixed(2)}</strong>
                     </div>

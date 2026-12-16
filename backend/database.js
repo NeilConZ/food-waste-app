@@ -225,4 +225,19 @@ dataBase.exec(`
     )
 `);
 
+// which packs each household waste record came out of and how much from each
+// so deleting or shrinking a record puts the food back in the same packs
+// its own table so the waste and pack tables do not change for everyone else
+dataBase.exec(`
+    CREATE TABLE IF NOT EXISTS houseWastePacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    amount REAL NOT NULL,
+    wasteId INTEGER NOT NULL,
+    packId INTEGER NOT NULL,
+    userId INTEGER NOT NULL,
+    FOREIGN KEY (wasteId) REFERENCES houseWasteRecords(id),
+    FOREIGN KEY (packId) REFERENCES houseFoodPurchases(id)
+    )
+`);
+
 export default dataBase;

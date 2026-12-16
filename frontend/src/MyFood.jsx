@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { Check, CircleAlert, Info, Plus, Search, X } from "lucide-react";
 import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
-import { authorizationHeaders, foodStatus, categories, apiUrl } from "./api";
+import { authorizationHeaders, foodStatus, categories, apiUrl, localDay } from "./api";
 import FoodRow from "./FoodRow";
 
 
@@ -39,7 +39,7 @@ function MyFood() {
     }, []);
 
     // today as text like 2026-11-30
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay(0);
 
     // gets every pack this household has added
     function loadPacks() {
@@ -53,12 +53,19 @@ function MyFood() {
 
     // put the amount back if Mark as used was pressed by mistake
     async function undoUsed() {
-        await fetch(`${apiUrl}/api/housePurchases/${used.id}/quantityLeft`, {
+        const result = await fetch(`${apiUrl}/api/housePurchases/${used.id}/quantityLeft`, {
             method: "PUT",
             headers: authorizationHeaders(),
             body: JSON.stringify({ quantityLeft: used.amount }),
         });
         setUsed(null);
+
+        // only say it is back if the backend really saved it
+        if (!result.ok) {
+            const data = await result.json().catch(() => ({}));
+            setSavedMessage(data.error || `Could not put ${used.name} back, please try again.`);
+            return;
+        }
         setSavedMessage(`${used.name} is back in My Food`);
         loadPacks();
     }

@@ -54,7 +54,10 @@ function PageProtected({ roles, children}) {
     // if it has run out, clear it and make them log in again
     let tokenData;
     try {
-        tokenData = JSON.parse(atob(token.split(".")[1]));
+        // tokens use - and _ where atob wants + and /, so swap them back first
+        // without this about one login in four failed and went straight back to Log in
+        const middle = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        tokenData = JSON.parse(atob(middle));
     } catch {
         tokenData = null;
     }

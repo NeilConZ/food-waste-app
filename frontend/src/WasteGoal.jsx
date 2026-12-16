@@ -22,7 +22,7 @@ function WasteGoal({ team }) {
     function loadGoal() {
         fetch(`${apiUrl}/api/${endpoint}`, { headers: authorizationHeaders() })
         .then((result) => result.ok ? result.json() : null)
-        .then((data) => setGoal(data));
+        .then((data) => setGoal(data && !data.error ? data : null));
     }
 
     useEffect(() => {

@@ -47,6 +47,10 @@ function Login() {
             return;
         }
 
+        // clear anything left from the last person on this browser first
+        // otherwise their household name and read notifications showed for the new person
+        localStorage.clear();
+
         // save the token so every page after this can send it to the backend
         localStorage.setItem("token", data.token);
         localStorage.setItem("userName", data.userName);

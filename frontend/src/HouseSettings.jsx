@@ -14,7 +14,7 @@ function HouseSettings() {
     useEffect(() => {
         fetch(`${apiUrl}/api/myHousehold`, { headers: authorizationHeaders() })
         .then((result) => result.ok ? result.json() : null)
-        .then((data) => setHousehold(data));
+        .then((data) => setHousehold(data && !data.error ? data : null));
     }, []);
 
     // saves straight away when a reminder box is ticked or unticked

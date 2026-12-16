@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import Layout from "./Layout";
 import { Check, ChevronRight, Lock } from "lucide-react";
-import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl, localDay } from "./api";
 import { DeleteRecordSheet, EditRecordSheet } from "./EditRecordSheet";
 
 // staff can change their own records from today and yesterday, like figma S7 and S11
 function canEdit(record) {
-    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const yesterday = localDay(-1);
     return record.wasteDate >= yesterday;
 }
 

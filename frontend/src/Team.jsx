@@ -26,7 +26,7 @@ function Team() {
     function loadTeam() {
         fetch(`${apiUrl}/api/team`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setTeam(data));
+        .then((data) => setTeam(Array.isArray(data) ? data : []));
     }
 
     // load the people and the restaurant details once when the page opens
@@ -35,7 +35,7 @@ function Team() {
 
         fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setRestaurant(data));
+        .then((data) => setRestaurant(data && !data.error ? data : null));
     }, []);
 
     // the link opens sign up with the code already filled in

@@ -1,18 +1,20 @@
 import { useState } from "react";
 import { X } from "lucide-react";
-import { moneyFormat, shortDate } from "./api";
+import { moneyFormat, shortDate, localDay } from "./api";
 
 // the date a number of days ago, like 2026-11-08
 function daysAgo(days) {
-    const date = new Date();
-    date.setDate(date.getDate() - days);
-    return date.toISOString().slice(0, 10);
+    return localDay(-days);
 }
 
 // puts quotes round a value if it has a comma or a quote in it, so the csv columns stay right
+// text that starts with = + - or @ gets a ' in front, so Excel shows it as text and never runs it as a formula
 function csvValue(value) {
-    const text = String(value ?? "");
-    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    let text = String(value ?? "");
+    if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) {
+        text = "'" + text;
+    }
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 // stops names like <b> turning into html in the pdf
@@ -26,7 +28,8 @@ function ExportRecords({ records, onClose, onDone }) {
     const [withNames, setWithNames] = useState(true);
     const [format, setFormat] = useState("csv");
 
-    const start = range === "all" ? "" : daysAgo(Number(range));
+    // today counts as one of the days, so a week is today and the 6 days before it
+    const start = range === "all" ? "" : daysAgo(Number(range) - 1);
     const chosen = records.filter((record) => record.wasteDate >= start);
 
     // file name like records-19Oct-15Nov
@@ -137,9 +140,9 @@ function ExportRecords({ records, onClose, onDone }) {
                 <div className="field">
                     <label htmlFor="export-range">Date range</label>
                     <select id="export-range" value={range} onChange={(event) => setRange(event.target.value)}>
-                        <option value="7">Last week · {shortDate(daysAgo(7))} – {shortDate(daysAgo(0))}</option>
-                        <option value="28">Last 4 weeks · {shortDate(daysAgo(28))} – {shortDate(daysAgo(0))}</option>
-                        <option value="90">Last 3 months · {shortDate(daysAgo(90))} – {shortDate(daysAgo(0))}</option>
+                        <option value="7">Last week · {shortDate(daysAgo(6))} – {shortDate(daysAgo(0))}</option>
+                        <option value="28">Last 4 weeks · {shortDate(daysAgo(27))} – {shortDate(daysAgo(0))}</option>
+                        <option value="90">Last 3 months · {shortDate(daysAgo(89))} – {shortDate(daysAgo(0))}</option>
                         <option value="all">All records</option>
                     </select>
                 </div>

@@ -3,7 +3,7 @@ import InfoTip from "./InfoTip";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { amountText, authorizationHeaders, daysLeft, foodStatus, shortDate, unitPriceText, apiUrl } from "./api";
+import { amountText, authorizationHeaders, daysLeft, foodStatus, shortDate, unitPriceText, apiUrl, localDay } from "./api";
 import FoodRow from "./FoodRow";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
@@ -23,14 +23,14 @@ function Household(){
      function loadPurchases() {
             fetch(`${apiUrl}/api/housePurchases`, {headers: authorizationHeaders()})
             .then((result) => result.json())
-            .then((data) => setPurchases(data));
+            .then((data) => setPurchases(Array.isArray(data) ? data : []));
         }
 
     // the items the household has bought and how much of each is left
     function loadFoodItems(){
         fetch(`${apiUrl}/api/houseItems`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setFoodItems(data));
+        .then((data) => setFoodItems(Array.isArray(data) ? data : []));
     }
         // load everything once when the page opens
         useEffect(() => {
@@ -40,7 +40,7 @@ function Household(){
             // waste records, only used for the "wasted so far" number
             fetch(`${apiUrl}/api/houseWaste`, {headers: authorizationHeaders()})
             .then((result) => result.json())
-            .then((data) => setWasteRecords(data));
+            .then((data) => setWasteRecords(Array.isArray(data) ? data : []));
         }, []);
 
     
@@ -61,9 +61,9 @@ function Household(){
 
     // waste this month and last month, like the "Wasted this month" card in the design
     const now = new Date();
-    const monthStart = now.toISOString().slice(0, 8) + "01";
+    const monthStart = localDay(0).slice(0, 8) + "01";
     const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 15);
-    const lastMonthStart = lastMonthDate.toISOString().slice(0, 8) + "01";
+    const lastMonthStart = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, "0")}-01`;
     const lastMonthName = lastMonthDate.toLocaleDateString("en-GB", { month: "long" });
     let wasteCost = 0;
     let lastMonthCost = 0;

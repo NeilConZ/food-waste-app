@@ -3,7 +3,7 @@ import NoteField from "./NoteField";
 import InfoTip from "./InfoTip";
 import { Check } from "lucide-react";
 import { Sheet } from "./AccountParts";
-import { amountText, authorizationHeaders, houseReasons, apiUrl } from "./api";
+import { amountText, authorizationHeaders, houseReasons, apiUrl, localDay } from "./api";
 
 // the Record waste sheet from figma H12, opened on a food page so the food is already known
 function RecordWasteSheet({ pack, onClose, onSaved }) {
@@ -14,7 +14,7 @@ function RecordWasteSheet({ pack, onClose, onSaved }) {
     const units = pack.foodUnit === "kg" || pack.foodUnit === "g" ? ["kg", "g"] : [pack.foodUnit];
     const [otherUnit, setOtherUnit] = useState(pack.foodUnit);
     const [wasteReason, setWasteReason] = useState("");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay(0);
     const [wasteDate, setWasteDate] = useState(today);
     const [note, setNote] = useState("");
     const [response, setResponse] = useState("");

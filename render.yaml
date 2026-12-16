@@ -14,9 +14,11 @@ services:
       # the free plan wipes the database on restart, so the demo accounts are made again
       - key: DEMO_SEED_ON_START
         value: "true"
-      # no email service yet, so the reset link shows on the page
+      # no email service yet, the reset link is printed in the Render logs instead
+      # this must stay false on a public site, when it was true anyone could reset any account
+      # just by typing its email address
       - key: SHOW_RESET_LINK
-        value: "true"
+        value: "false"
       - key: APP_URL
         value: https://cashcrumb-demo.vercel.app
       - key: AI_PROVIDER

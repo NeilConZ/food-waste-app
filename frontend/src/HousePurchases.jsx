@@ -1,29 +1,20 @@
 import { useState, useEffect } from "react";
 import InfoTip from "./InfoTip";
 import { Link } from "react-router-dom";
-import { Check, CircleAlert, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { authorizationHeaders, shortDate, unitPriceText, apiUrl } from "./api";
 import Layout from "./Layout";
 import PurchaseRows from "./PurchaseRows";
 
 // the household records food they have bought and sees the purchase history
 function HousePurchases() {
-    // what is typed into the form, the date starts as today
-    const [foodItem, setFoodItem] = useState('');
-    const [foodQuantity, setFoodQuantity] = useState('');
-    const [foodUnit, setFoodUnit] = useState('kg');
-    const [totalPrice, setTotalPrice] = useState('');
-    const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
-    const [response, setResponse] = useState('');
     const [purchases, setPurchases] = useState([]);
-    const [useByDate, setUseByDate] = useState('');
-
 
      // gets the purchases of this household for the history table
      function loadPurchases() {
             fetch(`${apiUrl}/api/housePurchases`, {headers: authorizationHeaders()})
             .then((result) => result.json())
-            .then((data) => setPurchases(data));
+            .then((data) => setPurchases(Array.isArray(data) ? data : []));
         }
 
 
@@ -33,63 +24,7 @@ function HousePurchases() {
         }, []); 
 
 
-    // runs when the purchase form is sent
-    async function Submit(event) {
-        event.preventDefault();
-
-        // quick checks before sending anything
-        if (foodItem.trim() === "") {
-            setResponse('please enter a food item.');
-            return;
-        }
-
-        if (foodQuantity === "" || foodQuantity <=0) {
-            setResponse("please enter a quantity above 0.");
-            return;
-        }
-
-        if (useByDate && useByDate < purchaseDate) {
-            setResponse("the use-by date can not be before the date bought.");
-            return;
-        }
-
-        if (totalPrice === "" || totalPrice <=0) {
-            setResponse("please enter a price above 0.");
-            return;
-        }
-
-
-        const result = await fetch(`${apiUrl}/api/housePurchases`, {
-            method: "POST",
-            headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate, useByDate }),
-
-        });
-
-
-        // for example the item was already bought in a different unit
-        if (!result.ok) {
-            const errorReason = await result.json();
-            setResponse(errorReason.error);
-            return;
-        }
-
-        // show what was saved, clear the form and update the history
-        setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for £${totalPrice} on ${purchaseDate}`);
-
-
-       
-
-        setFoodItem("");
-        setFoodQuantity("");
-        setTotalPrice("");
-        setUseByDate("");
-        loadPurchases();
-
-    }
-
-    // the backend and the checks above both use response, a saved message starts with "Purchase Saved"
-    const savedMessage = response.startsWith("Purchase Saved");
+    // food is added on My Food now, so this page only shows the history
 
     return (
         <Layout title="Purchases">

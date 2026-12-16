@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bell, CalendarCheck, CircleAlert, Clock, PackageX, Target, TriangleAlert, ClipboardList, Plus } from "lucide-react";
-import { authorizationHeaders, daysLeft, moneyFormat, apiUrl } from "./api";
+import { authorizationHeaders, daysLeft, moneyFormat, apiUrl, localDay } from "./api";
 
 // gets a list from the backend, or an empty list if it fails
 async function getList(path) {
@@ -27,7 +27,7 @@ function goalNote(goal, link) {
 // works out the notifications from the data the app already has, figma H25, M16 and S14
 async function loadNotes(role) {
     const notes = [];
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay(0);
 
     if (role === "household") {
         // reminders follow Settings: off means only the past use-by warning, and how many days before

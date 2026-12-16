@@ -2,13 +2,13 @@ import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Cell } from "recharts";
 import { Check, TrendingDown, TrendingUp } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat, apiUrl } from "./api";
+import { authorizationHeaders, moneyFormat, apiUrl, localDay } from "./api";
 
 // the three time periods the manager can choose on the Breakdown tab
 const timePeriods = [
     { label: "Week", days: 7 },
-    { label: "Month", days: 30 },
-    { label: "Quarter", days: 90 },
+    { label: "Month", days: 28 },
+    { label: "Quarter", days: 91 },
 ];
 
 const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -16,9 +16,7 @@ const dayLongNames = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays
 
 // the date a number of days ago, like 2026-11-08
 function daysAgo(days) {
-    const date = new Date();
-    date.setDate(date.getDate() - days);
-    return date.toISOString().slice(0, 10);
+    return localDay(-days);
 }
 
 // monday of the week a date is in, like 2026-11-30
@@ -33,7 +31,7 @@ function mondayOf(dateText) {
 function Analytics() {
     const [records, setRecords] = useState([]);
     const [tab, setTab] = useState("trends");
-    const [days, setDays] = useState(30);
+    const [days, setDays] = useState(28);
 
     useEffect(() => {
         fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
@@ -66,8 +64,10 @@ function Analytics() {
     const anyWaste = weeks.some((week) => week.total > 0);
 
     // BREAKDOWN: only what happened inside the chosen period
-    const startText = daysAgo(days);
-    const previousStartText = daysAgo(days * 2);
+    // today counts as one of the days, so a week is today and the 6 days before it
+    // the same periods as Overview, so both pages show the same total
+    const startText = daysAgo(days - 1);
+    const previousStartText = daysAgo(days * 2 - 1);
     const recordsInPeriod = records.filter((record) => record.wasteDate >= startText);
     const wasteCost = recordsInPeriod.reduce((total, record) => total + cost(record), 0);
     const previousCost = records

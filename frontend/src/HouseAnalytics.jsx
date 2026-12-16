@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, LabelList, Cell } from "recharts";
 import { Leaf, Lightbulb, ShoppingBasket, TrendingDown, TrendingUp } from "lucide-react";
 import { householdTips, weighedKg, gramsPerMeal, ukKgPerPersonWeek } from "./wasteTips";
-import { authorizationHeaders, apiUrl } from "./api";
+import { authorizationHeaders, apiUrl, localDay } from "./api";
 import Layout from "./Layout";
 
 // a tip for the category that is wasted most, shown in the green box like the design
@@ -102,7 +102,7 @@ function HouseAnalytics() {
     const usedValue = purchases.reduce((total, pack) => total + (pack.totalPrice * (pack.foodQuantity - pack.quantityLeft)) / pack.foodQuantity, 0);
     const eatenValue = Math.max(usedValue - totalWaste, 0);
     const eatenShare = usedValue > 0 ? Math.round((eatenValue / usedValue) * 100) : 0;
-    const fourWeeksAgo = new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10);
+    const fourWeeksAgo = localDay(-27);
     const kgPerWeek = weighedKg(records.filter((record) => record.wasteDate >= fourWeeksAgo)) / 4;
     const mealsPerWeek = Math.round((kgPerWeek * 1000) / gramsPerMeal * 10) / 10;
     const ukAverage = people * ukKgPerPersonWeek;
@@ -123,7 +123,7 @@ function HouseAnalytics() {
                     {lastMonthSoFar > 0
                         ? `${money(Math.abs(change))} ${change > 0 ? "more" : "less"} than ${lastMonth.name} so far.`
                         : `Nothing recorded in ${lastMonth.name} to compare with.`}
-                    {totalSpent > 0 && ` ${((totalWaste / totalSpent) * 100).toFixed(0)}% of the food you've bought has been wasted.`}
+                    {totalSpent > 0 && ` ${Math.min((totalWaste / totalSpent) * 100, 100).toFixed(0)}% of the food you've bought has been wasted.`}
                 </p>
             </div>
 

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Plus } from "lucide-react";
 import Layout from "./Layout";
 import { Tip } from "./GettingStarted";
-import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl, roundAmount } from "./api";
 
 
 //staff home page with a button to record waste, quick record buttons and the latest records
@@ -20,7 +20,7 @@ function Staff() {
     function loadFoodItems() {
         fetch(`${apiUrl}/api/items`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setFoodItems(data));
+        .then((data) => setFoodItems(Array.isArray(data) ? data : []));
     }
 
 
@@ -28,7 +28,7 @@ function Staff() {
     function loadRecords() {
         fetch(`${apiUrl}/api/waste/recent`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setRecords(data));
+        .then((data) => setRecords(Array.isArray(data) ? data : []));
     }
 
 
@@ -53,8 +53,8 @@ function Staff() {
             <div className="card">
                 <h3>Quick record</h3>
                 <div className="quick-buttons">
-                    {foodItems.slice(0, 6).map((item) => (
-                        <Link key ={item.id} to={`/restaurant/staff/record?item=${encodeURIComponent(item.foodItem)}`} className="quick-button" data-tip={`${item.remainingStock} ${item.foodUnit} left · tap to record waste`}>{item.foodItem}</Link>
+                    {foodItems.filter((item) => item.remainingStock > 0).slice(0, 6).map((item) => (
+                        <Link key ={item.id} to={`/restaurant/staff/record?item=${encodeURIComponent(item.foodItem)}`} className="quick-button" data-tip={`${roundAmount(item.remainingStock)} ${item.foodUnit} left · tap to record waste`}>{item.foodItem}</Link>
                     ))}
                 </div>   
             </div>

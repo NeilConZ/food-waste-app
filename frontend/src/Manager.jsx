@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Wallet, Scale, ClipboardList } from "lucide-react";
 import Layout from "./Layout";
-import { authorizationHeaders, moneyFormat, shortDate, apiUrl } from "./api";
+import { authorizationHeaders, moneyFormat, shortDate, apiUrl, localDay } from "./api";
 import WasteGoal from "./WasteGoal";
 import { SetupChecklist, Tip } from "./GettingStarted";
 import WeeklySummary from "./WeeklySummary";
@@ -53,28 +53,27 @@ function Manager() {
     useEffect(() =>  {
         fetch(`${apiUrl}/api/waste`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setRecords(data));
+        .then((data) => setRecords(Array.isArray(data) ? data : []));
 
         fetch(`${apiUrl}/api/waste/trends`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setTrends(data));
+        .then((data) => setTrends(Array.isArray(data) ? data : []));
 
         fetch(`${apiUrl}/api/myRestaurant`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setRestaurant(data));
+        .then((data) => setRestaurant(data && !data.error ? data : null));
     }, []);
 
 
     // the start of the chosen period and of the one before it, to compare with
-    const fourWeekAgo = new Date();
-    fourWeekAgo.setDate(fourWeekAgo.getDate() - days);
-    const eightWeekAgo = new Date();
-    eightWeekAgo.setDate(eightWeekAgo.getDate() - days * 2);
+    // today counts as one of the days, so the last 7 days is today and the 6 days before it
+    const fourWeekAgo = localDay(-(days - 1));
+    const eightWeekAgo = localDay(-(days * 2 - 1));
 
     //gets record from 4 and 8 weeks ago
-    const lastFourWeeks = records.filter((record) => new Date(record.wasteDate) >= fourWeekAgo);
+    const lastFourWeeks = records.filter((record) => record.wasteDate >= fourWeekAgo);
 
-    const fourWeekBefore = records.filter((record) => new Date(record.wasteDate) >= eightWeekAgo && new Date(record.wasteDate) < fourWeekAgo);
+    const fourWeekBefore = records.filter((record) => record.wasteDate >= eightWeekAgo && record.wasteDate < fourWeekAgo);
 
 
     //adds up cost from those times

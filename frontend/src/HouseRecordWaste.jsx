@@ -5,7 +5,7 @@ import NoteField from "./NoteField";
 import BinTip from "./BinTip";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, CircleAlert, CircleCheck, Clock, Plus } from "lucide-react";
-import { amountText, authorizationHeaders, houseReasons, apiUrl } from "./api";
+import { amountText, authorizationHeaders, houseReasons, apiUrl, localDay, roundAmount } from "./api";
 import Layout from "./Layout";
 
 
@@ -22,7 +22,7 @@ function HouseRecordWaste() {
     const [foodQuantity, setFoodQuantity] = useState('');
     const [wasteUnit, setWasteUnit] = useState('');
     const [wasteReason, setWasteReason] = useState('');
-    const [wasteDate, setWasteDate] =useState(new Date().toISOString().slice(0,10));
+    const [wasteDate, setWasteDate] =useState(localDay(0));
     const [note, setNote] = useState("");
     const [changingDate, setChangingDate] = useState(false);
     const [response, setResponse] = useState("");
@@ -31,13 +31,13 @@ function HouseRecordWaste() {
     const [saved, setSaved] = useState(null);
 
     // today, so the date box can not go past it
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay(0);
 
     // gets the items this household has bought and how much is left, for the dropdown
     function loadFoodItems() {
         fetch(`${apiUrl}/api/houseItems`, {headers: authorizationHeaders()})
         .then((result) => result.json())
-        .then((data) => setFoodItems(data));
+        .then((data) => setFoodItems(Array.isArray(data) ? data : []));
     }
 
     // load the items once when the page opens
@@ -144,6 +144,8 @@ function HouseRecordWaste() {
         setFoodItem("");
         setFoodQuantity("");
         setWasteReason("");
+        // the note is for this record only, so the next one starts empty
+        setNote("");
         loadFoodItems();
         setWasteUnit("");
 
@@ -258,7 +260,7 @@ function HouseRecordWaste() {
                 </div>
             </div>
 
-            {selectedItem && <p className="subtext remaining-stock">{selectedItem.remainingStock} {selectedItem.foodUnit} available</p>}
+            {selectedItem && <p className="subtext remaining-stock">{roundAmount(selectedItem.remainingStock)} {selectedItem.foodUnit} available</p>}
 
             <div className="field">
                 <label htmlFor="waste-reason">Reason</label>

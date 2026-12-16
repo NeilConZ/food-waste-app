@@ -24,9 +24,25 @@ export function shortDate(date) {
     return parsed.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
+// a date on this computer's own clock, like 2026-12-16
+// 0 is today, -1 is yesterday and 1 is tomorrow
+// toISOString uses UK winter time all year, so in summer it was a day behind between midnight and 1am
+export function localDay(days = 0) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// rounds an amount to 3 decimal places, so 0.1 + 0.2 shows as 0.3 and not 0.30000000000000004
+export function roundAmount(amount) {
+    return Math.round(Number(amount) * 1000) / 1000;
+}
+
 // how many days until the date on the pack, 0 means today and below 0 means it has passed
 export function daysLeft(packDate) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay(0);
     return Math.round((new Date(packDate) - new Date(today)) / (24 * 60 * 60 * 1000));
 }
 
@@ -72,6 +88,7 @@ export function foodStatus(food) {
 
 // how much food there is, written the right way, like 1 item, 6 items, 1 serving or 200 g
 export function amountText(amount, unit) {
+    amount = roundAmount(amount);
     if (unit === "items" || unit === "servings") {
         // slice takes the last letter off, so items becomes item
         const word = amount === 1 ? unit.slice(0, -1) : unit;
@@ -102,6 +119,9 @@ export const reasonMeanings = {
     "Forgot about it": "It was at the back of the fridge or cupboard",
     "Cooked too much": "Made more than you could eat",
 };
+
+// the restaurant waste reasons, the same list as the backend
+export const restaurantReasons = ["Preparation waste", "Spoiled", "Expired", "Incorrect order", "Overproduction", "Customer leftovers"];
 
 // the household waste reasons from the design, the same list as the backend
 export const houseReasons = ["Forgot about it", "Cooked too much", "Spoiled", "Expired"];
