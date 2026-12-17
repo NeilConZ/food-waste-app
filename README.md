@@ -9,6 +9,9 @@ Link to Github - https://github.com/NeilConZ/food-waste-app/
 App: https://cashcrumb.onrender.com
 Website: https://cashcrumb-site.onrender.com
 
+## Link to figma: 
+https://www.figma.com/design/A4xK7XFOluo7d3hxciAPSl/CashCrumb?node-id=0-1&t=5GI6EXtldPEmCQVq-1
+
 ## First-time setup
 
 you must have Node.js 22 or newer installed.
