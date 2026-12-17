@@ -840,7 +840,10 @@ app.post('/api/purchases', tokenCheck, onlyManager, (req, res) => {
         return res.status(400).json({error: 'Quantity and price must be numbers and not text'});
     }
 
-
+    // food can not have been bought in the future, same check as the waste records
+    if (isFutureDate(purchaseDate)) {
+        return res.status(400).json({ error: 'The date can not be in the future.' });
+    }
 
     const existingItem = dataBase.prepare('SELECT foodUnit FROM foodItems WHERE foodItem = ? AND restaurantId = ?').get(foodItem, req.user.restaurantId);
 

@@ -28,6 +28,8 @@ function MyFood() {
     const [savedMessage, setSavedMessage] = useState("");
     // stops "No food added yet" showing for a moment while the list is still loading
     const [loaded, setLoaded] = useState(false);
+    // true while the food is being saved, so a double tap can not add it twice
+    const [saving, setSaving] = useState(false);
     // Mark as used on a food page sends what it was, so it can be undone here
     const location = useLocation();
     const [used, setUsed] = useState(location.state?.used || null);
@@ -89,6 +91,10 @@ function MyFood() {
     // runs when the Add food form is sent
     async function saveFood(event) {
         event.preventDefault();
+
+        // already saving, so ignore another tap
+        if (saving) return;
+
         setSavedMessage("");
 
         // quick checks before sending anything
@@ -117,22 +123,29 @@ function MyFood() {
             return;
         }
 
-        const result = await fetch(`${apiUrl}/api/housePurchases`, {
-            method: "POST",
-            headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem: foodItem.trim(), category, foodQuantity, foodUnit, dateType, useByDate, totalPrice, purchaseDate: today }),
-        });
+        setSaving(true);
+        try {
+            const result = await fetch(`${apiUrl}/api/housePurchases`, {
+                method: "POST",
+                headers: authorizationHeaders(),
+                body: JSON.stringify({ foodItem: foodItem.trim(), category, foodQuantity, foodUnit, dateType, useByDate, totalPrice, purchaseDate: today }),
+            });
 
-        // for example the food was added before in a different unit
-        if (!result.ok) {
-            const errorReason = await result.json();
-            setResponse(errorReason.error);
-            return;
+            // for example the food was added before in a different unit
+            if (!result.ok) {
+                const errorReason = await result.json();
+                setResponse(errorReason.error);
+                return;
+            }
+
+            setSavedMessage(`${foodItem.trim()} added`);
+            closeForm();
+            loadPacks();
+        } catch {
+            setResponse("Could not save, please check your connection and try again.");
+        } finally {
+            setSaving(false);
         }
-
-        setSavedMessage(`${foodItem.trim()} added`);
-        closeForm();
-        loadPacks();
     }
 
     // only packs that still have food left, soonest date first
@@ -242,7 +255,7 @@ function MyFood() {
 
                         <div className="sheet-buttons">
                             <button type="button" className="button button-outline" onClick={closeForm}>Cancel</button>
-                            <button type="submit" className="button button-green">Save</button>
+                            <button type="submit" className="button button-green" disabled={saving}>{saving ? "Saving..." : "Save"}</button>
                         </div>
                     </form>
                 </div>

@@ -16,6 +16,11 @@ function Purchases() {
     const [purchaseDate, setPurchaseDate] = useState(localDay(0));
     const [response, setResponse] = useState('');
     const [purchases, setPurchases] = useState([]);
+    // true while the purchase is being saved, so a double tap can not save it twice
+    const [saving, setSaving] = useState(false);
+
+    // today, so the date box can not go past it
+    const today = localDay(0);
 
     // the symbol for the restaurant's currency
     const currencySymbol = { GBP: "£", EUR: "€", USD: "$" }[localStorage.getItem("currency")] || "£";
@@ -39,6 +44,9 @@ function Purchases() {
     async function Submit(event) {
         event.preventDefault();
 
+        // already saving, so ignore another tap
+        if (saving) return;
+
         // quick checks before sending anything
         if (foodItem.trim() === "") {
             setResponse('please enter a food item.');
@@ -55,32 +63,44 @@ function Purchases() {
             return;
         }
 
-
-        const result = await fetch(`${apiUrl}/api/purchases`, {
-            method: "POST",
-            headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate }),
-
-        });
-
-
-        // for example the item was already bought in a different unit
-        if (!result.ok) {
-            const errorReason = await result.json();
-            setResponse(errorReason.error);
+        // food can not have been bought on a day that has not happened yet
+        if (purchaseDate === "" || purchaseDate > today) {
+            setResponse("please enter a date that is not in the future.");
             return;
         }
 
-        // show what was saved, clear the form and update the history
-        setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for ${moneyFormat(Number(totalPrice))} on ${purchaseDate}`);
+        setSaving(true);
+        try {
+            const result = await fetch(`${apiUrl}/api/purchases`, {
+                method: "POST",
+                headers: authorizationHeaders(),
+                body: JSON.stringify({ foodItem: foodItem.trim(), foodQuantity, foodUnit, totalPrice, purchaseDate }),
+
+            });
+
+
+            // for example the item was already bought in a different unit
+            if (!result.ok) {
+                const errorReason = await result.json();
+                setResponse(errorReason.error);
+                return;
+            }
+
+            // show what was saved, clear the form and update the history
+            setResponse(`Purchase Saved: ${foodQuantity} ${foodUnit} of ${foodItem} for ${moneyFormat(Number(totalPrice))} on ${purchaseDate}`);
 
 
        
 
-        setFoodItem("");
-        setFoodQuantity("");
-        setTotalPrice("");
-        loadPurchases();
+            setFoodItem("");
+            setFoodQuantity("");
+            setTotalPrice("");
+            loadPurchases();
+        } catch {
+            setResponse("Could not save, please check your connection and try again.");
+        } finally {
+            setSaving(false);
+        }
 
     }
 
@@ -140,11 +160,11 @@ function Purchases() {
 
                     <div className="field">
                         <label htmlFor="buy-date">Date bought</label>
-                        <input id="buy-date" type="date" value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)}/>
+                        <input id="buy-date" type="date" max={today} value={purchaseDate} onChange={(event) => setPurchaseDate(event.target.value)}/>
                     </div>
                 </div>
 
-                <button type="submit" className="button button-green">Save</button>
+                <button type="submit" className="button button-green" disabled={saving}>{saving ? "Saving..." : "Save"}</button>
             </form>
 
             {/* purchase history, newest first */}

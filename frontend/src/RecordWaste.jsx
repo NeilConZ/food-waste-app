@@ -23,6 +23,8 @@ function RecordWaste() {
     const [foodItems, setFoodItems] = useState([]);
     // what was just saved, so we can show the "Waste recorded" screen
     const [saved, setSaved] = useState(null);
+    // true while the record is being saved, so a double tap can not save it twice
+    const [saving, setSaving] = useState(false);
 
       // managers and staff go back to their correct corresponding home page
     const homePage = localStorage.getItem("userRole") === "manager" ? "/restaurant/manager" : "/restaurant/staff";
@@ -89,6 +91,9 @@ function RecordWaste() {
 
         event.preventDefault();
 
+        // already saving, so ignore another tap
+        if (saving) return;
+
         // quick checks so we do not send half a form
         if (foodItem === "") {
             setResponse('please enter a food item.');
@@ -105,31 +110,38 @@ function RecordWaste() {
             return;
         }
 
-        const result = await fetch (`${apiUrl}/api/waste`, {
-            method: 'POST',
-            headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
+        setSaving(true);
+        try {
+            const result = await fetch (`${apiUrl}/api/waste`, {
+                method: 'POST',
+                headers: authorizationHeaders(),
+                body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate}),
         
 
-        });
+            });
 
-        // the backend says why it did not save, for example not enough stock
-        if (!result.ok) {
-            const errorReason = await result.json();
-            setResponse(errorReason.error);
-            return;
+            // the backend says why it did not save, for example not enough stock
+            if (!result.ok) {
+                const errorReason = await result.json();
+                setResponse(errorReason.error);
+                return;
+            }
+
+
+            // show what was saved, then clear the form and update the stock
+            setResponse("");
+            setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated });
+
+            setFoodItem("");
+            setFoodQuantity("");
+            setWasteUnit("");
+            setWasteReason("");
+            loadFoodItems();
+        } catch {
+            setResponse("Could not save, please check your connection and try again.");
+        } finally {
+            setSaving(false);
         }
-
-
-        // show what was saved, then clear the form and update the stock
-        setResponse("");
-        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated });
-
-        setFoodItem("");
-        setFoodQuantity("");
-        setWasteUnit("");
-        setWasteReason("");
-        loadFoodItems();
 
     }
 
@@ -194,8 +206,8 @@ function RecordWaste() {
                 </div>
 
                     <div className="field">
-                        <label>Food item </label>
-                        <select value={foodItem} onChange={(event) => itemChosen(event.target.value)}>
+                        <label htmlFor="record-item">Food item </label>
+                        <select id="record-item" value={foodItem} onChange={(event) => itemChosen(event.target.value)}>
                             <option value="">Pick an item</option>
                             {/* one option for every item the restaurant still has in stock */}
                             {inStock.map((item) => (
@@ -206,8 +218,9 @@ function RecordWaste() {
 
                     <div className="two-columns">
                         <div className="field">
-                            <label>Quantity </label>
+                            <label htmlFor="record-quantity">Quantity </label>
                             <input
+                                id="record-quantity"
                                 type="number"
                                 step={0.01}
                                 placeholder="0"
@@ -217,9 +230,9 @@ function RecordWaste() {
                         </div>
 
                         <div className="field">
-                            <label>Unit</label>
+                            <label htmlFor="record-unit">Unit</label>
                             {/* only shows kg and g, or the unit the item was bought in */}
-                            <select value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
+                            <select id="record-unit" value={wasteUnit} onChange={(event) => setWasteUnit(event.target.value)}>
                                 {unitOptions.length === 0 && <option value="">Select...</option>}
                                 {unitOptions.map((unit) => (
                                     <option key={unit} value={unit}>{unit}</option>
@@ -231,8 +244,8 @@ function RecordWaste() {
                     {selectedItem && <p className="subtext remaining-stock">{roundAmount(selectedItem.remainingStock)} {selectedItem.foodUnit} available</p>}
 
                     <div className="field">
-                        <label>Reason</label>
-                        <select value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
+                        <label htmlFor="record-reason">Reason</label>
+                        <select id="record-reason" value={wasteReason} onChange={(event) => setWasteReason(event.target.value)}>
                             <option value="">Choose a reason</option>
                             {restaurantReasons.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
                         </select>
@@ -258,7 +271,7 @@ function RecordWaste() {
                         </div>
                     )}
 
-                    <button type="submit" className="button button-green">Submit</button>
+                    <button type="submit" className="button button-green" disabled={saving}>{saving ? "Saving..." : "Submit"}</button>
                 </form>
             </div>
         </Layout>

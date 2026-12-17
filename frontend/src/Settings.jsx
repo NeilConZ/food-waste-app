@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Check, CircleAlert } from "lucide-react";
 import Layout from "./Layout";
 import { authorizationHeaders, apiUrl } from "./api";
-import { AccountCard, ProfileCard } from "./AccountParts";
+import { AccountCard, ProfileCard, Sheet } from "./AccountParts";
 
 // manager settings
 function Settings() {
@@ -14,6 +14,8 @@ function Settings() {
     const [response, setResponse] = useState("");
     const [saved, setSaved] = useState(false);
     const [codeMessage, setCodeMessage] = useState("");
+    // asks first, because the old code and invite links stop working
+    const [confirmingCode, setConfirmingCode] = useState(false);
 
     // fill the form with the details that are saved now
     useEffect(() => {
@@ -57,13 +59,15 @@ function Settings() {
     }
 
     // ask for a new code, the old one stops working
-    async function newCode() {
+    async function newCode(event) {
+        event.preventDefault();
         const result = await fetch(`${apiUrl}/api/myRestaurant/newCode`, {
             method: "POST",
             headers: authorizationHeaders(),
         });
         const data = await result.json();
 
+        setConfirmingCode(false);
         if (result.ok) {
             setInviteCode(data.inviteCode);
             setCodeMessage("New code made. The old code no longer works.");
@@ -128,9 +132,15 @@ function Settings() {
                 {codeMessage && <div className="found-message"><Check size={18} /> {codeMessage}</div>}
                 <div className="invite-card">
                     <span className="invite-code" data-tip="New staff type this code when they sign up. Making a new one stops the old one working.">{inviteCode}</span>
-                    <button type="button" className="button button-outline" onClick={newCode}>Make new code</button>
+                    <button type="button" className="button button-outline" onClick={() => { setCodeMessage(""); setConfirmingCode(true); }}>Make new code</button>
                 </div>
             </div>
+
+            {confirmingCode && (
+                <Sheet title="Make a new code?" onClose={() => setConfirmingCode(false)} onSubmit={newCode} response="" saveText="Make new code">
+                    <p className="subtext">The old code and any invite links that use it will stop working. Staff who have already joined stay in your team.</p>
+                </Sheet>
+            )}
 
             {/* figma M8 has the account buttons under the restaurant, the profile card is extra */}
             <ProfileCard subtitle="Manager" />

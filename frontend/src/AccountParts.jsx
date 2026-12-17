@@ -201,9 +201,24 @@ function DeleteAccount({ onClose }) {
 
 // a box over the page with a title, the fields, and Cancel and a save button
 export function Sheet({ title, onClose, onSubmit, response, saveText, danger, children }) {
+    // true while the form is being sent, so a double tap can not send it twice
+    const [saving, setSaving] = useState(false);
+
+    async function submit(event) {
+        event.preventDefault();
+        // already saving, so ignore another tap
+        if (saving) return;
+        setSaving(true);
+        try {
+            await onSubmit(event);
+        } finally {
+            setSaving(false);
+        }
+    }
+
     return (
         <div className="sheet-backdrop">
-            <form onSubmit={onSubmit} className="card form-card sheet" noValidate role="dialog" aria-modal="true" aria-label={title}>
+            <form onSubmit={submit} className="card form-card sheet" noValidate role="dialog" aria-modal="true" aria-label={title}>
                 <div className="sheet-header">
                     <h3>{title}</h3>
                     <button type="button" className="sheet-close" aria-label="Close" onClick={onClose}><X size={20} /></button>
@@ -212,7 +227,7 @@ export function Sheet({ title, onClose, onSubmit, response, saveText, danger, ch
                 {children}
                 <div className="sheet-buttons">
                     <button type="button" className="button button-outline" onClick={onClose}>Cancel</button>
-                    <button type="submit" className={danger ? "button button-red" : "button button-green"}>{saveText}</button>
+                    <button type="submit" className={danger ? "button button-red" : "button button-green"} disabled={saving}>{saving ? (danger ? "Deleting..." : "Saving...") : saveText}</button>
                 </div>
             </form>
         </div>

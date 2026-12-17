@@ -27,6 +27,8 @@ function HouseRecordWaste() {
     const [foodItems, setFoodItems] = useState([]);
     // what was just saved, so we can show the "Waste recorded" screen
     const [saved, setSaved] = useState(null);
+    // true while the record is being saved, so a double tap can not save it twice
+    const [saving, setSaving] = useState(false);
 
     // today, so the date box can not go past it
     const today = localDay(0);
@@ -102,6 +104,9 @@ function HouseRecordWaste() {
 
         event.preventDefault();
 
+        // already saving, so ignore another tap
+        if (saving) return;
+
         // quick checks so we do not send half a form
         if (foodItem === "") {
             setResponse('please enter a food item.');
@@ -118,34 +123,41 @@ function HouseRecordWaste() {
             return;
         }
 
-        const result = await fetch (`${apiUrl}/api/houseWaste`, {
-            method: 'POST',
-            headers: authorizationHeaders(),
-            body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined, note }),
+        setSaving(true);
+        try {
+            const result = await fetch (`${apiUrl}/api/houseWaste`, {
+                method: 'POST',
+                headers: authorizationHeaders(),
+                body: JSON.stringify({ foodItem, foodQuantity, wasteUnit, wasteReason, wasteDate, packId: packFits ? pack.id : undefined, note }),
         
 
-        });
+            });
 
-        // the backend says why it did not save, for example not enough stock
-        if (!result.ok) {
-            const errorReason = await result.json();
-            setResponse(errorReason.error);
-            return;
+            // the backend says why it did not save, for example not enough stock
+            if (!result.ok) {
+                const errorReason = await result.json();
+                setResponse(errorReason.error);
+                return;
+            }
+
+
+            // show what was saved, then clear the form and update the stock
+            setResponse("");
+            const answer = await result.json();
+            setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated, category: answer.category });
+
+            setFoodItem("");
+            setFoodQuantity("");
+            setWasteReason("");
+            // the note is for this record only, so the next one starts empty
+            setNote("");
+            loadFoodItems();
+            setWasteUnit("");
+        } catch {
+            setResponse("Could not save, please check your connection and try again.");
+        } finally {
+            setSaving(false);
         }
-
-
-        // show what was saved, then clear the form and update the stock
-        setResponse("");
-        const answer = await result.json();
-        setSaved({ foodItem, foodQuantity, wasteUnit, wasteReason, cost: costEstimated, category: answer.category });
-
-        setFoodItem("");
-        setFoodQuantity("");
-        setWasteReason("");
-        // the note is for this record only, so the next one starts empty
-        setNote("");
-        loadFoodItems();
-        setWasteUnit("");
 
     }
 
@@ -289,7 +301,7 @@ function HouseRecordWaste() {
 
             <NoteField id="waste-note" note={note} setNote={setNote} />
 
-            <button type="submit" className="button button-green">Record waste</button>
+            <button type="submit" className="button button-green" disabled={saving}>{saving ? "Saving..." : "Record waste"}</button>
             </form>
             </div>
 

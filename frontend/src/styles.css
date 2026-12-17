@@ -3071,10 +3071,14 @@ button.avatar:hover {
 @media (max-width: 768px) {
   .notes-panel {
     position: fixed;
-    top: 64px;
+    /* starts just under the top bar, which grows by the notch / safe area on iPhones */
+    top: calc(64px + env(safe-area-inset-top) + 8px);
     right: 12px;
     left: 12px;
     width: auto;
+    /* stays on the screen and scrolls inside, leaving room for the bottom bar */
+    max-height: calc(100vh - 64px - env(safe-area-inset-top) - 110px - env(safe-area-inset-bottom));
+    overflow-y: auto;
   }
 }
 
