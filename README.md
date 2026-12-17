@@ -2,7 +2,16 @@
 
 KV6014 Food Waste App
 
+Link to Github - https://github.com/NeilConZ/food-waste-app/
+
+## Hosting
+
+App: https://cashcrumb.onrender.com
+Website: https://cashcrumb-site.onrender.com
+
 ## First-time setup
+
+you must have Node.js 22 or newer installed.
 
 ### 1. Install packages
 
@@ -15,15 +24,15 @@ npm install
 
 ### 2. Create the backend secret
 
-The backend needs a `.env` file to sign login tokens. It is not on GitHub, so everyone makes their own.
+A `.env` file is required in the backend to sign login tokens. We did not push this on GitHub, so you must make your own.
 
 In the `backend` folder, copy the example file:
 
 ```
-copy .env.example TO .env
+copy .env.example .env
 ```
 
-Make a random secret in the terminal by running:
+To make a random secret run this in the terminal:
 
 ```
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -53,8 +62,8 @@ Open http://localhost:5173
 
 ## Database
 
-The database (`backend/CashCrumb.db`) is created automatically and is not on GitHub.
-If the tables change after a pull, delete `CashCrumb.db`, restart the backend and sign up again.
+The database (`backend/CashCrumb.db`) is created automatically and is not pushed to GitHub.
+If the tables change after a pull, delete `CashCrumb.db`, restart the backend and sign up again to get a fresh database.
 
 ## Accounts
 
@@ -64,7 +73,9 @@ If the tables change after a pull, delete `CashCrumb.db`, restart the backend an
 
 ## Demo accounts
 
-To get accounts with dummy data for showing the app, start the backend, then in a second terminal:
+These accounts are also used for the hosted app.
+
+To use them on your own PC to get test data for showing the app, start the backend, then in a second terminal:
 
 ```
 cd backend
@@ -74,7 +85,7 @@ npm run demo
 It makes three accounts, the password for all of them is `CashCrumbDemo1`:
 
 - **Household:** demo.household@cashcrumb.app
-- **Manager:** demo.manager@cashcrumb.app (restaurant "Demo Kitchen")
+- **Manager:** demo.manager@cashcrumb.app
 - **Staff:** demo.staff@cashcrumb.app
 
 Run it again before a demo to start fresh, the use-by dates are worked out from today.
